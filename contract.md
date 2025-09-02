@@ -9,11 +9,11 @@
 
 
 
-## Potential Roles
+## Roles
 
-### Domain: 
-### App: 
-### Renderer: 
-### Persistency: 
-### Recorder: 
+### Domain: Daniel
+### App: Piper
+### Renderer: Laurie
+### Persistency: Dave
+### Recorder: Nick
 ### Fuzz: Anjola
