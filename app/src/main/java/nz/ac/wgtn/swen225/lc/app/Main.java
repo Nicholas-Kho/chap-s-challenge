@@ -4,11 +4,11 @@
 package nz.ac.wgtn.swen225.lc.app;
 
 public class Main {
-    public String getGreeting() {
-        return "Hello World!";
-    }
+  public String getGreeting() {
+    return "Hello World!";
+  }
 
-    public static void main(String[] args) {
-        System.out.println(new App().getGreeting());
-    }
+  public static void main(String[] args) {
+    System.out.println(new Main().getGreeting());
+  }
 }
