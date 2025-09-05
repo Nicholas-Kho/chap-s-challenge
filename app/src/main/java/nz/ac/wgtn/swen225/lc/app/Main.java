@@ -1,14 +1,13 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-public class Main {
-  public void startGame() {
-  }
+import javax.swing.SwingUtilities;
 
-  public String getGreeting() {
-    return "Hello World!";
+public class Main {
+  public void start() {
+    SwingUtilities.invokeLater(Frame::new);
   }
 
   public static void main(String[] args) {
-    System.out.println(new Main().getGreeting());
+    new Main().start();
   }
 }
