@@ -1,7 +1,33 @@
-# Ignore Gradle project-specific cache directory
-.gradle
+# Gradle cache
+.gradle/
 
-# Ignore Gradle build output directory
-build
+# Gradle build outputs
+/build/
+/app/build/
+/app/bin/
+/app/out/
 
+# Temporary compilation/test files
+/app/tmp/
+/app/test-results/
+
+# Coverage and test reports
+**/jacoco/
+/**/jacocoHtml/
+/**/reports/
+/**/generated/
+
+# IDE files
+/.idea/
+/*.iml
+/.classpath
+/.project
+/.settings/
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# Optional: log files
+*.log
+
