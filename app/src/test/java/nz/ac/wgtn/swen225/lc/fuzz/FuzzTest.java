@@ -7,13 +7,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FuzzTest {
   @Test
-  void appHasAGreeting() {
-    Main classUnderTest = new Main();
-
-    assertNotNull(classUnderTest.getGreeting(), "main should have a greeting");
-  }
-
-  @Test
   void testLevel1() {
   }
 
