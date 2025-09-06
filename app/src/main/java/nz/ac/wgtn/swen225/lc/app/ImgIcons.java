@@ -1,7 +1,7 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import javax.swing.ImageIcon;
 import java.io.InputStream;
+import javax.swing.ImageIcon;
 
 public enum ImgIcons {
   Background;
@@ -15,8 +15,7 @@ public enum ImgIcons {
   private static ImageIcon loadIcon(String name) {
     String path = name + ".png";
     InputStream is = ImgIcons.class.getClassLoader().getResourceAsStream(path);
-    if (is == null)
-      throw new IllegalStateException("Resource not found: " + path);
+    if (is == null) throw new IllegalStateException("Resource not found: " + path);
     try {
       byte[] bytes = is.readAllBytes();
       return new ImageIcon(bytes);

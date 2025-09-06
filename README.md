@@ -35,5 +35,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md)
 ## Authors and acknowledgment
 
 See [team](team.md)
-
-
