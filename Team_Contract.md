@@ -1,4 +1,4 @@
-# SWEN225 Team 16 Contract
+# SWEN225 Project Team 16 Contract
 
 To finish the project with an A or A+. Have a good design idea to complete the games
 
