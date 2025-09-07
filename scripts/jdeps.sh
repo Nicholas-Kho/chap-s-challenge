@@ -43,5 +43,5 @@ h = f"""<!doctype html>
 </html>
 """
 
-with open("public/Dependencies.html", "w") as f:
+with open("public/index.html", "w") as f:
     f.write(h)
