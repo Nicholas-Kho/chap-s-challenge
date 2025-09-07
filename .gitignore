@@ -27,7 +27,3 @@
 # OS files
 .DS_Store
 Thumbs.db
-
-# Optional: log files
-*.log
-

@@ -8,4 +8,3 @@
 | Persistency  | Dave             | adenirdavi         |
 | Recorder     | Nick             | khonich            |
 | Fuzz         | Anjola           | sigbekanjo         |
-

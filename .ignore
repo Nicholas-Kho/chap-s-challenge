@@ -10,7 +10,3 @@ gradle/
 app/.*
 app/bin/
 **/*.png
-
-
-
-
