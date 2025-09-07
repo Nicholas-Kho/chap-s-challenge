@@ -20,6 +20,10 @@
 
 <!-- TODO -->
 
+## Dependecies
+
+![Dependency graph](./Dependencies.png)
+
 ## Development
 
 ### Local development

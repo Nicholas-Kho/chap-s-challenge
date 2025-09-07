@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Dependency graph</title>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      #mynetwork { width: 100%; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <div id="mynetwork"></div>
+    <script>
+      const nodes = new vis.DataSet([
+  {
+    "id": 0,
+    "label": "nz.ac.wgtn.swen225.lc.app.Frame"
+  },
+  {
+    "id": 1,
+    "label": "nz.ac.wgtn.swen225.lc.app.ImgIcons"
+  },
+  {
+    "id": 2,
+    "label": "nz.ac.wgtn.swen225.lc.app.Main"
+  }
+]);
+      const edges = new vis.DataSet([
+  {
+    "from": 0,
+    "to": 1
+  },
+  {
+    "from": 2,
+    "to": 0
+  }
+]);
+      new vis.Network(
+        document.getElementById("mynetwork"),
+        { nodes, edges },
+        {
+          edges: { arrows: "to" },
+          physics: {
+            barnesHut: {
+              springLength: 250
+            }
+          }
+        }
+      );
+    </script>
+  </body>
+</html>
