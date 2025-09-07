@@ -1,6 +1,8 @@
 # The Docker image that will be used to build your app
 image: azul/zulu-openjdk:24-latest
 create-pages:
+  tags:
+    - pages
   pages:
     # The folder that contains the files to be exposed at the Page URL
     publish: public
