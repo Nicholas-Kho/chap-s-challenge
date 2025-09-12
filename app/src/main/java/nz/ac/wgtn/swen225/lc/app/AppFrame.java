@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 class AppFrame extends JFrame {
   private static final int GAME_PANEL_WIDTH = 512;
@@ -13,7 +14,7 @@ class AppFrame extends JFrame {
 
   @FunctionalInterface
   private interface State {
-    abstract void enter();
+    Runnable enter();
   }
 
   AppFrame() {
@@ -21,23 +22,48 @@ class AppFrame extends JFrame {
     setTitle("Chips Challenge");
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setPreferredSize(new Dimension(GAME_PANEL_WIDTH, GAME_PANEL_HEIGHT));
-
-    JLabel backgroundLabel = new JLabel(Icons.Background.icon);
-    add(backgroundLabel);
-
-    pack();
-    setLocationRelativeTo(null);
     setResizable(false);
     setVisible(true);
+    pack();
+    setLocationRelativeTo(null); // Center of the screen
+
+    changeState(gameState);
   }
 
   State menuState =
       () -> {
-        cleanup = () -> System.out.println("Hello World");
+        JLabel background = new JLabel(Icons.Background.icon);
+        add(background);
+        revalidate();
+        repaint();
+
+        return () -> { // Cleanup
+          remove(background);
+          revalidate();
+          repaint();
+        };
+      };
+
+  State gameState =
+      () -> {
+        JLabel gameLabel = new JLabel("Game running...");
+        add(gameLabel);
+        revalidate();
+        repaint();
+
+        Timer timer = new Timer(34, _ -> {});
+        timer.start();
+
+        return () -> {
+          timer.stop();
+          remove(gameLabel);
+          revalidate();
+          repaint();
+        };
       };
 
   void changeState(State s) {
-    cleanup.run(); // Clean up the previous state
-    s.enter();
+    cleanup.run();
+    cleanup = s.enter();
   }
 }
