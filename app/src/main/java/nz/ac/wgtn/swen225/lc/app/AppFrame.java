@@ -5,7 +5,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 
-class Frame extends JFrame {
+class AppFrame extends JFrame {
   private static final int GAME_PANEL_WIDTH = 512;
   private static final int GAME_PANEL_HEIGHT = 350;
 
@@ -17,7 +17,7 @@ class Frame extends JFrame {
     void enter();
   }
 
-  Frame() {
+  AppFrame() {
     assert SwingUtilities.isEventDispatchThread();
     setTitle("Chips Challenge");
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -37,5 +37,8 @@ class Frame extends JFrame {
         cleanup = () -> {};
       };
 
-  void changeState(State s) {}
+  void changeState(State s) {
+    cleanup.run(); // Clean up the previous state
+    (state = s).enter();
+  }
 }
