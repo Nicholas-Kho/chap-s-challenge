@@ -5,10 +5,6 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
-# Local Gradle properties (machine-specific)
-gradle-app.setting
-gradle.properties
-
 # ======================================
 # Build outputs, temp files, test results
 # ======================================
