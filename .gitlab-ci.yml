@@ -21,7 +21,7 @@ build-and-test:
     - ./gradlew clean build test
   rules:
     # Run this job on every push
-    - if: $CI_PIPELINE_SOURCE == "push"
+    - when: always
 
 # Job 2: Manual Azul job for GitLab Pages
 # The Docker image that will be used to build your app

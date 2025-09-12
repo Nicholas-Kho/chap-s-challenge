@@ -15,25 +15,37 @@
       const nodes = new vis.DataSet([
   {
     "id": 0,
-    "label": "nz.ac.wgtn.swen225.lc.app.Frame"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppFrame"
   },
   {
     "id": 1,
-    "label": "nz.ac.wgtn.swen225.lc.app.ImgIcons"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppFrame$State"
   },
   {
     "id": 2,
+    "label": "nz.ac.wgtn.swen225.lc.app.Icons"
+  },
+  {
+    "id": 3,
     "label": "nz.ac.wgtn.swen225.lc.app.Main"
   }
 ]);
       const edges = new vis.DataSet([
   {
-    "from": 0,
-    "to": 1
+    "from": 1,
+    "to": 0
   },
   {
-    "from": 2,
+    "from": 0,
+    "to": 2
+  },
+  {
+    "from": 3,
     "to": 0
+  },
+  {
+    "from": 0,
+    "to": 1
   }
 ]);
       new vis.Network(

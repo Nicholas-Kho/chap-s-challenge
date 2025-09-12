@@ -37,7 +37,7 @@ class AppFrame extends JFrame {
         revalidate();
         repaint();
 
-        return () -> { // Cleanup
+        return () -> {
           remove(background);
           revalidate();
           repaint();
