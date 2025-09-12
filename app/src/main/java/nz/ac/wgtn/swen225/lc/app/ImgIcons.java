@@ -13,7 +13,7 @@ public enum ImgIcons {
   }
 
   private static ImageIcon loadIcon(String name) {
-    String path = name + ".png";
+    String path = "app/" + name + ".png";
     InputStream is = ImgIcons.class.getClassLoader().getResourceAsStream(path);
     if (is == null) throw new IllegalStateException("Resource not found: " + path);
     try {

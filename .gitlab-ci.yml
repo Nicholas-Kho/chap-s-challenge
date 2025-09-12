@@ -1,15 +1,41 @@
+stages:
+  - test
+  - deploy
+
+# Job 1: Build & test on your shell runner
+build-and-test:
+  stage: test
+  tags:
+    - shell   # Ensures this runs on your shell runner
+  before_script:
+    # Install pre-commit (assumes Python is already installed on the runner)
+    - pip install pre-commit
+    # Optionally install Java if your runner doesn't already have it
+    # - sudo apt-get update -y
+    # - sudo apt-get install -y openjdk-17-jdk
+    # - java -version
+  script:
+    # Run pre-commit checks against all files
+    - pre-commit run --all-files
+    # Clean, build, and run tests using Gradle
+    - ./gradlew clean build test
+  rules:
+    # Run this job on every push
+    - if: $CI_PIPELINE_SOURCE == "push"
+
+# Job 2: Manual Azul job for GitLab Pages
 # The Docker image that will be used to build your app
-image: azul/zulu-openjdk:24-latest
 create-pages:
+  stage: deploy
+  image: azul/zulu-openjdk:24-latest
   tags:
     - pages
   pages:
     # The folder that contains the files to be exposed at the Page URL
     publish: public
   rules:
-    # This ensures that only pushes to the default branch will trigger
-    # a pages deploy
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    # Only runs when triggered manually from GitLab UI
+    - when: manual
   # Functions that should be executed before the build script is run
   before_script:
     - apt-get update
