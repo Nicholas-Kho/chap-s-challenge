@@ -19,9 +19,6 @@ build-and-test:
     - pre-commit run --all-files
     # Clean, build, and run tests using Gradle
     - ./gradlew clean build test
-  rules:
-    # Run this job on every push
-    - if: $CI_PIPELINE_SOURCE == "push"
 
 # Job 2: Manual Azul job for GitLab Pages
 # The Docker image that will be used to build your app
@@ -36,6 +33,7 @@ create-pages:
   rules:
     # Only runs when triggered manually from GitLab UI
     - when: manual
+  allow_failure: true
   # Functions that should be executed before the build script is run
   before_script:
     - apt-get update
