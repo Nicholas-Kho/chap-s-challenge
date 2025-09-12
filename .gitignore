@@ -1,29 +1,48 @@
-# Gradle cache
+# ======================================
+# Gradle
+# ======================================
 .gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
 
-# Gradle build outputs
-/build/
-/app/build/
-/app/bin/
-/app/out/
+# ======================================
+# Build outputs, temp files, test results
+# ======================================
+**/bin/
+**/out/
+**/target/
+**/tmp/
+**/build/
+**/test-results/
 
-# Temporary compilation/test files
-/app/tmp/
-/app/test-results/
-
-# Coverage and test reports
+# ======================================
+# Reports, logs, coverage
+# ======================================
 **/jacoco/
-/**/jacocoHtml/
-/**/reports/
-/**/generated/
+**/reports/
+**/generated/
+**/*.log
 
+# ======================================
 # IDE files
-/.idea/
-/*.iml
-/.classpath
-/.project
-/.settings/
+# ======================================
+# IntelliJ IDEA
+**/.idea/
+**/*.iws
+**/*.iml
+**/*.ipr
 
-# OS files
-.DS_Store
-Thumbs.db
+# Eclipse
+**/.classpath
+**/.project
+**/.settings/
+**/.loadpath
+
+# VS Code
+**/.vscode/
+
+# ======================================
+# OS-specific
+# ======================================
+**/.DS_Store
+**/Thumbs.db
