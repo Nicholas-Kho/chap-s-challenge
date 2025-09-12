@@ -1,3 +1,1 @@
 pre-commit
-pyvis
-jinja2

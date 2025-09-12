@@ -23,9 +23,16 @@ We use Conventional Commits for all commits.
 
 To get started contributing:
 
-1. **Clone the repository:** [swen225-project](https://gitlab.ecs.vuw.ac.nz/course-work/swen225/2025/project1/team16/swen225-project)
+1. **Install Python**: [python](https://www.python.org/downloads/)
 
-2. **Open the project in an editor of your choice**
+2. **Clone the repository:** [swen225-project](https://gitlab.ecs.vuw.ac.nz/course-work/swen225/2025/project1/team16/swen225-project)
+
+3. **Install dependencies**: `pip install -r requirements.txt`
+
+4. **Open the project in an editor of your choice.**
+
+5. **Set up the build step:** Edit "Run" button configuration to specify
+       which Gradle task to execute, e.g., `build`, `run`, `test`.
 
 ## Best Practices
 
@@ -34,19 +41,11 @@ To get started contributing:
 We follow structured workflows and Java-specific conventions to keep the
 project maintainable.
 
-### Project Organization
-
-- Follow the folder structure consistently.
-
-#### Organization
-
-```
-```
-
 ### Issue Template
 
 - Please use type **Issue** for parent issues - Issue > Task
-- Use type **Task** for child issues - tasks will not show in the Issue Boards.
+- Use type **Task** for child issues - tasks will not show in the Issue
+  Boards.
 
 When creating a new issue, always:
 - **Add the date**
