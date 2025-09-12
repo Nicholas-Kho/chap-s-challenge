@@ -6,14 +6,19 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 
 class Frame extends JFrame {
-  private static final int GAME_PANEL_WIDTH = 1920 / 2;
-  private static final int GAME_PANEL_HEIGHT = 1080 / 2;
+  private static final int GAME_PANEL_WIDTH = 512;
+  private static final int GAME_PANEL_HEIGHT = 350;
+
+  private State state = () -> {};
+  private Runnable cleanup = () -> {};
+
+  @FunctionalInterface
+  private interface State {
+    void enter();
+  }
 
   Frame() {
-    if (!SwingUtilities.isEventDispatchThread()) {
-      SwingUtilities.invokeLater(Frame::new);
-      return;
-    }
+    assert SwingUtilities.isEventDispatchThread();
     setTitle("Chips Challenge");
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setPreferredSize(new Dimension(GAME_PANEL_WIDTH, GAME_PANEL_HEIGHT));
@@ -26,4 +31,11 @@ class Frame extends JFrame {
     setResizable(false);
     setVisible(true);
   }
+
+  State menuState =
+      () -> {
+        cleanup = () -> {};
+      };
+
+  void changeState(State s) {}
 }

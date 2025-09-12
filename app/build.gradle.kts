@@ -40,6 +40,11 @@ application {
     mainClass = "nz.ac.wgtn.swen225.lc.app.Main"
 }
 
+tasks.named<JavaExec>("run") {
+    // Ensure assertions are enabled.
+    enableAssertions = true
+}
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
