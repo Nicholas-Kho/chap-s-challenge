@@ -9,12 +9,11 @@ class AppFrame extends JFrame {
   private static final int GAME_PANEL_WIDTH = 512;
   private static final int GAME_PANEL_HEIGHT = 350;
 
-  private State state = () -> {};
   private Runnable cleanup = () -> {};
 
   @FunctionalInterface
   private interface State {
-    void enter();
+    abstract void enter();
   }
 
   AppFrame() {
@@ -23,7 +22,7 @@ class AppFrame extends JFrame {
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setPreferredSize(new Dimension(GAME_PANEL_WIDTH, GAME_PANEL_HEIGHT));
 
-    JLabel backgroundLabel = new JLabel(ImgIcons.Background.icon);
+    JLabel backgroundLabel = new JLabel(Icons.Background.icon);
     add(backgroundLabel);
 
     pack();
@@ -34,11 +33,11 @@ class AppFrame extends JFrame {
 
   State menuState =
       () -> {
-        cleanup = () -> {};
+        cleanup = () -> System.out.println("Hello World");
       };
 
   void changeState(State s) {
     cleanup.run(); // Clean up the previous state
-    (state = s).enter();
+    s.enter();
   }
 }
