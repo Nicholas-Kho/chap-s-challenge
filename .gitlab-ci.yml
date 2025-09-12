@@ -33,6 +33,7 @@ create-pages:
   rules:
     # Only runs when triggered manually from GitLab UI
     - when: manual
+  allow_failure: true
   # Functions that should be executed before the build script is run
   before_script:
     - apt-get update
