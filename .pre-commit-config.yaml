@@ -12,5 +12,5 @@ repos:
     rev: v2.15.0
     hooks:
       - id: pretty-format-java
-        args: [--autofix, "--google-java-formatter-version=1.17.0"]
+        args: [--autofix, "--google-java-formatter-version=1.27.0"]
         files: \.java$
