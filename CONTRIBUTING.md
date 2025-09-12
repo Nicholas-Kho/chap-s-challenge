@@ -56,60 +56,67 @@ When creating a new issue, always:
 
 ## Conventional Commit Tags
 
- - `convention::feat` (Feature)
+- `Convention::feat` (Feature)
 A new feature for the user.
-Example: `feat: add login system`
+Example: `feat: Add login system`
 
-- `convention::fix` (Bug Fix)
+- `Convention::fix` (Bug Fix)
 A bug fix, something that corrects existing behavior.
-Example: fix: `resolve crash when saving profile`
+Example: `fix: Resolve crash when saving profile`
 
-- `convention::chore`
+- `Convention::chore`
 Routine tasks or maintenance that don’t affect user-facing features.
-Example: chore: `update dependencies`
+Example: `chore: Update dependencies`
 
-- `convention::ci` (Continuous Integration)
-Changes to the CI/CD pipeline (e.g., GitHub Actions, Jenkins, Travis).
-Example: ci: `add Node 20 to test matrix`
+- `Convention::ci` (Continuous Integration)
+Changes to the CI/CD pipeline (e.g., GitHub Actions).
+Example: `ci: Add Node 20 to test matrix`
 
-- `convention::docs` (Documentation)
+- `Convention::docs` (Documentation)
 Changes to documentation only.
-Example: docs: `improve README setup instructions`
+Example: `docs: Improve README setup instructions`
 
-- `convention::refactor`
-Code changes that neither fix a bug nor add a feature, but improve structure/readability/maintainability.
-Example: refactor: `simplify login validation logic`
+- `Convention::refactor`
+Code changes that neither fix a bug nor add a feature, but improve
+structure/readability/maintainability.
+Example: `refactor: Simplify login validation logic`
 
-- `convention::test`
+- `Convention::test`
 Adding or modifying tests, without changing production code.
-Example: test: `add unit tests for user service`
+Example: `test: Add unit tests for user service`
 
 ## Working on an Issue
 
 ### Create Branch
+
 - Open branch from the issue that you wish to work with
 
 ### Switch to the Remote Branch
+
 ```shell
 git fetch origin  # Update Remote Branches
-git switch -c branch-name  # Create local branch from the remote + move to it
+git checkout <branch_name>  # Create local branch from the remote + move to it
 ```
 
 ### Check your local branches
+
 ```shell
-git branch -a
+git branch
 ```
 
 ### Adding code to the local branch repository
+
 ```shell
 git add .
-git commit -am "Message"
+git commit -m "Message"
 ```
 
 ### Pushing to the remote branch
+
 ```
 git push
 ```
 
 ### Merging with Main
-Create a merge request and use GitLab's feature
+
+Create a merge request using GitLab's features.
