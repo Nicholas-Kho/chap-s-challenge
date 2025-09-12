@@ -14,11 +14,3 @@ repos:
       - id: pretty-format-java
         args: [--autofix, "--google-java-formatter-version=1.17.0"]
         files: \.java$
-
-  - repo: local
-    hooks:
-      - id: check-internal-deps
-        name: Dependency analysis
-        entry: scripts/jdeps.sh
-        language: script
-        always_run: true
