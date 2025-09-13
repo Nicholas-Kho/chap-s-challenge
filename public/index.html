@@ -15,37 +15,73 @@
       const nodes = new vis.DataSet([
   {
     "id": 0,
-    "label": "nz.ac.wgtn.swen225.lc.app.AppFrame"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppController"
   },
   {
     "id": 1,
-    "label": "nz.ac.wgtn.swen225.lc.app.AppFrame$State"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppFrame"
   },
   {
     "id": 2,
-    "label": "nz.ac.wgtn.swen225.lc.app.Icons"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppState"
   },
   {
     "id": 3,
+    "label": "nz.ac.wgtn.swen225.lc.app.AppStates"
+  },
+  {
+    "id": 4,
+    "label": "nz.ac.wgtn.swen225.lc.app.Icons"
+  },
+  {
+    "id": 5,
+    "label": "nz.ac.wgtn.swen225.lc.app.KeyStrokes"
+  },
+  {
+    "id": 6,
     "label": "nz.ac.wgtn.swen225.lc.app.Main"
+  },
+  {
+    "id": 7,
+    "label": "nz.ac.wgtn.swen225.lc.recorder.GameStateMock"
+  },
+  {
+    "id": 8,
+    "label": "nz.ac.wgtn.swen225.lc.recorder.Recorder"
   }
 ]);
       const edges = new vis.DataSet([
-  {
-    "from": 1,
-    "to": 0
-  },
-  {
-    "from": 0,
-    "to": 2
-  },
   {
     "from": 3,
     "to": 0
   },
   {
-    "from": 0,
+    "from": 6,
     "to": 1
+  },
+  {
+    "from": 1,
+    "to": 2
+  },
+  {
+    "from": 1,
+    "to": 3
+  },
+  {
+    "from": 0,
+    "to": 5
+  },
+  {
+    "from": 3,
+    "to": 2
+  },
+  {
+    "from": 3,
+    "to": 4
+  },
+  {
+    "from": 8,
+    "to": 7
   }
 ]);
       new vis.Network(
