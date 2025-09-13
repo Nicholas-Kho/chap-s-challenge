@@ -4,6 +4,6 @@ import javax.swing.SwingUtilities;
 
 public class Main {
   public static void main(String[] args) {
-    SwingUtilities.invokeLater(AppFrame::new);
+    SwingUtilities.invokeLater(Frame::new);
   }
 }
