@@ -1,6 +1,7 @@
 package nz.ac.wgtn.swen225.lc.app;
 
 import java.awt.Dimension;
+import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
@@ -14,7 +15,7 @@ class AppFrame extends JFrame {
 
   @FunctionalInterface
   private interface State {
-    Runnable enter();
+    Runnable enter(); // Return cleanup
   }
 
   AppFrame() {
@@ -27,7 +28,7 @@ class AppFrame extends JFrame {
     pack();
     setLocationRelativeTo(null); // Center of the screen
 
-    changeState(gameState);
+    changeState(menuState);
   }
 
   State menuState =
@@ -36,6 +37,9 @@ class AppFrame extends JFrame {
         add(background);
         revalidate();
         repaint();
+
+        AppController controller = new AppController(List.of());
+        addKeyListener(controller);
 
         return () -> {
           remove(background);

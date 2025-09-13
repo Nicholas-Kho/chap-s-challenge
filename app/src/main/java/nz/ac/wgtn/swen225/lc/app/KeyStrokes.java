@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.SwingUtilities;
 
-class Keys implements KeyListener {
+public abstract class KeyStrokes implements KeyListener {
   private final Map<Integer, Runnable> actionsPressed = new HashMap<>();
   private final Map<Integer, Runnable> actionsReleased = new HashMap<>();
   private int activeKey = -1; // -1 means no key is active
