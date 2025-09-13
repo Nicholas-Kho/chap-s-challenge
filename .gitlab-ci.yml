@@ -19,6 +19,8 @@ build-and-test:
     - pre-commit run --all-files
     # Clean, build, and run tests using Gradle
     - ./gradlew clean build test
+  rules:
+    - when: always
 
 # Job 2: Manual Azul job for GitLab Pages
 # The Docker image that will be used to build your app

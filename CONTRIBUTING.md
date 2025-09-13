@@ -53,3 +53,70 @@ When creating a new issue, always:
 - **Add the parent issue** if this is a subset/child
 - **Add appropriate tags/labels** (e.g., `Convention::`, `Module::`)
 - **Add a milestone**
+
+## Conventional Commit Tags
+
+- `Convention::feat` (Feature)
+A new feature for the user.
+Example: `feat: Add login system`
+
+- `Convention::fix` (Bug Fix)
+A bug fix, something that corrects existing behavior.
+Example: `fix: Resolve crash when saving profile`
+
+- `Convention::chore`
+Routine tasks or maintenance that don’t affect user-facing features.
+Example: `chore: Update dependencies`
+
+- `Convention::ci` (Continuous Integration)
+Changes to the CI/CD pipeline (e.g., GitHub Actions).
+Example: `ci: Add Node 20 to test matrix`
+
+- `Convention::docs` (Documentation)
+Changes to documentation only.
+Example: `docs: Improve README setup instructions`
+
+- `Convention::refactor`
+Code changes that neither fix a bug nor add a feature, but improve
+structure/readability/maintainability.
+Example: `refactor: Simplify login validation logic`
+
+- `Convention::test`
+Adding or modifying tests, without changing production code.
+Example: `test: Add unit tests for user service`
+
+## Working on an Issue
+
+### Create Branch
+
+- Open branch from the issue that you wish to work with
+
+### Switch to the Remote Branch
+
+```shell
+git fetch origin  # Update Remote Branches
+git checkout <branch_name>  # Create local branch from the remote + move to it
+```
+
+### Check your local branches
+
+```shell
+git branch
+```
+
+### Adding code to the local branch repository
+
+```shell
+git add .
+git commit -m "Message"
+```
+
+### Pushing to the remote branch
+
+```
+git push
+```
+
+### Merging with Main
+
+Create a merge request using GitLab's features.
