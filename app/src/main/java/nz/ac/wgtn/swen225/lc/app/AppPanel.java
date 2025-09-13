@@ -6,7 +6,6 @@ import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 
 /**
  * Manages the different states of the application, providing lambdas for the main menu and game
@@ -48,7 +47,7 @@ public class AppPanel extends JPanel {
    * @param stop code to run when cleaning up the state
    * @return a Runnable representing the cleanup logic
    */
-  private Runnable enterState(final Runnable start, final Runnable stop) {
+  private Runnable state(final Runnable start, final Runnable stop) {
     start.run(); // Run state setup logic immediately
     revalidate();
     repaint();
@@ -64,7 +63,7 @@ public class AppPanel extends JPanel {
       () -> {
         final JLabel label = new JLabel(Icons.Background.icon);
         final AppController controller = new AppController(List.of());
-        return enterState(
+        return state(
             () -> {
               add(label);
               addKeyListener(controller);
@@ -78,25 +77,55 @@ public class AppPanel extends JPanel {
   /**
    * The game state of the application, running the main game loop.
    *
-   * <p>Displays a label indicating the game is running and starts a timer for game ticks.
+   * <p>TODO
    */
-  public final AppState gameState =
-      () -> {
-        final JLabel label = new JLabel("Game running...");
-        final Timer timer =
-            new Timer(
-                34, // Delay between ticks
-                _ -> {
-                  /* game loop */
-                });
-        return enterState(
-            () -> {
-              add(label);
-              timer.start();
-            },
-            () -> {
-              remove(label);
-              timer.stop();
-            });
-      };
+  public final AppState gameState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The pause state of the application.
+   *
+   * <p>Triggered when the player presses SPACE. Freezes the game and displays a pause message or
+   * dialog.
+   *
+   * <p>TODO
+   */
+  public final AppState pauseState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The victory state of the application.
+   *
+   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
+   * the next level or menu.
+   *
+   * <p>TODO
+   */
+  public final AppState victoryState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The game over state of the application.
+   *
+   * <p>Triggered when the player loses (e.g., time runs out or an enemy catches them). Displays a
+   * game-over message and resets to the menu.
+   *
+   * <p>TODO
+   */
+  public final AppState gameOverState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The help state of the application.
+   *
+   * <p>Displays game instructions and controls.
+   *
+   * <p>TODO
+   */
+  public final AppState helpState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The replay state of the application.
+   *
+   * <p>Replays a recorded game session, controlled by the Recorder module.
+   *
+   * <p>TODO
+   */
+  public final AppState replayState = () -> state(() -> {}, () -> {});
 }

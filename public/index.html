@@ -23,11 +23,11 @@
   },
   {
     "id": 2,
-    "label": "nz.ac.wgtn.swen225.lc.app.AppState"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppPanel"
   },
   {
     "id": 3,
-    "label": "nz.ac.wgtn.swen225.lc.app.AppStates"
+    "label": "nz.ac.wgtn.swen225.lc.app.AppState"
   },
   {
     "id": 4,
@@ -43,45 +43,161 @@
   },
   {
     "id": 7,
-    "label": "nz.ac.wgtn.swen225.lc.recorder.GameStateMock"
+    "label": "nz.ac.wgtn.swen225.lc.domain.EmptyTile"
   },
   {
     "id": 8,
+    "label": "nz.ac.wgtn.swen225.lc.domain.ExitLockTile"
+  },
+  {
+    "id": 9,
+    "label": "nz.ac.wgtn.swen225.lc.domain.ExitTile"
+  },
+  {
+    "id": 10,
+    "label": "nz.ac.wgtn.swen225.lc.domain.InfoTile"
+  },
+  {
+    "id": 11,
+    "label": "nz.ac.wgtn.swen225.lc.domain.KeyColor"
+  },
+  {
+    "id": 12,
+    "label": "nz.ac.wgtn.swen225.lc.domain.KeyTile"
+  },
+  {
+    "id": 13,
+    "label": "nz.ac.wgtn.swen225.lc.domain.LockedDoorTile"
+  },
+  {
+    "id": 14,
+    "label": "nz.ac.wgtn.swen225.lc.domain.Tile"
+  },
+  {
+    "id": 15,
+    "label": "nz.ac.wgtn.swen225.lc.domain.TileType"
+  },
+  {
+    "id": 16,
+    "label": "nz.ac.wgtn.swen225.lc.domain.TreasureTile"
+  },
+  {
+    "id": 17,
+    "label": "nz.ac.wgtn.swen225.lc.domain.WallTile"
+  },
+  {
+    "id": 18,
+    "label": "nz.ac.wgtn.swen225.lc.recorder.GameStateMock"
+  },
+  {
+    "id": 19,
     "label": "nz.ac.wgtn.swen225.lc.recorder.Recorder"
   }
 ]);
       const edges = new vis.DataSet([
   {
-    "from": 3,
-    "to": 0
+    "from": 2,
+    "to": 3
+  },
+  {
+    "from": 7,
+    "to": 14
+  },
+  {
+    "from": 17,
+    "to": 14
+  },
+  {
+    "from": 9,
+    "to": 15
   },
   {
     "from": 6,
     "to": 1
   },
   {
+    "from": 9,
+    "to": 14
+  },
+  {
+    "from": 2,
+    "to": 4
+  },
+  {
+    "from": 12,
+    "to": 11
+  },
+  {
+    "from": 13,
+    "to": 11
+  },
+  {
+    "from": 12,
+    "to": 15
+  },
+  {
+    "from": 10,
+    "to": 15
+  },
+  {
+    "from": 13,
+    "to": 15
+  },
+  {
+    "from": 16,
+    "to": 15
+  },
+  {
+    "from": 2,
+    "to": 0
+  },
+  {
+    "from": 12,
+    "to": 14
+  },
+  {
+    "from": 10,
+    "to": 14
+  },
+  {
+    "from": 13,
+    "to": 14
+  },
+  {
+    "from": 16,
+    "to": 14
+  },
+  {
+    "from": 19,
+    "to": 18
+  },
+  {
     "from": 1,
     "to": 2
   },
   {
-    "from": 1,
-    "to": 3
+    "from": 8,
+    "to": 15
+  },
+  {
+    "from": 17,
+    "to": 15
+  },
+  {
+    "from": 8,
+    "to": 14
+  },
+  {
+    "from": 7,
+    "to": 15
   },
   {
     "from": 0,
     "to": 5
   },
   {
-    "from": 3,
-    "to": 2
-  },
-  {
-    "from": 3,
-    "to": 4
-  },
-  {
-    "from": 8,
-    "to": 7
+    "from": 14,
+    "to": 15
   }
 ]);
       new vis.Network(
