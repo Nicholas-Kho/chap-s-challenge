@@ -5,7 +5,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class ExitLock implements Tile {
+public class ExitLockTile implements Tile {
 
   /** Indicates if all treasures have been collected. */
   boolean collected = false;

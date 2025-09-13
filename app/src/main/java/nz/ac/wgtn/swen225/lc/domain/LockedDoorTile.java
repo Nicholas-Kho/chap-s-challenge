@@ -6,7 +6,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class LockedDoor implements Tile {
+public class LockedDoorTile implements Tile {
   /** The color of the locked door, which determines which key can open it. */
   private final KeyColor color;
 
@@ -15,7 +15,7 @@ public class LockedDoor implements Tile {
    *
    * @param color The color of the locked door.
    */
-  public LockedDoor(KeyColor color) {
+  public LockedDoorTile(KeyColor color) {
     this.color = color;
   }
 
