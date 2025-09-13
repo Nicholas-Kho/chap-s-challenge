@@ -10,5 +10,4 @@ public enum TileType {
   TREASURE,
   EXIT_LOCK,
   EXIT,
-  CHAP,
 }
