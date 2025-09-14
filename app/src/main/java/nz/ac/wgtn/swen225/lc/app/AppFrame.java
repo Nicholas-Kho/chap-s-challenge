@@ -23,6 +23,7 @@ public class AppFrame extends JFrame {
     assert SwingUtilities.isEventDispatchThread();
     setTitle("Larry Crofts Adventures");
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    setUndecorated(true);
     setResizable(false);
     setContentPane(new AppPanel());
     pack();

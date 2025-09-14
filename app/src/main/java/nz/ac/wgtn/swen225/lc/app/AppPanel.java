@@ -1,14 +1,12 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.util.List;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTextPane;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 
 /**
  * Manages the different states of the application, providing lambdas for the main menu and game
@@ -17,10 +15,10 @@ import javax.swing.Timer;
 public class AppPanel extends JPanel {
 
   /** Preferred width of JPanel */
-  private static final int WIDTH = 512;
+  private static final int WIDTH = 1920;
 
   /** Preferred height of JPanel */
-  private static final int HEIGHT = 350;
+  private static final int HEIGHT = 1080;
 
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
@@ -38,7 +36,7 @@ public class AppPanel extends JPanel {
   public AppPanel() {
     assert SwingUtilities.isEventDispatchThread();
     setPreferredSize(new Dimension(WIDTH, HEIGHT));
-    setLayout(new BorderLayout());
+    setLayout(null);
     changeState(menuState);
     gameOverRef.state = gameOverState;
   }
@@ -78,33 +76,40 @@ public class AppPanel extends JPanel {
    */
   public final AppState menuState =
       () -> {
-        final int time = 5;
-        final JLabel label = new JLabel(Icons.BACKGROUND.icon);
-        final AppController controller = new AppController(List.of());
-        JTextPane timeText = new JTextPane();
-        timeText.setText("Time: " + time + "s");
-        timeText.setForeground(Color.RED);
-        timeText.setOpaque(false);
-        timeText.setBounds(20, 20, 150, 30);
-        Timer t =
-            new AppTimer(
-                time,
-                e -> timeText.setText("Time: " + ((AppTimer) e.getSource()).remaining() + "s"),
-                () -> changeState(gameOverRef.state));
+        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.icon);
+        bg.setBounds(0, 0, WIDTH, HEIGHT);
+
+        String text = "Untitled Game";
+        final JLabel gameLabel = new JLabel(text);
+        Font font = Fonts.FONDAMENTO_REGULAR.sized(144f);
+        gameLabel.setFont(font);
+        gameLabel.setForeground(Color.RED);
+        FontMetrics fm = gameLabel.getFontMetrics(font);
+        int labelWidth = fm.stringWidth(text);
+        int labelHeight = fm.getHeight();
+        int xPad = 50;
+        int yPad = 10;
+        int x = WIDTH - labelWidth - xPad;
+        int y = yPad;
+        gameLabel.setBounds(x, y, labelWidth, labelHeight);
+
         return state(
             () -> {
-              add(label, BorderLayout.CENTER);
-              add(timeText, BorderLayout.NORTH);
-              addKeyListener(controller);
-              t.start();
+              add(gameLabel);
+              add(bg);
             },
             () -> {
-              remove(label);
-              remove(timeText);
-              removeKeyListener(controller);
-              t.stop();
+              remove(gameLabel);
+              remove(bg);
             });
       };
+
+  /**
+   * The game state of the application, running the main game loop.
+   *
+   * <p>TODO
+   */
+  public final AppState gameState = () -> state(() -> {}, () -> {});
 
   /**
    * The game over state of the application.
@@ -119,19 +124,12 @@ public class AppPanel extends JPanel {
         JLabel gameOverLabel = new JLabel("GAME OVER");
         return state(
             () -> {
-              add(gameOverLabel, BorderLayout.CENTER);
+              add(gameOverLabel);
             },
             () -> {
               remove(gameOverLabel);
             });
       };
-
-  /**
-   * The game state of the application, running the main game loop.
-   *
-   * <p>TODO
-   */
-  public final AppState gameState = () -> state(() -> {}, () -> {});
 
   /**
    * The pause state of the application.
