@@ -15,11 +15,24 @@ import javax.swing.Timer;
  * states, along with setup and cleanup logic.
  */
 public class AppPanel extends JPanel {
+
+  /** Preferred width of JPanel */
   private static final int WIDTH = 512;
+
+  /** Preferred height of JPanel */
   private static final int HEIGHT = 350;
 
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
+
+  /** Ref used to hold the gameOverState for forward references */
+  private Ref gameOverRef = new Ref();
+
+  /** Mutable holder for an AppState, used for forward references. */
+  private static class Ref {
+    /** The AppState held by this reference. */
+    public AppState state;
+  }
 
   /** Constructs the state manager for the given frame. */
   public AppPanel() {
@@ -27,6 +40,7 @@ public class AppPanel extends JPanel {
     setPreferredSize(new Dimension(WIDTH, HEIGHT));
     setLayout(new BorderLayout());
     changeState(menuState);
+    gameOverRef.state = gameOverState;
   }
 
   /**
@@ -58,26 +72,6 @@ public class AppPanel extends JPanel {
   }
 
   /**
-   * The game over state of the application.
-   *
-   * <p>Triggered when the player loses (e.g., time runs out or an enemy catches them). Displays a
-   * game-over message and resets to the menu.
-   *
-   * <p>TODO
-   */
-  public final AppState gameOverState =
-      () -> {
-        JLabel gameOverLabel = new JLabel("GAME OVER");
-        return state(
-            () -> {
-              add(gameOverLabel, BorderLayout.CENTER);
-            },
-            () -> {
-              remove(gameOverLabel);
-            });
-      };
-
-  /**
    * The main menu state of the application.
    *
    * <p>Displays a background icon and sets up a key listener for menu controls.
@@ -96,7 +90,7 @@ public class AppPanel extends JPanel {
             new AppTimer(
                 time,
                 e -> timeText.setText("Time: " + ((AppTimer) e.getSource()).remaining() + "s"),
-                () -> changeState(gameOverState));
+                () -> changeState(gameOverRef.state));
         return state(
             () -> {
               add(label, BorderLayout.CENTER);
@@ -109,6 +103,26 @@ public class AppPanel extends JPanel {
               remove(timeText);
               removeKeyListener(controller);
               t.stop();
+            });
+      };
+
+  /**
+   * The game over state of the application.
+   *
+   * <p>Triggered when the player loses (e.g., time runs out or an enemy catches them). Displays a
+   * game-over message and resets to the menu.
+   *
+   * <p>TODO
+   */
+  public final AppState gameOverState =
+      () -> {
+        JLabel gameOverLabel = new JLabel("GAME OVER");
+        return state(
+            () -> {
+              add(gameOverLabel, BorderLayout.CENTER);
+            },
+            () -> {
+              remove(gameOverLabel);
             });
       };
 
