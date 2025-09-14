@@ -1,26 +1,28 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.io.InputStream;
+import java.net.URL;
 import javax.swing.ImageIcon;
 
 public enum Icons {
-  Background;
+  // ZERO,
+  // ONE,
+  // TWO,
+  // THREE,
+  // FOUR,
+  // FIVE,
+  // SIX,
+  // SEVEN,
+  // EIGHT,
+  // NINE,
+  BACKGROUND;
 
   public final ImageIcon icon;
 
   Icons() {
-    this.icon = loadIcon(this.name());
-  }
-
-  private static ImageIcon loadIcon(String name) {
-    String path = "app/" + name + ".png";
-    InputStream is = Icons.class.getClassLoader().getResourceAsStream(path);
-    if (is == null) throw new IllegalStateException("Resource not found: " + path);
-    try {
-      byte[] bytes = is.readAllBytes();
-      return new ImageIcon(bytes);
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to load image: " + path, e);
+    URL url = Icons.class.getClassLoader().getResource("app/" + this.name() + ".png");
+    if (url == null) {
+      throw new IllegalStateException("Resource not found: app/" + this.name() + ".png");
     }
+    this.icon = new ImageIcon(url);
   }
 }

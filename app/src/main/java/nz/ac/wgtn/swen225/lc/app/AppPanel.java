@@ -79,7 +79,7 @@ public class AppPanel extends JPanel {
   public final AppState menuState =
       () -> {
         final int time = 5;
-        final JLabel label = new JLabel(Icons.Background.icon);
+        final JLabel label = new JLabel(Icons.BACKGROUND.icon);
         final AppController controller = new AppController(List.of());
         JTextPane timeText = new JTextPane();
         timeText.setText("Time: " + time + "s");

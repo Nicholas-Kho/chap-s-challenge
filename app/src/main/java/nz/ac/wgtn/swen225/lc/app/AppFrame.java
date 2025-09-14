@@ -21,7 +21,7 @@ public class AppFrame extends JFrame {
    */
   public AppFrame() {
     assert SwingUtilities.isEventDispatchThread();
-    setTitle("Chips Challenge");
+    setTitle("Larry Crofts Adventures");
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setResizable(false);
     setContentPane(new AppPanel());
