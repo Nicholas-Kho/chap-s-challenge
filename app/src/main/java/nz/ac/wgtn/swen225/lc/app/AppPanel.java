@@ -29,6 +29,7 @@ public class AppPanel extends JPanel {
 
   /** Mutable holder for an AppState, used for forward references. */
   private static class Ref {
+
     /** The AppState held by this reference. */
     public AppState state;
   }
@@ -82,6 +83,9 @@ public class AppPanel extends JPanel {
 
         String titleText = "Untitled Game";
         Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
+        int titleXPad = 30;
+        int titleYPad = 10;
+
         JComponent title =
             ((AppComponent)
                     g -> {
@@ -95,16 +99,38 @@ public class AppPanel extends JPanel {
                       FontMetrics fm = c.getFontMetrics(titleFont);
                       return new Dimension(fm.stringWidth(titleText), fm.getHeight());
                     });
-        Dimension size = title.getPreferredSize();
-        int xPad = 30, yPad = 10;
-        title.setBounds(WIDTH - size.width - xPad, yPad, size.width, size.height);
+
+        Dimension titleSize = title.getPreferredSize();
+        int titleX = WIDTH - titleSize.width - titleXPad;
+        int titleY = titleYPad;
+        title.setBounds(titleX, titleY, titleSize.width, titleSize.height);
+
+        AppButton startButton =
+            new AppButton(
+                Icons.START_IDLE.icon,
+                Icons.START_HOVER.icon,
+                () -> System.out.println("Play clicked!"));
+
+        int buttonXPad = 30;
+        int buttonYPad = 10;
+
+        Dimension buttonSize =
+            new Dimension(
+                Icons.START_IDLE.icon.getIconWidth(), Icons.START_IDLE.icon.getIconHeight());
+
+        int buttonX = WIDTH - buttonSize.width - buttonXPad;
+        int buttonY = titleY + titleSize.height + buttonYPad;
+
+        startButton.setPosition(buttonX, buttonY);
 
         return state(
             () -> {
+              add(startButton);
               add(title);
               add(bg);
             },
             () -> {
+              remove(startButton);
               remove(title);
               remove(bg);
             });

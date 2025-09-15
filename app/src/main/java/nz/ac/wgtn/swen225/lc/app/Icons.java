@@ -4,6 +4,8 @@ import java.net.URL;
 import javax.swing.ImageIcon;
 
 public enum Icons {
+  START_IDLE,
+  START_HOVER,
   MAIN_MENU_BACKGROUND,
   BACKGROUND;
 

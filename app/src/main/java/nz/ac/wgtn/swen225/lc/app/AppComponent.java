@@ -5,10 +5,27 @@ import java.awt.Graphics;
 import java.util.function.Function;
 import javax.swing.JComponent;
 
+/**
+ * A functional interface representing a drawable component. Can be painted on a {@link Graphics}
+ * context and converted to a {@link JComponent}.
+ */
 @FunctionalInterface
 public interface AppComponent {
+
+  /**
+   * Paints this component using the given graphics context.
+   *
+   * @param g the graphics context
+   */
   void paint(Graphics g);
 
+  /**
+   * Wraps this component as a {@link JComponent} with a preferred size determined by the given
+   * {@code sizeProvider}.
+   *
+   * @param sizeProvider a function that returns the preferred size for the component
+   * @return a {@code JComponent} that delegates painting to this AppComponent
+   */
   default JComponent toComponent(Function<JComponent, Dimension> sizeProvider) {
     return new JComponent() {
       @Override
