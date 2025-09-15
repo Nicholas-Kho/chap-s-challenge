@@ -80,27 +80,24 @@ public class AppPanel extends JPanel {
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.icon);
         bg.setBounds(0, 0, WIDTH, HEIGHT);
 
-        AppComponent titleComponent =
-            g -> {
-              Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
-              String titleText = "Untitled Game";
-              g.setFont(titleFont);
-              g.setColor(Color.RED);
-              FontMetrics fm = g.getFontMetrics();
-              g.drawString(titleText, 0, fm.getAscent());
-            };
-
+        String titleText = "Untitled Game";
+        Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
         JComponent title =
-            titleComponent.toComponent(
-                c -> {
-                  Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
-                  FontMetrics fm = c.getFontMetrics(titleFont);
-                  String titleText = "Untitled Game";
-                  return new Dimension(fm.stringWidth(titleText), fm.getHeight());
-                });
-
+            ((AppComponent)
+                    g -> {
+                      g.setFont(titleFont);
+                      g.setColor(Color.RED);
+                      FontMetrics fm = g.getFontMetrics();
+                      g.drawString(titleText, 0, fm.getAscent());
+                    })
+                .toComponent(
+                    c -> {
+                      FontMetrics fm = c.getFontMetrics(titleFont);
+                      return new Dimension(fm.stringWidth(titleText), fm.getHeight());
+                    });
         Dimension size = title.getPreferredSize();
-        title.setBounds(WIDTH - size.width, 50, size.width, size.height);
+        int xPad = 30, yPad = 10;
+        title.setBounds(WIDTH - size.width - xPad, yPad, size.width, size.height);
 
         return state(
             () -> {
