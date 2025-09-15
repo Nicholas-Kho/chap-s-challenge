@@ -26,7 +26,7 @@ public interface AppComponent {
    * @param sizeProvider a function that returns the preferred size for the component
    * @return a {@code JComponent} that delegates painting to this AppComponent
    */
-  default JComponent toComponent(Function<JComponent, Dimension> sizeProvider) {
+  default JComponent toComponent(Function<JComponent, Dimension> size) {
     return new JComponent() {
       @Override
       protected void paintComponent(Graphics g) {
@@ -36,7 +36,7 @@ public interface AppComponent {
 
       @Override
       public Dimension getPreferredSize() {
-        return sizeProvider.apply(this);
+        return size.apply(this);
       }
     };
   }

@@ -13,8 +13,15 @@ public enum Icons {
   LOAD_HOVER,
   OPTIONS_IDLE,
   OPTIONS_HOVER,
-  MAIN_MENU_BACKGROUND,
-  BACKGROUND;
+  EXTRAS_IDLE,
+  EXTRAS_HOVER,
+  ABOUT_IDLE,
+  ABOUT_HOVER,
+  HELP_IDLE,
+  HELP_HOVER,
+  QUIT_IDLE,
+  QUIT_HOVER,
+  MAIN_MENU_BACKGROUND;
 
   public final ImageIcon icon;
   private final Map<String, ImageIcon> scaledCache = new HashMap<>();
