@@ -4,28 +4,35 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Toolkit;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 /**
- * Manages the different states of the application, providing lambdas for the main menu and game
- * states, along with setup and cleanup logic.
+ * Manages the different states of the application, providing lambdas for the states, along with
+ * setup and cleanup logic.
  */
 public class AppPanel extends JPanel {
 
-  /** Preferred width of JPanel */
-  private static final int WIDTH = 1920;
+  /** The screen size of the display. */
+  private static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
 
-  /** Preferred height of JPanel */
-  private static final int HEIGHT = 1080;
+  /** The screen width in pixels. */
+  private static final int WIDTH = SIZE.width;
+
+  /** The screen height in pixels. */
+  private static final int HEIGHT = SIZE.height;
 
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
 
+  /** Ref used to hold the gameState for forward references */
+  private final Ref gameRef = new Ref();
+
   /** Ref used to hold the gameOverState for forward references */
-  private Ref gameOverRef = new Ref();
+  private final Ref gameOverRef = new Ref();
 
   /** Mutable holder for an AppState, used for forward references. */
   private static class Ref {
@@ -40,6 +47,7 @@ public class AppPanel extends JPanel {
     setPreferredSize(new Dimension(WIDTH, HEIGHT));
     setLayout(null);
     changeState(menuState);
+    gameRef.state = gameState;
     gameOverRef.state = gameOverState;
   }
 
@@ -78,60 +86,87 @@ public class AppPanel extends JPanel {
    */
   public final AppState menuState =
       () -> {
-        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.icon);
-        bg.setBounds(0, 0, WIDTH, HEIGHT);
+        final int w = Toolkit.getDefaultToolkit().getScreenSize().width;
+        final int h = Toolkit.getDefaultToolkit().getScreenSize().height;
 
-        String titleText = "Untitled Game";
-        Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
-        int titleXPad = 30;
-        int titleYPad = 10;
+        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
 
-        JComponent title =
+        final String titleText = "Some Kinda Game";
+        final float titleFontSize = h * 0.1f;
+        final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(titleFontSize);
+        final JComponent titleComponent =
             ((AppComponent)
                     g -> {
                       g.setFont(titleFont);
-                      g.setColor(Color.RED);
-                      FontMetrics fm = g.getFontMetrics();
+                      g.setColor(Color.BLACK);
+                      final FontMetrics fm = g.getFontMetrics();
                       g.drawString(titleText, 0, fm.getAscent());
                     })
                 .toComponent(
                     c -> {
-                      FontMetrics fm = c.getFontMetrics(titleFont);
+                      final FontMetrics fm = c.getFontMetrics(titleFont);
                       return new Dimension(fm.stringWidth(titleText), fm.getHeight());
                     });
+        final Dimension titleSize = titleComponent.getPreferredSize();
+        final int titleXPad = (int) (w * 0.04);
+        final int titleYPad = (int) (h * 0.04);
+        final int titleX = w - titleSize.width - titleXPad;
+        final int titleY = titleYPad;
+        titleComponent.setBounds(titleX, titleY, titleSize.width, titleSize.height);
 
-        Dimension titleSize = title.getPreferredSize();
-        int titleX = WIDTH - titleSize.width - titleXPad;
-        int titleY = titleYPad;
-        title.setBounds(titleX, titleY, titleSize.width, titleSize.height);
-
-        AppButton startButton =
+        final int startIconW = Icons.START_IDLE.icon.getIconWidth();
+        final int startIconH = Icons.START_IDLE.icon.getIconHeight();
+        final int startButtonW = (int) (w * 0.3);
+        final int startButtonH = (int) ((double) startButtonW / startIconW * startIconH);
+        final AppButton startButton =
             new AppButton(
-                Icons.START_IDLE.icon,
-                Icons.START_HOVER.icon,
-                () -> System.out.println("Play clicked!"));
+                Icons.START_IDLE.scaled(startButtonW, startButtonH),
+                Icons.START_HOVER.scaled(startButtonW, startButtonH),
+                () -> changeState(gameRef.state));
+        final int startButtonX = w - startButtonW - titleXPad;
+        final int startButtonY = titleY + titleSize.height + (int) (h * 0.05);
+        startButton.setPosition(startButtonX, startButtonY);
 
-        int buttonXPad = 30;
-        int buttonYPad = 10;
+        final int loadIconW = Icons.LOAD_IDLE.icon.getIconWidth();
+        final int loadIconH = Icons.LOAD_IDLE.icon.getIconHeight();
+        final int loadButtonW = (int) (w * 0.3);
+        final int loadButtonH = (int) ((double) loadButtonW / loadIconW * loadIconH);
+        final AppButton loadButton =
+            new AppButton(
+                Icons.LOAD_IDLE.scaled(loadButtonW, loadButtonH),
+                Icons.LOAD_HOVER.scaled(loadButtonW, loadButtonH),
+                () -> changeState(gameRef.state));
+        final int loadButtonX = startButtonX;
+        final int loadButtonY = startButtonY + startButtonH;
+        loadButton.setPosition(loadButtonX, loadButtonY);
 
-        Dimension buttonSize =
-            new Dimension(
-                Icons.START_IDLE.icon.getIconWidth(), Icons.START_IDLE.icon.getIconHeight());
-
-        int buttonX = WIDTH - buttonSize.width - buttonXPad;
-        int buttonY = titleY + titleSize.height + buttonYPad;
-
-        startButton.setPosition(buttonX, buttonY);
+        final int optionsIconW = Icons.OPTIONS_IDLE.icon.getIconWidth();
+        final int optionsIconH = Icons.OPTIONS_IDLE.icon.getIconHeight();
+        final int optionsButtonW = (int) (w * 0.3);
+        final int optionsButtonH = (int) ((double) optionsButtonW / optionsIconW * optionsIconH);
+        final AppButton optionsButton =
+            new AppButton(
+                Icons.OPTIONS_IDLE.scaled(optionsButtonW, optionsButtonH),
+                Icons.OPTIONS_HOVER.scaled(optionsButtonW, optionsButtonH),
+                () -> changeState(gameRef.state));
+        final int optionsButtonX = loadButtonX;
+        final int optionsButtonY = loadButtonY + loadButtonH;
+        optionsButton.setPosition(optionsButtonX, optionsButtonY);
 
         return state(
             () -> {
+              add(titleComponent);
               add(startButton);
-              add(title);
+              add(loadButton);
+              add(optionsButton);
               add(bg);
             },
             () -> {
+              remove(titleComponent);
               remove(startButton);
-              remove(title);
+              remove(loadButton);
+              remove(optionsButton);
               remove(bg);
             });
       };
@@ -141,7 +176,20 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState gameState = () -> state(() -> {}, () -> {});
+  public final AppState gameState =
+      () -> {
+        final int w = Toolkit.getDefaultToolkit().getScreenSize().width;
+        final int h = Toolkit.getDefaultToolkit().getScreenSize().height;
+        final JLabel gameLabel = new JLabel("Game Playing");
+        gameLabel.setBounds(0, 0, w, h);
+        return state(
+            () -> {
+              add(gameLabel);
+            },
+            () -> {
+              remove(gameLabel);
+            });
+      };
 
   /**
    * The game over state of the application.
@@ -153,7 +201,10 @@ public class AppPanel extends JPanel {
    */
   public final AppState gameOverState =
       () -> {
-        JLabel gameOverLabel = new JLabel("GAME OVER");
+        final int w = Toolkit.getDefaultToolkit().getScreenSize().width;
+        final int h = Toolkit.getDefaultToolkit().getScreenSize().height;
+        final JLabel gameOverLabel = new JLabel("GAME OVER");
+        gameOverLabel.setBounds(0, 0, w, h);
         return state(
             () -> {
               add(gameOverLabel);
@@ -162,26 +213,6 @@ public class AppPanel extends JPanel {
               remove(gameOverLabel);
             });
       };
-
-  /**
-   * The pause state of the application.
-   *
-   * <p>Triggered when the player presses SPACE. Freezes the game and displays a pause message or
-   * dialog.
-   *
-   * <p>TODO
-   */
-  public final AppState pauseState = () -> state(() -> {}, () -> {});
-
-  /**
-   * The victory state of the application.
-   *
-   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
-   * the next level or menu.
-   *
-   * <p>TODO
-   */
-  public final AppState victoryState = () -> state(() -> {}, () -> {});
 
   /**
    * The help state of the application.
@@ -199,5 +230,25 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState replayState = () -> state(() -> {}, () -> {});
+  public final AppState loadState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The victory state of the application.
+   *
+   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
+   * the next level or menu.
+   *
+   * <p>TODO
+   */
+  public final AppState victoryState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The pause state of the application.
+   *
+   * <p>Triggered when the player presses SPACE. Freezes the game and displays a pause message or
+   * dialog.
+   *
+   * <p>TODO
+   */
+  public final AppState pauseState = () -> state(() -> {}, () -> {});
 }
