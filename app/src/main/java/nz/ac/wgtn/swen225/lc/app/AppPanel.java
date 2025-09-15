@@ -3,7 +3,6 @@ package nz.ac.wgtn.swen225.lc.app;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Toolkit;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -80,90 +79,96 @@ public class AppPanel extends JPanel {
   }
 
   /**
+   * Scales a size value by a given factor and rounds it down to the nearest integer.
+   *
+   * <p>Useful for calculating positions, dimensions, or padding relative to a reference size, such
+   * as screen width or height.
+   *
+   * @param size the base size (e.g., screen width or height)
+   * @param factor the scaling factor (e.g., 0.04 for 4% of the base size)
+   * @return the scaled size as an integer
+   */
+  private static int scale(int size, double factor) {
+    return (int) (size * factor);
+  }
+
+  /**
    * The main menu state of the application.
    *
    * <p>Displays a background icon and sets up a key listener for menu controls.
    */
   public final AppState menuState =
       () -> {
-        final int w = Toolkit.getDefaultToolkit().getScreenSize().width;
-        final int h = Toolkit.getDefaultToolkit().getScreenSize().height;
+        final int w = WIDTH;
+        final int h = HEIGHT;
+        final int xPad = scale(w, 0.04);
+        final int yPad = scale(h, 0.04);
 
+        // Background
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
+        // Title
         final String titleText = "Some Kinda Game";
-        final float titleFontSize = h * 0.1f;
+        final float titleFontSize = scale(h, 0.1);
         final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(titleFontSize);
-        final JComponent titleComponent =
+        final JComponent title =
             ((AppComponent)
                     g -> {
                       g.setFont(titleFont);
                       g.setColor(Color.BLACK);
-                      final FontMetrics fm = g.getFontMetrics();
-                      g.drawString(titleText, 0, fm.getAscent());
+                      g.drawString(titleText, 0, g.getFontMetrics().getAscent());
                     })
                 .toComponent(
-                    c -> {
-                      final FontMetrics fm = c.getFontMetrics(titleFont);
-                      return new Dimension(fm.stringWidth(titleText), fm.getHeight());
-                    });
-        final Dimension titleSize = titleComponent.getPreferredSize();
-        final int titleXPad = (int) (w * 0.04);
-        final int titleYPad = (int) (h * 0.04);
-        final int titleX = w - titleSize.width - titleXPad;
-        final int titleY = titleYPad;
-        titleComponent.setBounds(titleX, titleY, titleSize.width, titleSize.height);
+                    c ->
+                        new Dimension(
+                            c.getFontMetrics(titleFont).stringWidth(titleText),
+                            c.getFontMetrics(titleFont).getHeight()));
+        final Dimension titleSize = title.getPreferredSize();
+        title.setSize(titleSize);
+        title.setLocation(w - titleSize.width - xPad, yPad);
 
-        final int startIconW = Icons.START_IDLE.icon.getIconWidth();
-        final int startIconH = Icons.START_IDLE.icon.getIconHeight();
-        final int startButtonW = (int) (w * 0.3);
-        final int startButtonH = (int) ((double) startButtonW / startIconW * startIconH);
+        // Buttons
+        final int buttonWidth = scale(w, 0.3);
+        final int startY = yPad + titleSize.height;
+
         final AppButton startButton =
             new AppButton(
-                Icons.START_IDLE.scaled(startButtonW, startButtonH),
-                Icons.START_HOVER.scaled(startButtonW, startButtonH),
+                Icons.START_IDLE,
+                Icons.START_HOVER,
+                buttonWidth,
+                w - buttonWidth - xPad,
+                startY,
                 () -> changeState(gameRef.state));
-        final int startButtonX = w - startButtonW - titleXPad;
-        final int startButtonY = titleY + titleSize.height + (int) (h * 0.05);
-        startButton.setPosition(startButtonX, startButtonY);
 
-        final int loadIconW = Icons.LOAD_IDLE.icon.getIconWidth();
-        final int loadIconH = Icons.LOAD_IDLE.icon.getIconHeight();
-        final int loadButtonW = (int) (w * 0.3);
-        final int loadButtonH = (int) ((double) loadButtonW / loadIconW * loadIconH);
         final AppButton loadButton =
             new AppButton(
-                Icons.LOAD_IDLE.scaled(loadButtonW, loadButtonH),
-                Icons.LOAD_HOVER.scaled(loadButtonW, loadButtonH),
+                Icons.LOAD_IDLE,
+                Icons.LOAD_HOVER,
+                buttonWidth,
+                startButton.getX(),
+                startButton.getY() + startButton.getHeight(),
                 () -> changeState(gameRef.state));
-        final int loadButtonX = startButtonX;
-        final int loadButtonY = startButtonY + startButtonH;
-        loadButton.setPosition(loadButtonX, loadButtonY);
 
-        final int optionsIconW = Icons.OPTIONS_IDLE.icon.getIconWidth();
-        final int optionsIconH = Icons.OPTIONS_IDLE.icon.getIconHeight();
-        final int optionsButtonW = (int) (w * 0.3);
-        final int optionsButtonH = (int) ((double) optionsButtonW / optionsIconW * optionsIconH);
         final AppButton optionsButton =
             new AppButton(
-                Icons.OPTIONS_IDLE.scaled(optionsButtonW, optionsButtonH),
-                Icons.OPTIONS_HOVER.scaled(optionsButtonW, optionsButtonH),
+                Icons.OPTIONS_IDLE,
+                Icons.OPTIONS_HOVER,
+                buttonWidth,
+                loadButton.getX(),
+                loadButton.getY() + loadButton.getHeight(),
                 () -> changeState(gameRef.state));
-        final int optionsButtonX = loadButtonX;
-        final int optionsButtonY = loadButtonY + loadButtonH;
-        optionsButton.setPosition(optionsButtonX, optionsButtonY);
 
         return state(
             () -> {
-              add(titleComponent);
+              add(title);
               add(startButton);
               add(loadButton);
               add(optionsButton);
               add(bg);
             },
             () -> {
-              remove(titleComponent);
+              remove(title);
               remove(startButton);
               remove(loadButton);
               remove(optionsButton);

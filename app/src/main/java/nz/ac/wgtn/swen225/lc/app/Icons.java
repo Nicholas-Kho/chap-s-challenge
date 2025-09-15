@@ -27,13 +27,11 @@ public enum Icons {
     icon = new ImageIcon(url);
   }
 
+  /** Return a scaled version of this icon (cached) */
   public ImageIcon scaled(int width, int height) {
     String key = width + "x" + height;
     return scaledCache.computeIfAbsent(
         key,
-        _ -> {
-          Image scaledImage = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-          return new ImageIcon(scaledImage);
-        });
+        _ -> new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH)));
   }
 }
