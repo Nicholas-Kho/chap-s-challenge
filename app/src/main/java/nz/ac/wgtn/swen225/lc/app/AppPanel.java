@@ -4,6 +4,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -79,27 +81,35 @@ public class AppPanel extends JPanel {
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.icon);
         bg.setBounds(0, 0, WIDTH, HEIGHT);
 
-        String text = "Untitled Game";
-        final JLabel gameLabel = new JLabel(text);
-        Font font = Fonts.FONDAMENTO_REGULAR.sized(144f);
-        gameLabel.setFont(font);
-        gameLabel.setForeground(Color.RED);
-        FontMetrics fm = gameLabel.getFontMetrics(font);
-        int labelWidth = fm.stringWidth(text);
-        int labelHeight = fm.getHeight();
-        int xPad = 50;
-        int yPad = 10;
-        int x = WIDTH - labelWidth - xPad;
-        int y = yPad;
-        gameLabel.setBounds(x, y, labelWidth, labelHeight);
+        String titleText = "Untitled Game";
+        Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(144f);
+        final JComponent title =
+            new JComponent() {
+              @Override
+              protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setFont(titleFont);
+                g.setColor(Color.RED);
+                FontMetrics fm = g.getFontMetrics();
+                g.drawString(titleText, 0, fm.getAscent());
+              }
+
+              @Override
+              public Dimension getPreferredSize() {
+                FontMetrics fm = getFontMetrics(titleFont);
+                return new Dimension(fm.stringWidth(titleText), fm.getHeight());
+              }
+            };
+        Dimension size = title.getPreferredSize();
+        title.setBounds(WIDTH - size.width, 50, size.width, size.height);
 
         return state(
             () -> {
-              add(gameLabel);
+              add(title);
               add(bg);
             },
             () -> {
-              remove(gameLabel);
+              remove(title);
               remove(bg);
             });
       };
