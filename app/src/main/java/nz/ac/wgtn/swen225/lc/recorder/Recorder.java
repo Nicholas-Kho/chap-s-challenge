@@ -2,8 +2,11 @@ package nz.ac.wgtn.swen225.lc.recorder;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
+import java.util.List;
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -62,7 +65,14 @@ public class Recorder {
 
   /** Load a history of gameStates from a json file. */
   public boolean loadJsonHistory(String path) {
-    throw new IllegalArgumentException("to be implemented");
+    Gson gson = new Gson();
+    try (FileReader reader = new FileReader(path)) {
+      history = gson.fromJson(reader, new TypeToken<List<MockState>>() {}.getType());
+
+    } catch (java.io.IOException e) {
+      assert false : "Error whilst reading from file " + path;
+    }
+    return true;
   }
 
   /**
