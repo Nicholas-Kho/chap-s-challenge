@@ -17,14 +17,14 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  *
  * @author Laurie
  */
-public class TileFrame extends JPanel {
+public class RendererPanel extends JPanel {
 
   /**
    * Constructs a new {@code TileFrame} and renders the given tile grid.
    *
    * @param grid a 2D list of tiles to be displayed
    */
-  public TileFrame(List<List<Tile>> grid) {
+  public RendererPanel(List<List<Tile>> grid) {
     int rows = grid.size();
     int cols = grid.get(0).size();
     setLayout(new GridLayout(rows, cols, 0, 0));

@@ -5,7 +5,7 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
-public class TileDemo {
+public class RendererDemo {
   public static void main(String[] args) {
     SwingUtilities.invokeLater(
         () -> {
@@ -15,9 +15,9 @@ public class TileDemo {
                   List.of(new EmptyTile(), new EmptyTile(), new ExitLockTile()),
                   List.of(new ExitLockTile(), new EmptyTile(), new EmptyTile()));
 
-          JFrame frame = new JFrame("Tile Renderer Demo");
+          JFrame frame = new JFrame("Renderer Demo");
           frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-          frame.add(new TileFrame(grid));
+          frame.add(new RendererPanel(grid));
           frame.setSize(400, 400);
           frame.setLocationRelativeTo(null);
           frame.setVisible(true);
