@@ -1,26 +1,44 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.io.InputStream;
+import java.awt.Image;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.ImageIcon;
 
 public enum Icons {
-  Background;
+  START_IDLE,
+  START_HOVER,
+  LOAD_IDLE,
+  LOAD_HOVER,
+  OPTIONS_IDLE,
+  OPTIONS_HOVER,
+  EXTRAS_IDLE,
+  EXTRAS_HOVER,
+  ABOUT_IDLE,
+  ABOUT_HOVER,
+  HELP_IDLE,
+  HELP_HOVER,
+  QUIT_IDLE,
+  QUIT_HOVER,
+  MAIN_MENU_BACKGROUND;
 
   public final ImageIcon icon;
+  private final Map<String, ImageIcon> scaledCache = new HashMap<>();
 
   Icons() {
-    this.icon = loadIcon(this.name());
+    URL url = Icons.class.getClassLoader().getResource("app/icons/" + this.name() + ".png");
+    if (url == null) {
+      throw new IllegalStateException("Resource not found: app/icons/" + this.name() + ".png");
+    }
+    icon = new ImageIcon(url);
   }
 
-  private static ImageIcon loadIcon(String name) {
-    String path = "app/" + name + ".png";
-    InputStream is = Icons.class.getClassLoader().getResourceAsStream(path);
-    if (is == null) throw new IllegalStateException("Resource not found: " + path);
-    try {
-      byte[] bytes = is.readAllBytes();
-      return new ImageIcon(bytes);
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to load image: " + path, e);
-    }
+  /** Return a scaled version of this icon (cached) */
+  public ImageIcon scaled(int width, int height) {
+    String key = width + "x" + height;
+    return scaledCache.computeIfAbsent(
+        key,
+        _ -> new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH)));
   }
 }
