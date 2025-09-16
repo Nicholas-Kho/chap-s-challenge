@@ -203,7 +203,7 @@ public class AppPanel extends JPanel {
         AppController keys =
             new AppController() {
               {
-                setAction(KeyEvent.VK_SPACE, () -> changeState(gameState), () -> {});
+                setAction(KeyEvent.VK_ESCAPE, () -> changeState(gameState), () -> {});
               }
             };
 
