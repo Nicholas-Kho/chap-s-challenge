@@ -8,6 +8,8 @@ import javax.swing.JComponent;
 /**
  * A functional interface representing a drawable component. Can be painted on a {@link Graphics}
  * context and converted to a {@link JComponent}.
+ *
+ * @author Piper Inns Hall
  */
 @FunctionalInterface
 public interface AppComponent {

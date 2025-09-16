@@ -13,6 +13,8 @@ import javax.swing.SwingUtilities;
 /**
  * Manages the different states of the application, providing lambdas for the states, along with
  * setup and cleanup logic.
+ *
+ * @author Piper Inns Hall
  */
 public class AppPanel extends JPanel {
 

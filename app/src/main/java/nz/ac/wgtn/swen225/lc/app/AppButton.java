@@ -4,7 +4,11 @@ import java.awt.Cursor;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 
-/** An application button with hover effect and automatic scaling/positioning. */
+/**
+ * An application button with hover effect and automatic scaling/positioning.
+ *
+ * @author Piper Inns Hall
+ */
 public class AppButton extends JLabel {
 
   private final ImageIcon normalIcon;

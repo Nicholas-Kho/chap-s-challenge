@@ -5,6 +5,8 @@ package nz.ac.wgtn.swen225.lc.app;
  *
  * <p>Each state provides an {@link #enter()} method that sets up the state and returns a cleanup
  * Runnable to undo the state when switching away.
+ *
+ * @author Piper Inns Hall
  */
 @FunctionalInterface
 public interface AppState {
