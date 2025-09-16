@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Toolkit;
+import java.awt.font.FontRenderContext;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -21,14 +22,24 @@ public class AppPanel extends JPanel {
   /** The screen size of the display. */
   private static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
 
+  /** The scaling factor of a titles padding. */
+  private static final double TITLE_PAD_SCALE = 0.04;
+
+  /** The scaling factor of a titles font. */
+  private static final double TITLE_FONT_SCALE = 0.13;
+
+  /** The scaling factor of a buttons padding. */
+  private static final double BUTTON_PAD_SCALE = 0.08;
+
+  /** The scaling factor of a buttons width. */
+  private static final double BUTTON_WIDTH_SCALE = 0.23;
+
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
 
-  /** Supplier used to hold the gameState for forward references */
-  private Supplier<AppState> gameSupplier;
-
-  /** Supplier used to hold the gameOverState for forward references */
-  private Supplier<AppState> gameOverSupplier;
+  /** Supplier used to hold the menuState for forward references. */
+  @SuppressWarnings("unused")
+  private Supplier<AppState> menuSupplier;
 
   /** Constructs the state manager for the given frame. */
   public AppPanel() {
@@ -36,8 +47,7 @@ public class AppPanel extends JPanel {
     setPreferredSize(SIZE);
     setLayout(null);
     changeState(menuState);
-    gameSupplier = () -> gameState;
-    gameOverSupplier = () -> gameOverState;
+    menuSupplier = () -> menuState;
   }
 
   // =======================================STATE MANAGEMENT=======================================
@@ -89,6 +99,24 @@ public class AppPanel extends JPanel {
     return (int) (size * factor);
   }
 
+  /**
+   * Computes the width and height of a given text string with a specific font.
+   *
+   * <p>This method calculates the exact dimensions that the text would occupy when rendered, using
+   * {@link Font#getStringBounds(String, FontRenderContext)} for width and {@link
+   * Font#getLineMetrics(String, FontRenderContext)} for height.
+   *
+   * @param text the text to measure
+   * @param font the font used for rendering
+   * @return a {@link Dimension} representing the width and height of the rendered text
+   */
+  public static Dimension getTextDimension(String text, Font font) {
+    FontRenderContext frc = new FontRenderContext(null, true, true);
+    int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
+    int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
+    return new Dimension(w, h);
+  }
+
   // =============================================STATE============================================
 
   /**
@@ -119,20 +147,7 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState gameOverState =
-      () -> {
-        final int w = SIZE.width;
-        final int h = SIZE.height;
-        final JLabel gameOverLabel = new JLabel("GAME OVER");
-        gameOverLabel.setBounds(0, 0, w, h);
-        return state(
-            () -> {
-              add(gameOverLabel);
-            },
-            () -> {
-              remove(gameOverLabel);
-            });
-      };
+  public final AppState gameOverState = () -> state(() -> {}, () -> {});
 
   /**
    * The help state of the application.
@@ -179,8 +194,13 @@ public class AppPanel extends JPanel {
    */
   public final AppState menuState =
       () -> {
-        final int w = SIZE.width;
-        final int h = SIZE.height;
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+        final int titlePadX = scale(w, TITLE_PAD_SCALE);
+        final int titlePadY = scale(h, TITLE_PAD_SCALE);
+        final int buttonPadX = scale(w, BUTTON_PAD_SCALE);
+        final int buttonPadY = scale(h, BUTTON_PAD_SCALE);
+        final int buttonWidth = scale(w, BUTTON_WIDTH_SCALE);
 
         // ----------------------------------------BACKGROUND---------------------------------------
 
@@ -190,30 +210,20 @@ public class AppPanel extends JPanel {
         // ------------------------------------------TITLE------------------------------------------
 
         final String titleText = "Some Kinda Game";
-        final int titlePadX = scale(w, 0.04);
-        final int titlePadY = scale(h, 0.04);
-        final float titleFontSize = scale(h, 0.13);
-        final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(titleFontSize);
-        final Dimension titleSize =
-            new Dimension(
-                new JComponent() {}.getFontMetrics(titleFont).stringWidth(titleText),
-                new JComponent() {}.getFontMetrics(titleFont).getHeight());
-        final JComponent title =
-            ((AppComponent)
-                    g -> {
-                      g.setFont(titleFont);
-                      g.setColor(Color.BLACK);
-                      g.drawString(titleText, 0, g.getFontMetrics().getAscent());
-                    })
-                .get(titleSize, w - titleSize.width - titlePadX, titlePadY);
+        final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, TITLE_FONT_SCALE));
+        final Dimension titleDm = getTextDimension(titleText, titleFont);
+        final AppComponent titlePaint =
+            g -> {
+              g.setFont(titleFont);
+              g.setColor(Color.BLACK);
+              g.drawString(titleText, 0, g.getFontMetrics().getAscent());
+            };
+        final JComponent title = titlePaint.get(titleDm, w - titleDm.width - titlePadX, titlePadY);
 
         // ------------------------------------------BUTTONS----------------------------------------
 
-        final int buttonPadX = scale(w, 0.08);
-        final int buttonPadY = scale(h, 0.08);
-        final int buttonWidth = scale(w, 0.23);
         final int buttonStartX = w - buttonWidth - buttonPadX;
-        final int buttonStartY = buttonPadY + titleSize.height;
+        final int buttonStartY = buttonPadY + titleDm.height;
 
         final AppButton startButton =
             new AppButton(

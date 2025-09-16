@@ -1,0 +1,14 @@
+[
+  {
+    "health": 10,
+    "score": 150.7,
+    "name": "Chip",
+    "level": 3
+  },
+  {
+    "health": 20,
+    "score": 79.3,
+    "name": "Chap",
+    "level": 1
+  }
+]
