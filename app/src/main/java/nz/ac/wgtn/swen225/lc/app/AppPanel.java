@@ -39,6 +39,9 @@ public class AppPanel extends JPanel {
   /** The scaling factor of a buttons width. */
   private static final double BUTTON_WIDTH_SCALE = 0.23;
 
+  /** The current level */
+  private int level = 1;
+
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
 
@@ -48,26 +51,66 @@ public class AppPanel extends JPanel {
     setPreferredSize(SIZE);
     setFocusable(true);
     setLayout(null);
-    bind(this, KeyEvent.VK_W, "w", () -> System.out.println("W"));
+    setBinds();
     changeState(menuState);
   }
 
-  // =============================================HELPER===========================================
+  // =============================================HELPER============================================
 
   /**
-   * Registers a keyboard shortcut for a component using Swing's key bindings.
+   * Binds a set of predefined key bindings to a component.
    *
-   * <p>This method maps a key press to an action, avoiding the need to focus the window
+   * <p>This method maps a predefined set of key bindings that will stay in effect for the
+   * applications runtime duration.
+   *
+   * @param comp the component to attach the key bindings to
+   */
+  private void setBinds() {
+    int ctrl = KeyEvent.CTRL_DOWN_MASK;
+
+    // ---------------------------------------------KEYS--------------------------------------------
+
+    bind(this, KeyEvent.VK_X, ctrl, "Exit Game", this::dispose);
+    bind(this, KeyEvent.VK_R, ctrl, "Resume Game", () -> changeState(loadState));
+    bind(
+        this,
+        KeyEvent.VK_1,
+        ctrl,
+        "Level 1",
+        () -> {
+          level = 1;
+          changeState(gameState);
+        });
+    bind(
+        this,
+        KeyEvent.VK_2,
+        ctrl,
+        "Level 2",
+        () -> {
+          level = 2;
+          changeState(gameState);
+        });
+  }
+
+  /**
+   * Registers a keyboard shortcut for a component using Swing's key bindings, with optional
+   * modifier keys.
+   *
+   * <p>This method maps a key press (with optional modifiers like Ctrl, Shift, Alt) to an action,
+   * avoiding the need to focus the window explicitly.
    *
    * @param comp the component to attach the key binding to
    * @param keyCode the {@link KeyEvent} code of the key to bind (e.g., {@code KeyEvent.VK_W})
+   * @param modifiers modifier keys to require (e.g., {@code KeyEvent.CTRL_DOWN_MASK}, or 0 for
+   *     none)
    * @param actionName a unique name for the action (used internally in the {@link ActionMap})
-   * @param action the code to run when the key is pressed
+   * @param action the code to run when the key combination is pressed
    */
-  private static void bind(JComponent comp, int keyCode, String actionName, Runnable action) {
+  private static void bind(
+      JComponent comp, int keyCode, int modifiers, String actionName, Runnable action) {
     InputMap im = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
     ActionMap am = comp.getActionMap();
-    im.put(KeyStroke.getKeyStroke(keyCode, 0), actionName);
+    im.put(KeyStroke.getKeyStroke(keyCode, modifiers), actionName);
     am.put(
         actionName,
         new AbstractAction() {
@@ -103,21 +146,29 @@ public class AppPanel extends JPanel {
    * @param font the font used for rendering
    * @return a {@link Dimension} representing the width and height of the rendered text
    */
-  public static Dimension textDimension(String text, Font font) {
+  private static Dimension textDimension(String text, Font font) {
     FontRenderContext frc = new FontRenderContext(null, true, true);
     int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
     int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
     return new Dimension(w, h);
   }
 
-  // =======================================STATE MANAGEMENT=======================================
+  // =======================================STATE MANAGEMENT========================================
+
+  private Runnable dispose() {
+    return SwingUtilities.getWindowAncestor(this)::dispose;
+  }
 
   /**
    * Cleans up the previous state and changes to a new state.
    *
+   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
+   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
+   * new state and sets the {@code cleanup} Runnable to be the clean up of the new {@link AppState}
+   *
    * @param s the state to change to
    */
-  public void changeState(final AppState s) {
+  private void changeState(final AppState s) {
     assert SwingUtilities.isEventDispatchThread();
     assert s != null : "s cannot be null";
     cleanup.run(); // Cleanup previous state
@@ -143,7 +194,7 @@ public class AppPanel extends JPanel {
     return stop; // Store cleanup logic
   }
 
-  // =============================================STATE============================================
+  // =============================================STATE=============================================
 
   /**
    * The game state of the application, running the main game loop.
@@ -154,11 +205,12 @@ public class AppPanel extends JPanel {
       () -> {
         final int w = SIZE.width; // Current screen width.
         final int h = SIZE.height; // Current screen height.
+        final AppPanel panel = this; // Current panel.
 
-        // ------------------------------------------LABEL------------------------------------------
+        // ----------------------------------------BACKGROUND---------------------------------------
 
-        final JLabel gameLabel = new JLabel("Game Playing");
-        gameLabel.setBounds(0, 0, w, h);
+        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
 
         // -------------------------------------------KEYS------------------------------------------
 
@@ -170,6 +222,7 @@ public class AppPanel extends JPanel {
                 setAction(KeyEvent.VK_RIGHT, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_UP, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_DOWN, () -> changeState(pauseState), () -> {});
+                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
               }
             };
 
@@ -177,12 +230,12 @@ public class AppPanel extends JPanel {
 
         return state(
             () -> {
-              add(gameLabel);
+              add(bg);
               addKeyListener(keys);
               SwingUtilities.invokeLater(this::requestFocusInWindow);
             },
             () -> {
-              remove(gameLabel);
+              remove(bg);
               removeKeyListener(keys);
             });
       };
@@ -197,13 +250,17 @@ public class AppPanel extends JPanel {
    */
   public final AppState pauseState =
       () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+        final AppPanel panel = this; // Current panel.
 
         // -------------------------------------------KEYS------------------------------------------
 
-        AppController keys =
-            new AppController() {
+        KeyStrokes keys =
+            new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_ESCAPE, () -> changeState(gameState), () -> {});
+                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
               }
             };
 
@@ -354,7 +411,7 @@ public class AppPanel extends JPanel {
                 buttonWidth,
                 buttonX,
                 helpButton.getY() + helpButton.getHeight(),
-                () -> SwingUtilities.getWindowAncestor(this).dispose());
+                this::dispose);
 
         // ------------------------------------------ENTER------------------------------------------
 
@@ -371,15 +428,7 @@ public class AppPanel extends JPanel {
               add(bg);
             },
             () -> {
-              remove(title);
-              remove(startButton);
-              remove(loadButton);
-              remove(optionsButton);
-              remove(extrasButton);
-              remove(aboutButton);
-              remove(helpButton);
-              remove(quitButton);
-              remove(bg);
+              removeAll();
             });
       };
 }
