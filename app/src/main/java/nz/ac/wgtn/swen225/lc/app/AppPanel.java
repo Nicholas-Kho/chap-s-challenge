@@ -7,6 +7,7 @@ import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
+import java.util.function.Function;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
@@ -39,11 +40,11 @@ public class AppPanel extends JPanel {
   /** The scaling factor of a buttons width. */
   private static final double BUTTON_WIDTH_SCALE = 0.23;
 
-  /** The current level */
-  private int level = 1;
-
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
+
+  /** TODO: Placeholder used to store a snapshot of the current game being played. */
+  // private Game currentGame;
 
   /** Constructs the state manager for the given frame. */
   public AppPanel() {
@@ -66,30 +67,22 @@ public class AppPanel extends JPanel {
    * @param comp the component to attach the key bindings to
    */
   private void setBinds() {
-    int ctrl = KeyEvent.CTRL_DOWN_MASK;
+    int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
+    int keyX = KeyEvent.VK_X;
+    int keyR = KeyEvent.VK_R;
+    int key1 = KeyEvent.VK_1;
+    int key2 = KeyEvent.VK_2;
+    Function<Integer, Runnable> level =
+        _ ->
+            () -> {
+              /*currentGame = new Game(i); */
+              changeState(gameState);
+            };
 
-    // ---------------------------------------------KEYS--------------------------------------------
-
-    bind(this, KeyEvent.VK_X, ctrl, "Exit Game", this::dispose);
-    bind(this, KeyEvent.VK_R, ctrl, "Resume Game", () -> changeState(loadState));
-    bind(
-        this,
-        KeyEvent.VK_1,
-        ctrl,
-        "Level 1",
-        () -> {
-          level = 1;
-          changeState(gameState);
-        });
-    bind(
-        this,
-        KeyEvent.VK_2,
-        ctrl,
-        "Level 2",
-        () -> {
-          level = 2;
-          changeState(gameState);
-        });
+    bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
+    bind(this, keyR, keyCtrl, "Resume Game", () -> changeState(loadState));
+    bind(this, key1, keyCtrl, "L1", level.apply(1));
+    bind(this, key2, keyCtrl, "L2", level.apply(2));
   }
 
   /**
@@ -155,8 +148,8 @@ public class AppPanel extends JPanel {
 
   // =======================================STATE MANAGEMENT========================================
 
-  private Runnable dispose() {
-    return SwingUtilities.getWindowAncestor(this)::dispose;
+  private void dispose() {
+    SwingUtilities.getWindowAncestor(this).dispose();
   }
 
   /**
@@ -207,6 +200,8 @@ public class AppPanel extends JPanel {
         final int h = SIZE.height; // Current screen height.
         final AppPanel panel = this; // Current panel.
 
+        // Game game = (currentGame != null) ? currentGame : (currentGame = new Game(level));
+
         // ----------------------------------------BACKGROUND---------------------------------------
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
@@ -217,7 +212,7 @@ public class AppPanel extends JPanel {
         final KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_SPACE, () -> changeState(pauseState), () -> {});
+                setAction(KeyEvent.VK_SPACE, () -> pauseState.enter(), () -> {});
                 setAction(KeyEvent.VK_LEFT, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_RIGHT, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_UP, () -> changeState(pauseState), () -> {});
@@ -305,6 +300,33 @@ public class AppPanel extends JPanel {
   public final AppState loadState = () -> state(() -> {}, () -> {});
 
   /**
+   * The options state of the application.
+   *
+   * <p>
+   *
+   * <p>TODO
+   */
+  public final AppState optionsState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The replay state of the application.
+   *
+   * <p>
+   *
+   * <p>TODO
+   */
+  public final AppState replayState = () -> state(() -> {}, () -> {});
+
+  /**
+   * The replay state of the application.
+   *
+   * <p>
+   *
+   * <p>TODO
+   */
+  public final AppState aboutState = () -> state(() -> {}, () -> {});
+
+  /**
    * The victory state of the application.
    *
    * <p>Triggered when the player completes a level. Displays a victory message and transitions to
@@ -323,12 +345,11 @@ public class AppPanel extends JPanel {
       () -> {
         final int w = SIZE.width; // Current screen width.
         final int h = SIZE.height; // Current screen height.
-        final int titlePadX = scale(w, TITLE_PAD_SCALE);
-        final int titlePadY = scale(h, TITLE_PAD_SCALE);
-        final int buttonPadX = scale(w, BUTTON_PAD_SCALE);
-        final int buttonPadY = scale(h, BUTTON_PAD_SCALE);
-        final int buttonWidth = scale(w, BUTTON_WIDTH_SCALE);
-        final int buttonX = w - buttonWidth - buttonPadX;
+        final int tPadX = scale(w, TITLE_PAD_SCALE);
+        final int tPadY = scale(h, TITLE_PAD_SCALE);
+        final int bPadX = scale(w, BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, BUTTON_PAD_SCALE);
+        final int bW = scale(w, BUTTON_WIDTH_SCALE);
 
         // ----------------------------------------BACKGROUND---------------------------------------
 
@@ -346,85 +367,52 @@ public class AppPanel extends JPanel {
               g.drawString(titleText, 0, g.getFontMetrics().getAscent());
             };
         final Dimension titleDm = textDimension(titleText, titleFont);
-        final JComponent title = titlePaint.get(titleDm, w - titleDm.width - titlePadX, titlePadY);
+        final JComponent title = titlePaint.get(titleDm, w - titleDm.width - tPadX, tPadY);
 
         // ------------------------------------------BUTTONS----------------------------------------
 
-        final AppButton startButton =
-            new AppButton(
-                Icons.START_IDLE,
-                Icons.START_HOVER,
-                buttonWidth,
-                buttonX,
-                buttonPadY + titleDm.height,
-                () -> changeState(gameState));
+        int x = w - bW - bPadX, y = bPadY + titleDm.height;
+        Runnable run = () -> {};
 
-        final AppButton loadButton =
-            new AppButton(
-                Icons.LOAD_IDLE,
-                Icons.LOAD_HOVER,
-                buttonWidth,
-                buttonX,
-                startButton.getY() + startButton.getHeight(),
-                () -> {});
+        run = () -> changeState(gameState);
+        final AppButton startB = new AppButton(Icons.START, Icons.START_HOVER, bW, x, y, run);
 
-        final AppButton optionsButton =
-            new AppButton(
-                Icons.OPTIONS_IDLE,
-                Icons.OPTIONS_HOVER,
-                buttonWidth,
-                buttonX,
-                loadButton.getY() + loadButton.getHeight(),
-                () -> {});
+        run = () -> changeState(loadState);
+        y = startB.getY() + startB.getHeight();
+        final AppButton loadB = new AppButton(Icons.LOAD, Icons.LOAD_HOVER, bW, x, y, run);
 
-        final AppButton extrasButton =
-            new AppButton(
-                Icons.EXTRAS_IDLE,
-                Icons.EXTRAS_HOVER,
-                buttonWidth,
-                buttonX,
-                optionsButton.getY() + optionsButton.getHeight(),
-                () -> {});
+        run = () -> changeState(optionsState);
+        y = loadB.getY() + loadB.getHeight();
+        final AppButton optsB = new AppButton(Icons.OPTIONS, Icons.OPTIONS_HOVER, bW, x, y, run);
 
-        final AppButton aboutButton =
-            new AppButton(
-                Icons.ABOUT_IDLE,
-                Icons.ABOUT_HOVER,
-                buttonWidth,
-                buttonX,
-                extrasButton.getY() + extrasButton.getHeight(),
-                () -> {});
+        run = () -> changeState(replayState);
+        y = optsB.getY() + optsB.getHeight();
+        final AppButton extrasB = new AppButton(Icons.EXTRAS, Icons.EXTRAS_HOVER, bW, x, y, run);
 
-        final AppButton helpButton =
-            new AppButton(
-                Icons.HELP_IDLE,
-                Icons.HELP_HOVER,
-                buttonWidth,
-                buttonX,
-                aboutButton.getY() + aboutButton.getHeight(),
-                () -> {});
+        run = () -> changeState(aboutState);
+        y = extrasB.getY() + extrasB.getHeight();
+        final AppButton aboutB = new AppButton(Icons.ABOUT, Icons.ABOUT_HOVER, bW, x, y, run);
 
-        final AppButton quitButton =
-            new AppButton(
-                Icons.QUIT_IDLE,
-                Icons.QUIT_HOVER,
-                buttonWidth,
-                buttonX,
-                helpButton.getY() + helpButton.getHeight(),
-                this::dispose);
+        run = () -> changeState(helpState);
+        y = aboutB.getY() + aboutB.getHeight();
+        final AppButton helpB = new AppButton(Icons.HELP, Icons.HELP_HOVER, bW, x, y, run);
+
+        run = this::dispose;
+        y = helpB.getY() + helpB.getHeight();
+        final AppButton quitB = new AppButton(Icons.QUIT, Icons.QUIT_HOVER, bW, x, y, run);
 
         // ------------------------------------------ENTER------------------------------------------
 
         return state(
             () -> {
               add(title);
-              add(startButton);
-              add(loadButton);
-              add(optionsButton);
-              add(extrasButton);
-              add(aboutButton);
-              add(helpButton);
-              add(quitButton);
+              add(startB);
+              add(loadB);
+              add(optsB);
+              add(extrasB);
+              add(aboutB);
+              add(helpB);
+              add(quitB);
               add(bg);
             },
             () -> {

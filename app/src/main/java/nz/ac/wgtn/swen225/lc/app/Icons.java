@@ -7,19 +7,19 @@ import java.util.Map;
 import javax.swing.ImageIcon;
 
 public enum Icons {
-  START_IDLE,
+  START,
   START_HOVER,
-  LOAD_IDLE,
+  LOAD,
   LOAD_HOVER,
-  OPTIONS_IDLE,
+  OPTIONS,
   OPTIONS_HOVER,
-  EXTRAS_IDLE,
+  EXTRAS,
   EXTRAS_HOVER,
-  ABOUT_IDLE,
+  ABOUT,
   ABOUT_HOVER,
-  HELP_IDLE,
+  HELP,
   HELP_HOVER,
-  QUIT_IDLE,
+  QUIT,
   QUIT_HOVER,
   MAIN_MENU_BACKGROUND;
 
