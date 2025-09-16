@@ -194,6 +194,10 @@ public class AppPanel extends JPanel {
         final int titlePadY = scale(h, 0.04);
         final float titleFontSize = scale(h, 0.13);
         final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(titleFontSize);
+        final Dimension titleSize =
+            new Dimension(
+                new JComponent() {}.getFontMetrics(titleFont).stringWidth(titleText),
+                new JComponent() {}.getFontMetrics(titleFont).getHeight());
         final JComponent title =
             ((AppComponent)
                     g -> {
@@ -201,20 +205,13 @@ public class AppPanel extends JPanel {
                       g.setColor(Color.BLACK);
                       g.drawString(titleText, 0, g.getFontMetrics().getAscent());
                     })
-                .toComponent(
-                    c ->
-                        new Dimension(
-                            c.getFontMetrics(titleFont).stringWidth(titleText),
-                            c.getFontMetrics(titleFont).getHeight()));
-        final Dimension titleSize = title.getPreferredSize();
-        title.setSize(titleSize);
-        title.setLocation(w - titleSize.width - titlePadX, titlePadY);
+                .get(titleSize, w - titleSize.width - titlePadX, titlePadY);
 
         // ------------------------------------------BUTTONS----------------------------------------
 
         final int buttonPadX = scale(w, 0.08);
         final int buttonPadY = scale(h, 0.08);
-        final int buttonWidth = scale(w, 0.25);
+        final int buttonWidth = scale(w, 0.23);
         final int buttonStartX = w - buttonWidth - buttonPadX;
         final int buttonStartY = buttonPadY + titleSize.height;
 
