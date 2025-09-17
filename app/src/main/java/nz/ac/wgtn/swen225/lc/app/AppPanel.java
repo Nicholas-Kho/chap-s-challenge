@@ -70,6 +70,7 @@ public class AppPanel extends JPanel {
     int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
     int keyX = KeyEvent.VK_X;
     int keyR = KeyEvent.VK_R;
+    int keyH = KeyEvent.VK_H;
     int key1 = KeyEvent.VK_1;
     int key2 = KeyEvent.VK_2;
     Function<Integer, Runnable> level =
@@ -81,6 +82,7 @@ public class AppPanel extends JPanel {
 
     bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
     bind(this, keyR, keyCtrl, "Resume Game", () -> changeState(loadState));
+    bind(this, keyH, keyCtrl, "Menu", () -> changeState(menuState));
     bind(this, key1, keyCtrl, "L1", level.apply(1));
     bind(this, key2, keyCtrl, "L2", level.apply(2));
   }
@@ -204,7 +206,7 @@ public class AppPanel extends JPanel {
 
         // ----------------------------------------BACKGROUND---------------------------------------
 
-        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
         // -------------------------------------------KEYS------------------------------------------
@@ -212,7 +214,7 @@ public class AppPanel extends JPanel {
         final KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_SPACE, () -> pauseState.enter(), () -> {});
+                setAction(KeyEvent.VK_SPACE, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_LEFT, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_RIGHT, () -> changeState(pauseState), () -> {});
                 setAction(KeyEvent.VK_UP, () -> changeState(pauseState), () -> {});
@@ -249,6 +251,11 @@ public class AppPanel extends JPanel {
         final int h = SIZE.height; // Current screen height.
         final AppPanel panel = this; // Current panel.
 
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.PAUSE_MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
         // -------------------------------------------KEYS------------------------------------------
 
         KeyStrokes keys =
@@ -263,13 +270,25 @@ public class AppPanel extends JPanel {
 
         return state(
             () -> {
+              add(bg);
               addKeyListener(keys);
               SwingUtilities.invokeLater(this::requestFocusInWindow);
             },
             () -> {
+              removeAll();
               removeKeyListener(keys);
             });
       };
+
+  /**
+   * The victory state of the application.
+   *
+   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
+   * the next level or menu.
+   *
+   * <p>TODO
+   */
+  public final AppState victoryState = () -> state(() -> {}, () -> {});
 
   /**
    * The game over state of the application.
@@ -282,22 +301,32 @@ public class AppPanel extends JPanel {
   public final AppState gameOverState = () -> state(() -> {}, () -> {});
 
   /**
-   * The help state of the application.
-   *
-   * <p>Displays game instructions and controls.
-   *
-   * <p>TODO
-   */
-  public final AppState helpState = () -> state(() -> {}, () -> {});
-
-  /**
    * The replay state of the application.
    *
    * <p>Replays a recorded game session, controlled by the Recorder module.
    *
    * <p>TODO
    */
-  public final AppState loadState = () -> state(() -> {}, () -> {});
+  public final AppState loadState =
+      () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        // ------------------------------------------ENTER------------------------------------------
+
+        return state(
+            () -> {
+              add(bg);
+            },
+            () -> {
+              removeAll();
+            });
+      };
 
   /**
    * The options state of the application.
@@ -306,7 +335,26 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState optionsState = () -> state(() -> {}, () -> {});
+  public final AppState optionsState =
+      () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        // ------------------------------------------ENTER------------------------------------------
+
+        return state(
+            () -> {
+              add(bg);
+            },
+            () -> {
+              removeAll();
+            });
+      };
 
   /**
    * The replay state of the application.
@@ -315,7 +363,26 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState replayState = () -> state(() -> {}, () -> {});
+  public final AppState replayState =
+      () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        // ------------------------------------------ENTER------------------------------------------
+
+        return state(
+            () -> {
+              add(bg);
+            },
+            () -> {
+              removeAll();
+            });
+      };
 
   /**
    * The replay state of the application.
@@ -324,17 +391,54 @@ public class AppPanel extends JPanel {
    *
    * <p>TODO
    */
-  public final AppState aboutState = () -> state(() -> {}, () -> {});
+  public final AppState aboutState =
+      () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        // ------------------------------------------ENTER------------------------------------------
+
+        return state(
+            () -> {
+              add(bg);
+            },
+            () -> {
+              removeAll();
+            });
+      };
 
   /**
-   * The victory state of the application.
+   * The help state of the application.
    *
-   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
-   * the next level or menu.
+   * <p>Displays game instructions and controls.
    *
    * <p>TODO
    */
-  public final AppState victoryState = () -> state(() -> {}, () -> {});
+  public final AppState helpState =
+      () -> {
+        final int w = SIZE.width; // Current screen width.
+        final int h = SIZE.height; // Current screen height.
+
+        // ----------------------------------------BACKGROUND---------------------------------------
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        // ------------------------------------------ENTER------------------------------------------
+
+        return state(
+            () -> {
+              add(bg);
+            },
+            () -> {
+              removeAll();
+            });
+      };
 
   /**
    * The main menu state of the application.

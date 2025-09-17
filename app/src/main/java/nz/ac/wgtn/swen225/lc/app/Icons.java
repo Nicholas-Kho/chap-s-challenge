@@ -21,6 +21,10 @@ public enum Icons {
   HELP_HOVER,
   QUIT,
   QUIT_HOVER,
+  PAUSE_MENU_BACKGROUND,
+  PLAIN_BACKGROUND,
+  MENU_BACKGROUND,
+  LOAD_BACKGROUND,
   MAIN_MENU_BACKGROUND;
 
   public final ImageIcon icon;
