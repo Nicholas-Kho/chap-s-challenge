@@ -42,8 +42,8 @@ public class AppPanel extends JPanel {
   /** The scaling factor of a buttons width. */
   static final double MAIN_BUTTON_WIDTH_SCALE = 0.23;
 
-  /** Runnable used to clean up the previous state when switching states. */
-  private Runnable cleanup = () -> {};
+  /** The state manager for the app state. */
+  public AppStateManager stateManager;
 
   /** Constructs the state manager for the given frame. */
   public AppPanel() {
@@ -51,11 +51,15 @@ public class AppPanel extends JPanel {
     setPreferredSize(SIZE);
     setFocusable(true);
     setLayout(null);
-    setBinds();
-    changeState(AppStates.MENU);
+
+    stateManager = new AppStateManager(this);
+    setBinds(stateManager);
   }
 
-  // =============================================HELPER============================================
+  /** Safely exits out of the application. */
+  public void dispose() {
+    SwingUtilities.getWindowAncestor(this).dispose();
+  }
 
   /**
    * Binds a set of predefined key bindings to a component.
@@ -65,7 +69,7 @@ public class AppPanel extends JPanel {
    *
    * @param comp the component to attach the key bindings to
    */
-  private void setBinds() {
+  private void setBinds(AppStateManager stateManager) {
     int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
     int keyX = KeyEvent.VK_X;
     int keyS = KeyEvent.VK_S;
@@ -75,10 +79,10 @@ public class AppPanel extends JPanel {
     int key2 = KeyEvent.VK_2;
     bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
     bind(this, keyS, keyCtrl, "Save Game", this::dispose);
-    bind(this, keyR, keyCtrl, "Resume Game", () -> changeState(AppStates.LOAD));
-    bind(this, keyH, keyCtrl, "Menu", () -> changeState(AppStates.MENU));
-    bind(this, key1, keyCtrl, "L1", () -> changeState(AppStates.GAME));
-    bind(this, key2, keyCtrl, "L2", () -> changeState(AppStates.GAME));
+    bind(this, keyR, keyCtrl, "Resume Game", () -> stateManager.change(AppStates.LOAD));
+    bind(this, keyH, keyCtrl, "Menu", () -> stateManager.change(AppStates.MENU));
+    bind(this, key1, keyCtrl, "L1", () -> stateManager.change(AppStates.GAME));
+    bind(this, key2, keyCtrl, "L2", () -> stateManager.change(AppStates.GAME));
   }
 
   /**
@@ -111,20 +115,6 @@ public class AppPanel extends JPanel {
   }
 
   /**
-   * Scales a size value by a given factor and rounds it down to the nearest integer.
-   *
-   * <p>Useful for calculating positions, dimensions, or padding relative to a reference size, such
-   * as screen width or height.
-   *
-   * @param size the base size (e.g., screen width or height)
-   * @param factor the scaling factor (e.g., 0.04 for 4% of the base size)
-   * @return the scaled size as an integer
-   */
-  public static int scale(final int size, final double factor) {
-    return (int) (size * factor);
-  }
-
-  /**
    * Computes the width and height of a given text string with a specific font.
    *
    * <p>This method calculates the exact dimensions that the text would occupy when rendered, using
@@ -140,46 +130,5 @@ public class AppPanel extends JPanel {
     int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
     int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
     return new Dimension(w, h);
-  }
-
-  // =======================================STATE MANAGEMENT========================================
-
-  public void dispose() {
-    SwingUtilities.getWindowAncestor(this).dispose();
-  }
-
-  /**
-   * Cleans up the previous state and changes to a new state.
-   *
-   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
-   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
-   * new state and sets the {@code cleanup} Runnable to be the clean up of the new {@link AppState}
-   *
-   * @param s the state to change to
-   */
-  public void changeState(final AppStates s) {
-    assert SwingUtilities.isEventDispatchThread();
-    assert s != null : "s cannot be null";
-    cleanup.run(); // Cleanup previous state
-    cleanup = s.state.enter(this); // Setup new state
-  }
-
-  /**
-   * Runs arbitrary setup code and returns a cleanup Runnable.
-   *
-   * <p>This method runs the {@code start} Runnable immediately, then stores {@code stop} as the
-   * cleanup logic for later.
-   *
-   * @param start code to run immediately when entering the state
-   * @param stop code to run when cleaning up the state
-   * @return a Runnable representing the cleanup logic
-   */
-  public Runnable state(final Runnable start, final Runnable stop) {
-    assert start != null : "Start runnable cannot be null";
-    assert stop != null : "Stop runnable cannot be null";
-    start.run(); // Run state setup logic immediately
-    revalidate();
-    repaint();
-    return stop; // Store cleanup logic
   }
 }
