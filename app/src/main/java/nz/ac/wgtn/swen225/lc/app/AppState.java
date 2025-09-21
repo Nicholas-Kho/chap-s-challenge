@@ -15,5 +15,5 @@ public interface AppState {
    *
    * @return a Runnable to clean up this state when exiting
    */
-  Runnable enter(); // Return cleanup Runnable
+  Runnable enter(AppPanel panel); // Return cleanup Runnable
 }

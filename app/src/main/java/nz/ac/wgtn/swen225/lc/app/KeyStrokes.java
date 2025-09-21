@@ -10,7 +10,7 @@ import javax.swing.SwingUtilities;
  * Abstract class for handling key events with optional modifier support. Supports one active key at
  * a time.
  */
-public abstract class KeyStrokes implements KeyListener {
+public class KeyStrokes implements KeyListener {
   private final Map<Integer, Runnable> actionsPressed = new HashMap<>();
   private final Map<Integer, Runnable> actionsReleased = new HashMap<>();
   private final Map<Integer, Integer> modifiers = new HashMap<>(); // stores required modifiers
