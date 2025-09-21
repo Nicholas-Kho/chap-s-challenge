@@ -48,17 +48,17 @@ public enum AppStates {
       panel -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
-        final int tPadX = scale(w, AppStateConstants.TITLE_PAD_SCALE);
-        final int tPadY = scale(h, AppStateConstants.TITLE_PAD_SCALE);
-        final int bPadX = scale(w, AppStateConstants.PAUSE_BUTTON_PAD_SCALE);
-        final int bPadY = scale(h, AppStateConstants.PAUSE_BUTTON_PAD_SCALE);
+        final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppConstants.PAUSE_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppConstants.PAUSE_BUTTON_PAD_SCALE);
 
         final JLabel bg = new JLabel(Icons.PAUSE_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
         final String titleText = "Paused";
         final Font titleFont =
-            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppStateConstants.PAUSE_TITLE_FONT_SCALE));
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.PAUSE_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
             g -> {
               g.setFont(titleFont);
@@ -188,18 +188,18 @@ public enum AppStates {
       panel -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
-        final int tPadX = scale(w, AppStateConstants.TITLE_PAD_SCALE);
-        final int tPadY = scale(h, AppStateConstants.TITLE_PAD_SCALE);
-        final int bPadX = scale(w, AppStateConstants.MAIN_BUTTON_PAD_SCALE);
-        final int bPadY = scale(h, AppStateConstants.MAIN_BUTTON_PAD_SCALE);
-        final int bW = scale(w, AppStateConstants.MAIN_BUTTON_WIDTH_SCALE);
+        final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bW = scale(w, AppConstants.MAIN_BUTTON_WIDTH_SCALE);
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
         final String titleText = "Some Kinda Game";
         final Font titleFont =
-            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppStateConstants.MAIN_TITLE_FONT_SCALE));
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.MAIN_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
             g -> {
               g.setFont(titleFont);

@@ -19,26 +19,9 @@ import javax.swing.SwingUtilities;
  * @author Piper Inns Hall
  */
 public class AppPanel extends JPanel {
+
   /** The screen size of the display. */
   public static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
-
-  /** The scaling factor of a titles padding. */
-  static final double TITLE_PAD_SCALE = 0.04;
-
-  /** The scaling factor of a titles font. */
-  static final double MAIN_TITLE_FONT_SCALE = 0.13;
-
-  /** The scaling factor of a titles font. */
-  static final double PAUSE_TITLE_FONT_SCALE = 0.07;
-
-  /** The scaling factor of a buttons padding. */
-  static final double MAIN_BUTTON_PAD_SCALE = 0.08;
-
-  /** The scaling factor of a buttons padding. */
-  static final double PAUSE_BUTTON_PAD_SCALE = 0.04;
-
-  /** The scaling factor of a buttons width. */
-  static final double MAIN_BUTTON_WIDTH_SCALE = 0.23;
 
   /** The state manager for the app state. */
   public AppStateManager stateManager;

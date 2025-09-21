@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-public final class AppStateConstants {
+public final class AppConstants {
 
   /** The scaling factor of a titles padding. */
   static final double TITLE_PAD_SCALE = 0.04;
@@ -20,5 +20,6 @@ public final class AppStateConstants {
   /** The scaling factor of a buttons width. */
   static final double MAIN_BUTTON_WIDTH_SCALE = 0.23;
 
-  private AppStateConstants() {}
+  /** Private constructor to stop initialization */
+  private AppConstants() {}
 }
