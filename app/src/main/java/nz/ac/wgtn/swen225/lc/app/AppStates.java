@@ -48,17 +48,17 @@ public enum AppStates {
       panel -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
-        final int tPadX = scale(w, AppPanel.TITLE_PAD_SCALE);
-        final int tPadY = scale(h, AppPanel.TITLE_PAD_SCALE);
-        final int bPadX = scale(w, AppPanel.PAUSE_BUTTON_PAD_SCALE);
-        final int bPadY = scale(h, AppPanel.PAUSE_BUTTON_PAD_SCALE);
+        final int tPadX = scale(w, AppStateConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppStateConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppStateConstants.PAUSE_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppStateConstants.PAUSE_BUTTON_PAD_SCALE);
 
         final JLabel bg = new JLabel(Icons.PAUSE_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
         final String titleText = "Paused";
         final Font titleFont =
-            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppPanel.PAUSE_TITLE_FONT_SCALE));
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppStateConstants.PAUSE_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
             g -> {
               g.setFont(titleFont);
@@ -79,12 +79,12 @@ public enum AppStates {
         List<ButtonInfo> bInfo =
             List.of(
                 new ButtonInfo("Save", panel::dispose),
-                new ButtonInfo("Load", () -> {}),
-                new ButtonInfo("Options", () -> {}),
-                new ButtonInfo("Extras", () -> {}),
-                new ButtonInfo("About", () -> {}),
-                new ButtonInfo("Help", () -> {}),
-                new ButtonInfo("Menu", () -> {}),
+                new ButtonInfo("Load", panel.stateManager::toLoad),
+                new ButtonInfo("Options", panel.stateManager::toOptions),
+                new ButtonInfo("Extras", panel.stateManager::toReplay),
+                new ButtonInfo("About", panel.stateManager::toAbout),
+                new ButtonInfo("Help", panel.stateManager::toHelp),
+                new ButtonInfo("Menu", panel.stateManager::toMenu),
                 new ButtonInfo("Quit", panel::dispose));
 
         AtomicInteger bY = new AtomicInteger(y);
@@ -188,18 +188,18 @@ public enum AppStates {
       panel -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
-        final int tPadX = scale(w, AppPanel.TITLE_PAD_SCALE);
-        final int tPadY = scale(h, AppPanel.TITLE_PAD_SCALE);
-        final int bPadX = scale(w, AppPanel.MAIN_BUTTON_PAD_SCALE);
-        final int bPadY = scale(h, AppPanel.MAIN_BUTTON_PAD_SCALE);
-        final int bW = scale(w, AppPanel.MAIN_BUTTON_WIDTH_SCALE);
+        final int tPadX = scale(w, AppStateConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppStateConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppStateConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppStateConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bW = scale(w, AppStateConstants.MAIN_BUTTON_WIDTH_SCALE);
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
         final String titleText = "Some Kinda Game";
         final Font titleFont =
-            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppPanel.MAIN_TITLE_FONT_SCALE));
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppStateConstants.MAIN_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
             g -> {
               g.setFont(titleFont);
