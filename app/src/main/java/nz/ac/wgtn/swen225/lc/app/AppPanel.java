@@ -1,11 +1,9 @@
 package nz.ac.wgtn.swen225.lc.app;
 
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.awt.font.FontRenderContext;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
@@ -53,6 +51,7 @@ public class AppPanel extends JPanel {
     setLayout(null);
 
     stateManager = new AppStateManager(this);
+    stateManager.toMenu();
     setBinds(stateManager);
   }
 
@@ -79,10 +78,10 @@ public class AppPanel extends JPanel {
     int key2 = KeyEvent.VK_2;
     bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
     bind(this, keyS, keyCtrl, "Save Game", this::dispose);
-    bind(this, keyR, keyCtrl, "Resume Game", () -> stateManager.change(AppStates.LOAD));
-    bind(this, keyH, keyCtrl, "Menu", () -> stateManager.change(AppStates.MENU));
-    bind(this, key1, keyCtrl, "L1", () -> stateManager.change(AppStates.GAME));
-    bind(this, key2, keyCtrl, "L2", () -> stateManager.change(AppStates.GAME));
+    bind(this, keyR, keyCtrl, "Resume Game", stateManager::toLoad);
+    bind(this, keyH, keyCtrl, "Menu", stateManager::toMenu);
+    bind(this, key1, keyCtrl, "L1", stateManager::toGame);
+    bind(this, key2, keyCtrl, "L2", stateManager::toGame);
   }
 
   /**
@@ -112,23 +111,5 @@ public class AppPanel extends JPanel {
             action.run();
           }
         });
-  }
-
-  /**
-   * Computes the width and height of a given text string with a specific font.
-   *
-   * <p>This method calculates the exact dimensions that the text would occupy when rendered, using
-   * {@link Font#getStringBounds(String, FontRenderContext)} for width and {@link
-   * Font#getLineMetrics(String, FontRenderContext)} for height.
-   *
-   * @param text the text to measure
-   * @param font the font used for rendering
-   * @return a {@link Dimension} representing the width and height of the rendered text
-   */
-  public static Dimension textDimension(String text, Font font) {
-    FontRenderContext frc = new FontRenderContext(null, true, true);
-    int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
-    int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
-    return new Dimension(w, h);
   }
 }

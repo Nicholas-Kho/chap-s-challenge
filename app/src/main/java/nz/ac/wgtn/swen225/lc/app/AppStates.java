@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.KeyEvent;
+import java.awt.font.FontRenderContext;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
@@ -22,16 +23,16 @@ public enum AppStates {
         final KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_SPACE, () -> panel.state.change(PAUSE), () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> panel.state.change(PAUSE), () -> {});
-                setAction(KeyEvent.VK_RIGHT, () -> panel.state.change(PAUSE), () -> {});
-                setAction(KeyEvent.VK_UP, () -> panel.state.change(PAUSE), () -> {});
-                setAction(KeyEvent.VK_DOWN, () -> panel.state.change(PAUSE), () -> {});
+                setAction(KeyEvent.VK_SPACE, panel.stateManager::toPause, () -> {});
+                setAction(KeyEvent.VK_LEFT, panel.stateManager::toPause, () -> {});
+                setAction(KeyEvent.VK_RIGHT, panel.stateManager::toPause, () -> {});
+                setAction(KeyEvent.VK_UP, panel.stateManager::toPause, () -> {});
+                setAction(KeyEvent.VK_DOWN, panel.stateManager::toPause, () -> {});
                 setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
               }
             };
 
-        return panel.state.enter(
+        return panel.stateManager.enter(
             () -> {
               panel.add(bg);
               panel.addKeyListener(keys);
@@ -64,7 +65,7 @@ public enum AppStates {
               g.setColor(Color.RED);
               g.drawString(titleText, 0, g.getFontMetrics().getAscent());
             };
-        final Dimension titleDm = AppPanel.textDimension(titleText, titleFont);
+        final Dimension titleDm = textDimension(titleText, titleFont);
         final JComponent title = titlePaint.get(titleDm, tPadX, tPadY);
 
         int x = bPadX;
@@ -98,20 +99,19 @@ public enum AppStates {
                 .toList();
 
         String brT = "Return";
-        Dimension dm = AppPanel.textDimension(brT, bF);
+        Dimension dm = textDimension(brT, bF);
         int brH = h - bPadY - dm.height;
-        AppButton bReturn =
-            new AppButton(brT, bF, bC, bHovC, x, brH, () -> panel.state.change(GAME));
+        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, panel.stateManager::toGame);
 
         KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_ESCAPE, () -> panel.state.change(GAME), () -> {});
+                setAction(KeyEvent.VK_ESCAPE, panel.stateManager::toGame, () -> {});
                 setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
               }
             };
 
-        return panel.state.enter(
+        return panel.stateManager.enter(
             () -> {
               buttons.forEach(panel::add);
               panel.add(bReturn);
@@ -126,8 +126,8 @@ public enum AppStates {
             });
       }),
 
-  VICTORY(panel -> panel.state.enter(() -> {}, () -> {})),
-  GAME_OVER(panel -> panel.state.enter(() -> {}, () -> {})),
+  VICTORY(panel -> panel.stateManager.enter(() -> {}, () -> {})),
+  GAME_OVER(panel -> panel.stateManager.enter(() -> {}, () -> {})),
 
   LOAD(
       panel -> {
@@ -137,7 +137,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.state.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
       }),
 
   OPTIONS(
@@ -148,7 +148,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.state.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
       }),
 
   REPLAY(
@@ -159,7 +159,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.state.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
       }),
 
   ABOUT(
@@ -170,7 +170,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.state.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
       }),
 
   HELP(
@@ -181,7 +181,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.state.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
       }),
 
   MENU(
@@ -206,7 +206,7 @@ public enum AppStates {
               g.setColor(Color.BLACK);
               g.drawString(titleText, 0, g.getFontMetrics().getAscent());
             };
-        final Dimension titleDm = AppPanel.textDimension(titleText, titleFont);
+        final Dimension titleDm = textDimension(titleText, titleFont);
         final JComponent title = titlePaint.get(titleDm, w - titleDm.width - tPadX, tPadY);
 
         int x = w - bW - bPadX;
@@ -215,13 +215,12 @@ public enum AppStates {
         record ButtonInfo(Icons icon, Icons hover, Runnable run) {}
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo(Icons.START, Icons.START_HOVER, () -> panel.state.change(GAME)),
-                new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, () -> panel.state.change(LOAD)),
-                new ButtonInfo(
-                    Icons.OPTIONS, Icons.OPTIONS_HOVER, () -> panel.state.change(OPTIONS)),
-                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, () -> panel.state.change(REPLAY)),
-                new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, () -> panel.state.change(ABOUT)),
-                new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, () -> panel.state.change(HELP)),
+                new ButtonInfo(Icons.START, Icons.START_HOVER, panel.stateManager::toGame),
+                new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, panel.stateManager::toLoad),
+                new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, panel.stateManager::toOptions),
+                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, panel.stateManager::toReplay),
+                new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, panel.stateManager::toAbout),
+                new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, panel.stateManager::toHelp),
                 new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, panel::dispose));
 
         AtomicInteger newYbY = new AtomicInteger(y);
@@ -235,7 +234,7 @@ public enum AppStates {
                     })
                 .toList();
 
-        return panel.state.enter(
+        return panel.stateManager.enter(
             () -> {
               buttons.forEach(panel::add);
               panel.add(title);
@@ -262,5 +261,23 @@ public enum AppStates {
    */
   public static int scale(final int size, final double factor) {
     return (int) (size * factor);
+  }
+
+  /**
+   * Computes the width and height of a given text string with a specific font.
+   *
+   * <p>This method calculates the exact dimensions that the text would occupy when rendered, using
+   * {@link Font#getStringBounds(String, FontRenderContext)} for width and {@link
+   * Font#getLineMetrics(String, FontRenderContext)} for height.
+   *
+   * @param text the text to measure
+   * @param font the font used for rendering
+   * @return a {@link Dimension} representing the width and height of the rendered text
+   */
+  private static Dimension textDimension(String text, Font font) {
+    FontRenderContext frc = new FontRenderContext(null, true, true);
+    int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
+    int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
+    return new Dimension(w, h);
   }
 }
