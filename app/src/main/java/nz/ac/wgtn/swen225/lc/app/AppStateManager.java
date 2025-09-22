@@ -1,0 +1,157 @@
+package nz.ac.wgtn.swen225.lc.app;
+
+import javax.swing.SwingUtilities;
+
+/**
+ * Manages the current state of the application, providing methods to transition between states and
+ * handling setup and cleanup logic for each state.
+ *
+ * <p>This class maintains a reference to the owning {@link AppPanel} and a {@link Runnable} that is
+ * used to clean up the previous state when switching states.
+ *
+ * <p>All state transitions should be performed on the Event Dispatch Thread.
+ *
+ * @author Piper Inns Hall
+ */
+class AppStateManager {
+
+  /** Runnable used to clean up the previous state when switching states. */
+  private Runnable cleanup = () -> {};
+
+  /** The panel that owns the state instance. */
+  private AppPanel panel;
+
+  /**
+   * Constructs an AppStateManager for the given panel.
+   *
+   * @param panel the {@link AppPanel} that owns this state manager
+   */
+  AppStateManager(AppPanel panel) {
+    this.panel = panel;
+  }
+
+  /**
+   * Switches the app state to the main menu.
+   *
+   * @see AppStates#MENU
+   */
+  public void toMenu() {
+    changeState(AppStates.MENU);
+  }
+
+  /**
+   * Switches the app state to the game.
+   *
+   * @see AppStates#GAME
+   */
+  public void toGame() {
+    changeState(AppStates.GAME);
+  }
+
+  /**
+   * Switches the app state to the pause menu.
+   *
+   * @see AppStates#PAUSE
+   */
+  public void toPause() {
+    changeState(AppStates.PAUSE);
+  }
+
+  /**
+   * Switches the app state to the options menu.
+   *
+   * @see AppStates#OPTIONS
+   */
+  public void toOptions() {
+    changeState(AppStates.OPTIONS);
+  }
+
+  /**
+   * Switches the app state to the load screen.
+   *
+   * @see AppStates#LOAD
+   */
+  public void toLoad() {
+    changeState(AppStates.LOAD);
+  }
+
+  /**
+   * Switches the app state to the replay screen.
+   *
+   * @see AppStates#REPLAY
+   */
+  public void toReplay() {
+    changeState(AppStates.REPLAY);
+  }
+
+  /**
+   * Switches the app state to the about screen.
+   *
+   * @see AppStates#ABOUT
+   */
+  public void toAbout() {
+    changeState(AppStates.ABOUT);
+  }
+
+  /**
+   * Switches the app state to the help screen.
+   *
+   * @see AppStates#HELP
+   */
+  public void toHelp() {
+    changeState(AppStates.HELP);
+  }
+
+  /**
+   * Switches the app state to the victory screen.
+   *
+   * @see AppStates#VICTORY
+   */
+  public void toVictory() {
+    changeState(AppStates.VICTORY);
+  }
+
+  /**
+   * Switches the app state to the game over screen.
+   *
+   * @see AppStates#GAME_OVER
+   */
+  public void toGameOver() {
+    changeState(AppStates.GAME_OVER);
+  }
+
+  /**
+   * Cleans up the previous state and changes to a new state.
+   *
+   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
+   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
+   * new state, and sets the {@code cleanup} Runnable to the cleanup of the new {@link AppState}.
+   *
+   * @param s the {@link AppStates} to change to
+   */
+  private void changeState(final AppStates s) {
+    assert SwingUtilities.isEventDispatchThread();
+    assert s != null : "s cannot be null";
+    cleanup.run(); // Cleanup previous state
+    cleanup = s.state.enter(panel); // Setup new state
+  }
+
+  /**
+   * Runs arbitrary setup code and returns a cleanup {@link Runnable}.
+   *
+   * <p>This method executes the {@code start} Runnable immediately to set up the state, then stores
+   * {@code stop} as the cleanup logic for later.
+   *
+   * @param start code to run immediately when entering the state
+   * @param stop code to run when cleaning up the state
+   * @return a {@link Runnable} representing the cleanup logic for this state
+   */
+  public Runnable enter(final Runnable start, final Runnable stop) {
+    assert start != null : "Start Runnable cannot be null";
+    assert stop != null : "Stop Runnable cannot be null";
+    start.run(); // Run state setup logic immediately
+    panel.revalidate();
+    panel.repaint();
+    return stop; // Store cleanup logic
+  }
+}

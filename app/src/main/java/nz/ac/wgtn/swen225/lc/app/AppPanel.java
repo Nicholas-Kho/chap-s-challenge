@@ -1,13 +1,15 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Toolkit;
-import java.util.function.Supplier;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.InputMap;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 /**
@@ -19,289 +21,78 @@ import javax.swing.SwingUtilities;
 public class AppPanel extends JPanel {
 
   /** The screen size of the display. */
-  private static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
+  public static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
 
-  /** Runnable used to clean up the previous state when switching states. */
-  private Runnable cleanup = () -> {};
-
-  /** Supplier used to hold the gameState for forward references */
-  private Supplier<AppState> gameSupplier;
-
-  /** Supplier used to hold the gameOverState for forward references */
-  private Supplier<AppState> gameOverSupplier;
+  /** The state manager for the app state. */
+  public AppStateManager stateManager;
 
   /** Constructs the state manager for the given frame. */
   public AppPanel() {
     assert SwingUtilities.isEventDispatchThread();
     setPreferredSize(SIZE);
+    setFocusable(true);
     setLayout(null);
-    changeState(menuState);
-    gameSupplier = () -> gameState;
-    gameOverSupplier = () -> gameOverState;
+
+    stateManager = new AppStateManager(this);
+    stateManager.toMenu();
+    setBinds(stateManager);
   }
 
-  // =======================================STATE MANAGEMENT=======================================
-
-  /**
-   * Cleans up the previous state and changes to a new state.
-   *
-   * @param s the state to change to
-   */
-  public void changeState(final AppState s) {
-    assert SwingUtilities.isEventDispatchThread();
-    assert s != null : "AppState cannot be null";
-    cleanup.run(); // Cleanup previous state
-    cleanup = s.enter(); // Setup new state
+  /** Safely exits out of the application. */
+  public void dispose() {
+    SwingUtilities.getWindowAncestor(this).dispose();
   }
 
   /**
-   * Runs arbitrary setup code and returns a cleanup Runnable.
+   * Binds a set of predefined key bindings to a component.
    *
-   * <p>This method runs the {@code start} Runnable immediately, then stores {@code stop} as the
-   * cleanup logic for later.
+   * <p>This method maps a predefined set of key bindings that will stay in effect for the
+   * applications runtime duration.
    *
-   * @param start code to run immediately when entering the state
-   * @param stop code to run when cleaning up the state
-   * @return a Runnable representing the cleanup logic
+   * @param comp the component to attach the key bindings to
    */
-  private Runnable state(final Runnable start, final Runnable stop) {
-    assert start != null : "Start runnable cannot be null";
-    assert stop != null : "Stop runnable cannot be null";
-    start.run(); // Run state setup logic immediately
-    revalidate();
-    repaint();
-    return stop; // Store cleanup logic
+  private void setBinds(AppStateManager stateManager) {
+    int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
+    int keyX = KeyEvent.VK_X;
+    int keyS = KeyEvent.VK_S;
+    int keyR = KeyEvent.VK_R;
+    int keyH = KeyEvent.VK_H;
+    int key1 = KeyEvent.VK_1;
+    int key2 = KeyEvent.VK_2;
+    bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
+    bind(this, keyS, keyCtrl, "Save Game", this::dispose);
+    bind(this, keyR, keyCtrl, "Resume Game", stateManager::toLoad);
+    bind(this, keyH, keyCtrl, "Menu", stateManager::toMenu);
+    bind(this, key1, keyCtrl, "L1", stateManager::toGame);
+    bind(this, key2, keyCtrl, "L2", stateManager::toGame);
   }
 
-  // =============================================HELPER===========================================
-
   /**
-   * Scales a size value by a given factor and rounds it down to the nearest integer.
+   * Registers a keyboard shortcut for a component using Swing's key bindings, with optional
+   * modifier keys.
    *
-   * <p>Useful for calculating positions, dimensions, or padding relative to a reference size, such
-   * as screen width or height.
+   * <p>This method maps a key press (with optional modifiers like Ctrl, Shift, Alt) to an action,
+   * avoiding the need to focus the window explicitly.
    *
-   * @param size the base size (e.g., screen width or height)
-   * @param factor the scaling factor (e.g., 0.04 for 4% of the base size)
-   * @return the scaled size as an integer
+   * @param comp the component to attach the key binding to
+   * @param keyCode the {@link KeyEvent} code of the key to bind (e.g., {@code KeyEvent.VK_W})
+   * @param modifiers modifier keys to require (e.g., {@code KeyEvent.CTRL_DOWN_MASK}, or 0 for
+   *     none)
+   * @param actionName a unique name for the action (used internally in the {@link ActionMap})
+   * @param action the code to run when the key combination is pressed
    */
-  private static int scale(final int size, final double factor) {
-    return (int) (size * factor);
+  private static void bind(
+      JComponent comp, int keyCode, int modifiers, String actionName, Runnable action) {
+    InputMap im = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+    ActionMap am = comp.getActionMap();
+    im.put(KeyStroke.getKeyStroke(keyCode, modifiers), actionName);
+    am.put(
+        actionName,
+        new AbstractAction() {
+          @Override
+          public void actionPerformed(ActionEvent e) {
+            action.run();
+          }
+        });
   }
-
-  // =============================================STATE============================================
-
-  /**
-   * The game state of the application, running the main game loop.
-   *
-   * <p>TODO
-   */
-  public final AppState gameState =
-      () -> {
-        final int w = SIZE.width;
-        final int h = SIZE.height;
-        final JLabel gameLabel = new JLabel("Game Playing");
-        gameLabel.setBounds(0, 0, w, h);
-        return state(
-            () -> {
-              add(gameLabel);
-            },
-            () -> {
-              remove(gameLabel);
-            });
-      };
-
-  /**
-   * The game over state of the application.
-   *
-   * <p>Triggered when the player loses (e.g., time runs out or an enemy catches them). Displays a
-   * game-over message and resets to the menu.
-   *
-   * <p>TODO
-   */
-  public final AppState gameOverState =
-      () -> {
-        final int w = SIZE.width;
-        final int h = SIZE.height;
-        final JLabel gameOverLabel = new JLabel("GAME OVER");
-        gameOverLabel.setBounds(0, 0, w, h);
-        return state(
-            () -> {
-              add(gameOverLabel);
-            },
-            () -> {
-              remove(gameOverLabel);
-            });
-      };
-
-  /**
-   * The help state of the application.
-   *
-   * <p>Displays game instructions and controls.
-   *
-   * <p>TODO
-   */
-  public final AppState helpState = () -> state(() -> {}, () -> {});
-
-  /**
-   * The replay state of the application.
-   *
-   * <p>Replays a recorded game session, controlled by the Recorder module.
-   *
-   * <p>TODO
-   */
-  public final AppState loadState = () -> state(() -> {}, () -> {});
-
-  /**
-   * The victory state of the application.
-   *
-   * <p>Triggered when the player completes a level. Displays a victory message and transitions to
-   * the next level or menu.
-   *
-   * <p>TODO
-   */
-  public final AppState victoryState = () -> state(() -> {}, () -> {});
-
-  /**
-   * The pause state of the application.
-   *
-   * <p>Triggered when the player presses SPACE. Freezes the game and displays a pause message or
-   * dialog.
-   *
-   * <p>TODO
-   */
-  public final AppState pauseState = () -> state(() -> {}, () -> {});
-
-  /**
-   * The main menu state of the application.
-   *
-   * <p>Displays a background icon and sets up a key listener for menu controls.
-   */
-  public final AppState menuState =
-      () -> {
-        final int w = SIZE.width;
-        final int h = SIZE.height;
-
-        // ----------------------------------------BACKGROUND---------------------------------------
-
-        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
-        bg.setBounds(0, 0, w, h);
-
-        // ------------------------------------------TITLE------------------------------------------
-
-        final String titleText = "Some Kinda Game";
-        final int titlePadX = scale(w, 0.04);
-        final int titlePadY = scale(h, 0.04);
-        final float titleFontSize = scale(h, 0.13);
-        final Font titleFont = Fonts.FONDAMENTO_REGULAR.sized(titleFontSize);
-        final Dimension titleSize =
-            new Dimension(
-                new JComponent() {}.getFontMetrics(titleFont).stringWidth(titleText),
-                new JComponent() {}.getFontMetrics(titleFont).getHeight());
-        final JComponent title =
-            ((AppComponent)
-                    g -> {
-                      g.setFont(titleFont);
-                      g.setColor(Color.BLACK);
-                      g.drawString(titleText, 0, g.getFontMetrics().getAscent());
-                    })
-                .get(titleSize, w - titleSize.width - titlePadX, titlePadY);
-
-        // ------------------------------------------BUTTONS----------------------------------------
-
-        final int buttonPadX = scale(w, 0.08);
-        final int buttonPadY = scale(h, 0.08);
-        final int buttonWidth = scale(w, 0.23);
-        final int buttonStartX = w - buttonWidth - buttonPadX;
-        final int buttonStartY = buttonPadY + titleSize.height;
-
-        final AppButton startButton =
-            new AppButton(
-                Icons.START_IDLE,
-                Icons.START_HOVER,
-                buttonWidth,
-                buttonStartX,
-                buttonStartY,
-                () -> changeState(gameState));
-
-        final AppButton loadButton =
-            new AppButton(
-                Icons.LOAD_IDLE,
-                Icons.LOAD_HOVER,
-                buttonWidth,
-                buttonStartX,
-                startButton.getY() + startButton.getHeight(),
-                () -> {});
-
-        final AppButton optionsButton =
-            new AppButton(
-                Icons.OPTIONS_IDLE,
-                Icons.OPTIONS_HOVER,
-                buttonWidth,
-                buttonStartX,
-                loadButton.getY() + loadButton.getHeight(),
-                () -> {});
-
-        final AppButton extrasButton =
-            new AppButton(
-                Icons.EXTRAS_IDLE,
-                Icons.EXTRAS_HOVER,
-                buttonWidth,
-                buttonStartX,
-                optionsButton.getY() + optionsButton.getHeight(),
-                () -> {});
-
-        final AppButton aboutButton =
-            new AppButton(
-                Icons.ABOUT_IDLE,
-                Icons.ABOUT_HOVER,
-                buttonWidth,
-                buttonStartX,
-                extrasButton.getY() + extrasButton.getHeight(),
-                () -> {});
-
-        final AppButton helpButton =
-            new AppButton(
-                Icons.HELP_IDLE,
-                Icons.HELP_HOVER,
-                buttonWidth,
-                buttonStartX,
-                aboutButton.getY() + aboutButton.getHeight(),
-                () -> {});
-
-        final AppButton quitButton =
-            new AppButton(
-                Icons.QUIT_IDLE,
-                Icons.QUIT_HOVER,
-                buttonWidth,
-                buttonStartX,
-                helpButton.getY() + helpButton.getHeight(),
-                () -> SwingUtilities.getWindowAncestor(this).dispose());
-
-        // ------------------------------------------ENTER------------------------------------------
-
-        return state(
-            () -> {
-              add(title);
-              add(startButton);
-              add(loadButton);
-              add(optionsButton);
-              add(extrasButton);
-              add(aboutButton);
-              add(helpButton);
-              add(quitButton);
-              add(bg);
-            },
-            () -> {
-              remove(title);
-              remove(startButton);
-              remove(loadButton);
-              remove(optionsButton);
-              remove(extrasButton);
-              remove(aboutButton);
-              remove(helpButton);
-              remove(quitButton);
-              remove(bg);
-            });
-      };
 }
