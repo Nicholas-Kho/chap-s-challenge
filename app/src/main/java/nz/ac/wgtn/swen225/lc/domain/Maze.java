@@ -65,6 +65,16 @@ public class Maze {
   }
 
   /**
+   * Public method to check if a point is within the bounds of the maze.
+   *
+   * @param p The point to check.
+   * @return true if the point is within bounds, false otherwise.
+   */
+  public boolean isWithinBounds(Point p) {
+    return inBounds(p);
+  }
+
+  /**
    * Checks if all treasures in the maze have been collected.
    *
    * @return true if all treasures are collected, false otherwise.
