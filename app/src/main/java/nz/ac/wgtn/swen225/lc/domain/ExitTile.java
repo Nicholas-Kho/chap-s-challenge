@@ -6,7 +6,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class ExitTile implements Tile {
+public record ExitTile() implements Tile {
   /**
    * @return true since ExitTile is walkable.
    */

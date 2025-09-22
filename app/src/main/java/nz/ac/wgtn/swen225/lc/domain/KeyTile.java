@@ -5,9 +5,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class KeyTile implements Tile {
-  /** The color of the key. */
-  private final KeyColor color;
+public record KeyTile(KeyColor color) implements Tile {
 
   /**
    * Constructs a KeyTile with the specified color.
