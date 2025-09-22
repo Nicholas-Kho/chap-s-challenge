@@ -197,7 +197,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        final String titleText = "Some Kinda Game";
+        final String titleText = "Chap's Challenge";
         final Font titleFont =
             Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.MAIN_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
