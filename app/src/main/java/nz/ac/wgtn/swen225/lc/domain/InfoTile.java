@@ -6,7 +6,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class InfoTile implements Tile {
+public record InfoTile(String message) implements Tile {
   /**
    * Checks if the tile is walkable.
    *

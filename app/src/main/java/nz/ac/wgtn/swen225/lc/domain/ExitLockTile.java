@@ -5,10 +5,15 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class ExitLockTile implements Tile {
+public record ExitLockTile() implements Tile {
 
   /** Indicates if all treasures have been collected. */
-  boolean collected = false;
+  static boolean collected = false;
+
+  /** Resets the collected state to false, locking the exit again. */
+  public void reset() {
+    collected = false; // !!Call this when a new level is loaded!!
+  }
 
   /** Marks that all treasures have been collected, making the exit lock walkable. */
   void allTreasureCollected() {

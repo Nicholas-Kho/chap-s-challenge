@@ -5,7 +5,7 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * <p>Wall tiles are not walkable and act as obstacles for actors.
  */
-public class WallTile implements Tile {
+public record WallTile() implements Tile {
   /**
    * Checks if this tile can be walked on by an actor.
    *

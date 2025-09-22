@@ -5,13 +5,21 @@ package nz.ac.wgtn.swen225.lc.domain;
  *
  * @author Daniel
  */
-public class TreasureTile implements Tile {
-  /** Indicates whether the treasure has been collected. */
-  private boolean collected;
+public record TreasureTile(boolean collected) implements Tile {
 
   /** Constructs a TreasureTile with collected set to false. */
   public TreasureTile() {
-    this.collected = false;
+    this(false);
+  }
+
+  /**
+   * Collects the treasure on this tile, returning a new TreasureTile instance with collected set to
+   * true.
+   *
+   * @return a new TreasureTile instance with collected set to true.
+   */
+  public TreasureTile collect() {
+    return new TreasureTile(true);
   }
 
   /**
@@ -32,12 +40,6 @@ public class TreasureTile implements Tile {
   @Override
   public TileType getTileType() {
     return TileType.TREASURE;
-  }
-
-  /** Marks the treasure as collected when stepped on. */
-  @Override
-  public void steppedOn() {
-    this.collected = true;
   }
 
   /**
