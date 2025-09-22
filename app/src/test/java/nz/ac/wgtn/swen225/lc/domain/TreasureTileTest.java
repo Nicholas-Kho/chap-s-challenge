@@ -19,10 +19,12 @@ public class TreasureTileTest {
   }
 
   @Test
-  void testSteppedOnAndIsCollected() {
+  void testIsCollected() {
     TreasureTile tile = new TreasureTile();
-    assertFalse(tile.isCollected(), "Treasure should not be collected initially");
-    tile.steppedOn();
-    assertTrue(tile.isCollected(), "Treasure should be collected after stepping on it");
+    assertFalse(tile.isCollected(), "New TreasureTile should not be collected");
+
+    TreasureTile collectedTile = tile.collect();
+    assertTrue(collectedTile.isCollected(), "Collected TreasureTile should be marked as collected");
+    assertFalse(tile.isCollected(), "Original TreasureTile should remain uncollected");
   }
 }
