@@ -27,4 +27,15 @@ public record InfoTile(String message) implements Tile {
   public TileType getTileType() {
     return TileType.INFO;
   }
+
+  /**
+   * Called when Chap enters the Info Tile. Displays the associated message to the player.
+   *
+   * @param chap the Chap instance entering the tile
+   * @param maze the current Maze instance
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    chap.displayMessage(message);
+  }
 }

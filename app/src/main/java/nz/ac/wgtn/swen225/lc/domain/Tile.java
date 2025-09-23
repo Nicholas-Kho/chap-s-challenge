@@ -9,7 +9,7 @@ public interface Tile {
 
   TileType getTileType();
 
-  default void onEntry() {
+  default void onEntry(Chap chap, Maze maze) {
     // Default implementation does nothing
   }
 

@@ -39,4 +39,18 @@ public record ExitLockTile() implements Tile {
   public TileType getTileType() {
     return TileType.EXIT_LOCK;
   }
+
+  /**
+   * Handles the event when an actor (Chap) attempts to enter this tile.
+   *
+   * @param chap The actor attempting to enter the tile.
+   * @param maze The maze containing the tile.
+   * @throws IllegalArgumentException if not all treasures have been collected.
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    if (!collected) {
+      throw new IllegalArgumentException("Cannot pass, not all treasures collected");
+    }
+  }
 }

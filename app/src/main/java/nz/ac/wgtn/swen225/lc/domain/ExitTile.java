@@ -24,4 +24,15 @@ public record ExitTile() implements Tile {
   public TileType getTileType() {
     return TileType.EXIT;
   }
+
+  /**
+   * Called when Chap enters the exit tile. This method can trigger level completion logic.
+   *
+   * @param chap The Chap character entering the tile.
+   * @param maze The maze containing the tile.
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    System.out.println("Level complete!"); // Placeholder for level completion logic
+  }
 }
