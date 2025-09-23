@@ -43,7 +43,7 @@ public class RendererPanel extends JPanel {
       for (Tile t : row) {
         JLabel label = new JLabel();
         label.setOpaque(true);
-        label.setBackground(colorForTile(t.getTileType()));
+        label.setBackground(colorForTile(t));
         add(label);
       }
     }
@@ -58,14 +58,31 @@ public class RendererPanel extends JPanel {
    * @param type the type of the type
    * @return the color used to represent the tile
    */
-  private Color colorForTile(TileType type) {
+  private Color colorForTile(Tile tile) {
+    TileType type = tile.getTileType();
     return switch (type) {
       case WALL -> Color.DARK_GRAY;
       case EMPTY -> Color.LIGHT_GRAY;
-      case KEY -> Color.YELLOW;
+      case KEY -> {
+        KeyTile key = (KeyTile) tile;
+        yield switch (key.getColor()) {
+          case RED -> Color.RED;
+          case BLUE -> Color.BLUE;
+          case GREEN -> Color.GREEN;
+          case YELLOW -> Color.YELLOW;
+        };
+      }
       case TREASURE -> Color.ORANGE;
       case EXIT -> Color.GREEN;
-      case LOCKED_DOOR -> Color.RED;
+      case LOCKED_DOOR -> {
+        LockedDoorTile door = (LockedDoorTile) tile;
+        yield switch (door.getColor()) {
+          case RED -> Color.RED;
+          case BLUE -> Color.BLUE;
+          case GREEN -> Color.GREEN;
+          case YELLOW -> Color.YELLOW;
+        };
+      }
       case INFO -> Color.CYAN;
       case EXIT_LOCK -> Color.MAGENTA;
     };
