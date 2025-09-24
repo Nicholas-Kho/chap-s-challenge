@@ -90,4 +90,11 @@ public class Chap {
   }
 
   public void displayMessage(String message) {}
+
+  public void useKey(KeyColor color) {
+    if (!keys.remove(color)) {
+      throw new IllegalStateException("Chap does not have key: " + color);
+    }
+    keys.remove(color);
+  }
 }
