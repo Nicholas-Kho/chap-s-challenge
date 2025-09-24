@@ -126,19 +126,16 @@ public class Maze {
   public void moveChap(Chap chap, Direction dir) {
     Point next = chap.nextPosition(dir);
 
-    // Precondition: must be in bounds
     if (!inBounds(next)) {
       throw new IllegalArgumentException("Chap cannot move out of maze bounds: " + next);
     }
+
     Tile nextTile = getTile(next);
-    // Precondition: must be walkable
-    if (!nextTile.isWalkable()) {
-      throw new IllegalArgumentException("Chap cannot move into " + nextTile.getTileType());
-    }
-    // Move Chap
+
+    nextTile.onEntry(chap, this);
+
     chap.setPosition(next);
     chap.setDirection(dir);
-    nextTile.onEntry(chap, this);
 
     // Postconditions
     assert chap.getPosition().equals(next);

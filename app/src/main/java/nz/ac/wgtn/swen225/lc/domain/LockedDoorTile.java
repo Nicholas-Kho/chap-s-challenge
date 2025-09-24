@@ -53,7 +53,7 @@ public record LockedDoorTile(KeyColor color) implements Tile {
     if (!chap.hasKey(color)) {
       throw new IllegalArgumentException("Door locked, Chap does not have key: " + color);
     }
-    // Remove door after unlocking
-    maze.setTile(chap.getPosition(), new EmptyTile());
+    chap.useKey(color); // if you have this method
+    maze.setTile(chap.nextPosition(chap.getDirection()), new EmptyTile());
   }
 }
