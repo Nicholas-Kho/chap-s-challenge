@@ -6,26 +6,43 @@ import javax.swing.*;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
- * A Swing panel that renders a 2D grid of {@link Tile} objects.
+ * A Swing panel that renders a 2D grid of {@link Tile} objects along with the player character
+ * (Chap).
  *
- * <p>This class uses a {@link GridLayout} so that tiles automatically scale to fit the available
- * panel space. Each {@link Tile} is represented visually by a {@link JLabel} with a background
- * image based on its type.
+ * <p>This class uses a {@link GridLayout} so that tiles automatically scale to fit the panel size.
+ * Each {@link Tile} is displayed using a {@link JLabel} that draws a scaled icon for the tile. If
+ * Chap occupies a tile, Chap's icon is drawn on top of the tile icon.
+ *
+ * <p>The panel shows a fixed {@link #VIEW_SIZE}x{@link #VIEW_SIZE} viewport centered on Chap. Tiles
+ * outside this viewport are not rendered.
+ *
+ * <p>Icons are provided by the {@link TileIcons} utility class and are automatically scaled to fit
+ * each JLabel.
  *
  * @author Laurie Rolfe
  */
 public class RendererPanel extends JPanel {
 
+  /** The full 2D grid of tiles. */
   private final List<List<Tile>> grid;
+
+  /** The player character whose position determines the viewport center. */
   private final Chap chap;
 
+  /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
+
+  /** Half the viewport size, used for centering on Chap. */
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
   /**
-   * Constructs a new {@code RendererPanel} and renders the given tile grid.
+   * Constructs a new {@code RendererPanel} for a given grid and Chap.
    *
-   * @param grid a 2D list of tiles to be displayed
+   * <p>The panel is initially populated with the tile icons and a viewport centered on Chap's
+   * starting position.
+   *
+   * @param grid a 2D list of {@link Tile} objects representing the game level.
+   * @param chap the player character whose position determines the viewport
    */
   public RendererPanel(List<List<Tile>> grid, Chap chap) {
     this.grid = grid;
@@ -35,10 +52,13 @@ public class RendererPanel extends JPanel {
   }
 
   /**
-   * Render the given tile grid to the panel. Each {@link Tile} is mapped to a {@link JLabel} with a
-   * scaled icon.
+   * Renders the tiles and Chap onto the panel.
    *
-   * @param grid a 2D list of tiles to render
+   * <p>This method calculates a viewport of size {@link #VIEW_SIZE}x{@link #VIEW_SIZE} centered on
+   * Chap's current position, creates a {@link JLabel} for each visible tile, and draws the
+   * corresponding the tile icon. If Chap is on a tile, his icon is drawn on top of the tile icon.
+   *
+   * <p>Existing components are removed before re-rendering.
    */
   private void renderTiles() {
     removeAll();
@@ -84,7 +104,11 @@ public class RendererPanel extends JPanel {
     repaint();
   }
 
-  /** Refresh the grid after a move. */
+  /**
+   * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
+   *
+   * <p>This method simply calls {@link #renderTiles()} to redraw all visible tiles and Chap.
+   */
   public void refresh() {
     renderTiles();
   }
