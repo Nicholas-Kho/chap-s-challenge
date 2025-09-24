@@ -46,7 +46,7 @@ public class TileIcons {
   }
 
   private static ImageIcon load(String path) {
-    var url = RendererPanel.class.getClassLoader().getResource(path);
+    var url = TileIcons.class.getClassLoader().getResource(path);
     if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
     return new ImageIcon(url);
   }
