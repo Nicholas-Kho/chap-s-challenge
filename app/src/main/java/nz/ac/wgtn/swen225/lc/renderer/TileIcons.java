@@ -3,9 +3,7 @@ package nz.ac.wgtn.swen225.lc.renderer;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.ImageIcon;
-import nz.ac.wgtn.swen225.lc.domain.KeyTile;
-import nz.ac.wgtn.swen225.lc.domain.LockedDoorTile;
-import nz.ac.wgtn.swen225.lc.domain.Tile;
+import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
  * Utility class that manages loading and retrieving icons for different {@link Tile} types.
@@ -39,6 +37,12 @@ public class TileIcons {
     icons.put("DOOR_BLUE", load("renderer/icons/doorlock_blue.png"));
     icons.put("DOOR_GREEN", load("renderer/icons/doorlock_green.png"));
     icons.put("DOOR_YELLOW", load("renderer/icons/doorlock_yellow.png"));
+
+    // Chap
+    icons.put("CHAP_UP", load("renderer/icons/chap_back.png"));
+    icons.put("CHAP_DOWN", load("renderer/icons/chap_front.png"));
+    icons.put("CHAP_LEFT", load("renderer/icons/chap_left.png"));
+    icons.put("CHAP_RIGHT", load("renderer/icons/chap_right.png"));
   }
 
   private TileIcons() {
@@ -49,6 +53,10 @@ public class TileIcons {
     var url = TileIcons.class.getClassLoader().getResource(path);
     if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
     return new ImageIcon(url);
+  }
+
+  public static ImageIcon getChapIcon(Direction dir) {
+    return icons.get("CHAP_" + dir.name());
   }
 
   /**

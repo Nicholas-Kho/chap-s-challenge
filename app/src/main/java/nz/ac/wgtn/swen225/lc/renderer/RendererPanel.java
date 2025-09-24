@@ -16,12 +16,17 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  */
 public class RendererPanel extends JPanel {
 
+  private final List<List<Tile>> grid;
+  private final Chap chap;
+
   /**
    * Constructs a new {@code RendererPanel} and renders the given tile grid.
    *
    * @param grid a 2D list of tiles to be displayed
    */
-  public RendererPanel(List<List<Tile>> grid) {
+  public RendererPanel(List<List<Tile>> grid, Chap chap) {
+    this.grid = grid;
+    this.chap = chap;
     int rows = grid.size();
     int cols = grid.get(0).size();
     setLayout(new GridLayout(rows, cols, 0, 0));
@@ -36,15 +41,30 @@ public class RendererPanel extends JPanel {
    */
   private void renderTiles(List<List<Tile>> grid) {
     removeAll();
-    for (List<Tile> row : grid) {
-      for (Tile t : row) {
-        ImageIcon baseIcon = TileIcons.getIcon(t);
+    for (int r = 0; r < grid.size(); r++) {
+      List<Tile> row = grid.get(r);
+      for (int c = 0; c < row.size(); c++) {
+        Tile t = row.get(c);
+
+        ImageIcon tileIcon = TileIcons.getIcon(t);
+        ImageIcon chapIcon = null;
+
+        if (chap.getPosition().x == c && chap.getPosition().y == r) {
+          chapIcon = TileIcons.getChapIcon(Direction.DOWN);
+        }
+
+        final ImageIcon finalTileIcon = tileIcon;
+        final ImageIcon finalChapIcon = chapIcon;
+
         JLabel label =
             new JLabel() {
               @Override
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                g.drawImage(baseIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                if (finalChapIcon != null) {
+                  g.drawImage(finalChapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                }
               }
             };
         label.setBorder(null);
