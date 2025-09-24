@@ -7,11 +7,20 @@ import nz.ac.wgtn.swen225.lc.domain.KeyTile;
 import nz.ac.wgtn.swen225.lc.domain.LockedDoorTile;
 import nz.ac.wgtn.swen225.lc.domain.Tile;
 
+/**
+ * Utility class that manages loading and retrieving icons for different {@link Tile} types.
+ *
+ * <p>This class centralises icon management so that the {@link RendererPanel} only needs to worry
+ * about rendering tiles.
+ *
+ * @author Laurie Rolfe
+ */
 public class TileIcons {
 
   private static final Map<String, ImageIcon> icons = new HashMap<>();
 
   static {
+    // Base tiles
     icons.put("WALL", load("renderer/icons/wall.png"));
     icons.put("EMPTY", load("renderer/icons/empty.png"));
     icons.put("TREASURE", load("renderer/icons/treasure.png"));
@@ -19,11 +28,13 @@ public class TileIcons {
     icons.put("INFO", load("renderer/icons/info.png"));
     icons.put("EXIT_LOCK", load("renderer/icons/exit_lock.png"));
 
+    // Keys
     icons.put("KEY_RED", load("renderer/icons/key_red.png"));
     icons.put("KEY_BLUE", load("renderer/icons/key_blue.png"));
     icons.put("KEY_GREEN", load("renderer/icons/key_green.png"));
     icons.put("KEY_YELLOW", load("renderer/icons/key_yellow.png"));
 
+    // Doors
     icons.put("DOOR_RED", load("renderer/icons/doorlock_red.png"));
     icons.put("DOOR_BLUE", load("renderer/icons/doorlock_blue.png"));
     icons.put("DOOR_GREEN", load("renderer/icons/doorlock_green.png"));
@@ -40,6 +51,12 @@ public class TileIcons {
     return new ImageIcon(url);
   }
 
+  /**
+   * Get the icon corresponding to a given tile.
+   *
+   * @param tile the tile to fetch an icon for
+   * @return an {@link ImageIcon} representing that tile
+   */
   public static ImageIcon getIcon(Tile tile) {
     return switch (tile.getTileType()) {
       case WALL -> icons.get("WALL");

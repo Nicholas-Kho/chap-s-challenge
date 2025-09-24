@@ -10,17 +10,14 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  *
  * <p>This class uses a {@link GridLayout} so that tiles automatically scale to fit the available
  * panel space. Each {@link Tile} is represented visually by a {@link JLabel} with a background
- * color based on its {@link TileType}
+ * image based on its type.
  *
- * <p>In the full game, the color-based rendering should be replaced by proper icons and potentially
- * animations.
- *
- * @author Laurie
+ * @author Laurie Rolfe
  */
 public class RendererPanel extends JPanel {
 
   /**
-   * Constructs a new {@code TileFrame} and renders the given tile grid.
+   * Constructs a new {@code RendererPanel} and renders the given tile grid.
    *
    * @param grid a 2D list of tiles to be displayed
    */
@@ -33,7 +30,7 @@ public class RendererPanel extends JPanel {
 
   /**
    * Render the given tile grid to the panel. Each {@link Tile} is mapped to a {@link JLabel} with a
-   * background color.
+   * scaled icon.
    *
    * @param grid a 2D list of tiles to render
    */

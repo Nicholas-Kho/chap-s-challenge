@@ -5,6 +5,11 @@ import nz.ac.wgtn.swen225.lc.domain.*;
 
 public class DummyMaze {
 
+  /**
+   * This class is for rendering test purposes only.
+   *
+   * @author Laurie Rolfe
+   */
   public static List<List<Tile>> makeMaze() {
     List<List<Tile>> grid = new ArrayList<>();
 

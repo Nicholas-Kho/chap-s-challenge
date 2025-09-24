@@ -4,6 +4,11 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
+/**
+ * This class is for rendering test purposes only.
+ *
+ * @author Laurie Rolfe
+ */
 public class RendererDemo {
   public static void main(String[] args) {
     SwingUtilities.invokeLater(
