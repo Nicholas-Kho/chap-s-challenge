@@ -17,6 +17,7 @@ public class RendererDemo {
         () -> {
           var grid = DummyMaze.makeMaze();
           Chap chap = new Chap(new Point(4, 4));
+          chap.setDirection(Direction.DOWN);
           Maze maze = new Maze(grid);
 
           RendererPanel panel = new RendererPanel(grid, chap);
@@ -35,23 +36,12 @@ public class RendererDemo {
                 public void keyPressed(KeyEvent e) {
                   try {
                     switch (e.getKeyCode()) {
-                      case KeyEvent.VK_W -> {
-                        maze.moveChap(chap, Direction.UP);
-                        panel.setLastDir(Direction.UP);
-                      }
-                      case KeyEvent.VK_S -> {
-                        maze.moveChap(chap, Direction.DOWN);
-                        panel.setLastDir(Direction.DOWN);
-                      }
-                      case KeyEvent.VK_A -> {
-                        maze.moveChap(chap, Direction.LEFT);
-                        panel.setLastDir(Direction.LEFT);
-                      }
-                      case KeyEvent.VK_D -> {
-                        maze.moveChap(chap, Direction.RIGHT);
-                        panel.setLastDir(Direction.RIGHT);
-                      }
+                      case KeyEvent.VK_W -> chap.setDirection(Direction.UP);
+                      case KeyEvent.VK_S -> chap.setDirection(Direction.DOWN);
+                      case KeyEvent.VK_A -> chap.setDirection(Direction.LEFT);
+                      case KeyEvent.VK_D -> chap.setDirection(Direction.RIGHT);
                     }
+                    maze.moveChap(chap, chap.getDirection());
                     panel.refresh();
                   } catch (IllegalArgumentException ex) {
                     System.out.println("Invalid move: " + ex.getMessage());
