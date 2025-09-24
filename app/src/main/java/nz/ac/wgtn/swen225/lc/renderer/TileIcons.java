@@ -6,80 +6,85 @@ import javax.swing.ImageIcon;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
- * Utility class that manages loading and retrieving icons for different {@link Tile} types.
+ * Utility class that manages loading and caching {@link ImageIcon}s for different {@link Tile}
+ * types and the player character (Chap) facing different directions.
  *
- * <p>This class centralises icon management so that the {@link RendererPanel} only needs to worry
- * about rendering tiles.
+ * <p>This class centralises icon management, so that the {@link RendererPanel} only needs to
+ * request the appropriate icons for rendering without worrying about file paths or caching.
+ *
+ * <p>Icons are cached in memory after the first load for efficiency.
+ *
+ * <p>All methods are expected to be stored in the "renderer/icons/" resource folder.
+ *
+ * <p>All methods are static and the class cannot be instantiated.
  *
  * @author Laurie Rolfe
  */
 public class TileIcons {
 
-  private static final Map<String, ImageIcon> icons = new HashMap<>();
+  /** Cache of loaded icons to avoid reloading the disk multiple times. */
+  private static final Map<String, ImageIcon> iconCache = new HashMap<>();
 
-  static {
-    // Base tiles
-    icons.put("WALL", load("renderer/icons/wall.png"));
-    icons.put("EMPTY", load("renderer/icons/empty.png"));
-    icons.put("TREASURE", load("renderer/icons/treasure.png"));
-    icons.put("EXIT", load("renderer/icons/exit.png"));
-    icons.put("INFO", load("renderer/icons/info.png"));
-    icons.put("EXIT_LOCK", load("renderer/icons/exit_lock.png"));
-
-    // Keys
-    icons.put("KEY_RED", load("renderer/icons/key_red.png"));
-    icons.put("KEY_BLUE", load("renderer/icons/key_blue.png"));
-    icons.put("KEY_GREEN", load("renderer/icons/key_green.png"));
-    icons.put("KEY_YELLOW", load("renderer/icons/key_yellow.png"));
-
-    // Doors
-    icons.put("DOOR_RED", load("renderer/icons/doorlock_red.png"));
-    icons.put("DOOR_BLUE", load("renderer/icons/doorlock_blue.png"));
-    icons.put("DOOR_GREEN", load("renderer/icons/doorlock_green.png"));
-    icons.put("DOOR_YELLOW", load("renderer/icons/doorlock_yellow.png"));
-
-    // Chap
-    icons.put("CHAP_UP", load("renderer/icons/chap_back.png"));
-    icons.put("CHAP_DOWN", load("renderer/icons/chap_front.png"));
-    icons.put("CHAP_LEFT", load("renderer/icons/chap_left.png"));
-    icons.put("CHAP_RIGHT", load("renderer/icons/chap_right.png"));
-  }
-
+  /** Private constructor to prevent instantiation. */
   private TileIcons() {
     // Prevent instantiation
   }
 
-  private static ImageIcon load(String path) {
-    var url = TileIcons.class.getClassLoader().getResource(path);
-    if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
-    return new ImageIcon(url);
-  }
-
-  public static ImageIcon getChapIcon(Direction dir) {
-    return icons.get("CHAP_" + dir.name());
+  /**
+   * Load an icon from the given path, caching it if not already loaded.
+   *
+   * @param path the relative path to the icon resource
+   * @return an {@link ImageIcon} loaded from the specified path
+   * @throws IllegalArgumentException if the resource cannot be found
+   */
+  private static ImageIcon loadIcon(String path) {
+    return iconCache.computeIfAbsent(
+        path,
+        p -> {
+          var url = TileIcons.class.getClassLoader().getResource(path);
+          if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
+          return new ImageIcon(url);
+        });
   }
 
   /**
-   * Get the icon corresponding to a given tile.
+   * Get the icon for the player character (Chap) facing a specific {@link Direction}.
+   *
+   * @param dir the direction Chap is facing
+   * @return an {@link ImageIcon} representing Chap in the specified direction
+   * @throws IllegalArgumnentException if {@code dir} is null or the corresponding icon is missing
+   */
+  public static ImageIcon getChapIcon(Direction dir) {
+    return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + ".png");
+  }
+
+  /**
+   * Get the icon corresponding to a given {@link Tile}.
+   *
+   * <p>Supports different types of tiles including walls, empty spaces, treasures, exit doors, info
+   * tiles, exit locks, keys, and locked doors. Color-specific tiles (keys and locked doors)
+   * automatically select the correct color variant icon.
    *
    * @param tile the tile to fetch an icon for
    * @return an {@link ImageIcon} representing that tile
+   * @throws IllegalArgumentException if {@code tile} is null or an unexpected tile type is
+   *     encountered.
    */
   public static ImageIcon getIcon(Tile tile) {
     return switch (tile.getTileType()) {
-      case WALL -> icons.get("WALL");
-      case EMPTY -> icons.get("EMPTY");
-      case TREASURE -> icons.get("TREASURE");
-      case EXIT -> icons.get("EXIT");
-      case INFO -> icons.get("INFO");
-      case EXIT_LOCK -> icons.get("EXIT_LOCK");
+      case WALL -> loadIcon("renderer/icons/wall.png");
+      case EMPTY -> loadIcon("renderer/icons/empty.png");
+      case TREASURE -> loadIcon("renderer/icons/treasure.png");
+      case EXIT -> loadIcon("renderer/icons/exit.png");
+      case INFO -> loadIcon("renderer/icons/info.png");
+      case EXIT_LOCK -> loadIcon("renderer/icons/exit_lock.png");
       case KEY -> {
         KeyTile key = (KeyTile) tile;
-        yield icons.get("KEY_" + key.getColor().name());
+        yield loadIcon("renderer/icons/key_" + key.getColor().name().toLowerCase() + ".png");
       }
       case LOCKED_DOOR -> {
         LockedDoorTile door = (LockedDoorTile) tile;
-        yield icons.get("DOOR_" + door.getColor().name());
+        yield loadIcon("renderer/icons/doorlock_" + door.getColor().name().toLowerCase() + ".png");
       }
     };
   }
