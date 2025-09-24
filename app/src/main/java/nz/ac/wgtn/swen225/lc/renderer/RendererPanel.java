@@ -70,9 +70,16 @@ public class RendererPanel extends JPanel {
     removeAll();
     for (List<Tile> row : grid) {
       for (Tile t : row) {
-        JLabel label = new JLabel();
-        label.setOpaque(true);
-        label.setIcon(iconForTile(t));
+        ImageIcon baseIcon = iconForTile(t);
+        JLabel label =
+            new JLabel() {
+              @Override
+              protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.drawImage(baseIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+              }
+            };
+        label.setBorder(null);
         add(label);
       }
     }
