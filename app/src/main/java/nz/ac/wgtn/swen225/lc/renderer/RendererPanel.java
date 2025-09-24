@@ -19,6 +19,9 @@ public class RendererPanel extends JPanel {
   private final List<List<Tile>> grid;
   private final Chap chap;
 
+  private static final int VIEW_SIZE = 10;
+  private static final int HALF_VIEW = VIEW_SIZE / 2;
+
   /**
    * Constructs a new {@code RendererPanel} and renders the given tile grid.
    *
@@ -27,9 +30,7 @@ public class RendererPanel extends JPanel {
   public RendererPanel(List<List<Tile>> grid, Chap chap) {
     this.grid = grid;
     this.chap = chap;
-    int rows = grid.size();
-    int cols = grid.get(0).size();
-    setLayout(new GridLayout(rows, cols, 0, 0));
+    setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
     renderTiles();
   }
 
@@ -41,10 +42,18 @@ public class RendererPanel extends JPanel {
    */
   private void renderTiles() {
     removeAll();
-    for (int r = 0; r < grid.size(); r++) {
-      List<Tile> row = grid.get(r);
-      for (int c = 0; c < row.size(); c++) {
-        Tile t = row.get(c);
+
+    int centerX = chap.getPosition().x;
+    int centerY = chap.getPosition().y;
+
+    int startRow = Math.max(0, Math.min(centerY - HALF_VIEW, grid.size() - VIEW_SIZE));
+    int startCol = Math.max(0, Math.min(centerX - HALF_VIEW, grid.get(0).size() - VIEW_SIZE));
+    int endRow = Math.min(grid.size(), startRow + VIEW_SIZE);
+    int endCol = Math.min(grid.get(0).size(), startCol + VIEW_SIZE);
+
+    for (int r = startRow; r < endRow; r++) {
+      for (int c = startCol; c < endCol; c++) {
+        Tile t = grid.get(r).get(c);
 
         ImageIcon tileIcon = TileIcons.getIcon(t);
         ImageIcon chapIcon = null;
