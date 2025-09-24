@@ -35,10 +35,22 @@ public class RendererDemo {
                 public void keyPressed(KeyEvent e) {
                   try {
                     switch (e.getKeyCode()) {
-                      case KeyEvent.VK_W -> maze.moveChap(chap, Direction.UP);
-                      case KeyEvent.VK_S -> maze.moveChap(chap, Direction.DOWN);
-                      case KeyEvent.VK_A -> maze.moveChap(chap, Direction.LEFT);
-                      case KeyEvent.VK_D -> maze.moveChap(chap, Direction.RIGHT);
+                      case KeyEvent.VK_W -> {
+                        maze.moveChap(chap, Direction.UP);
+                        panel.setLastDir(Direction.UP);
+                      }
+                      case KeyEvent.VK_S -> {
+                        maze.moveChap(chap, Direction.DOWN);
+                        panel.setLastDir(Direction.DOWN);
+                      }
+                      case KeyEvent.VK_A -> {
+                        maze.moveChap(chap, Direction.LEFT);
+                        panel.setLastDir(Direction.LEFT);
+                      }
+                      case KeyEvent.VK_D -> {
+                        maze.moveChap(chap, Direction.RIGHT);
+                        panel.setLastDir(Direction.RIGHT);
+                      }
                     }
                     panel.refresh();
                   } catch (IllegalArgumentException ex) {

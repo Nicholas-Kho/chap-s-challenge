@@ -22,6 +22,8 @@ public class RendererPanel extends JPanel {
   private static final int VIEW_SIZE = 9;
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
+  private Direction lastDir = Direction.DOWN;
+
   /**
    * Constructs a new {@code RendererPanel} and renders the given tile grid.
    *
@@ -32,6 +34,11 @@ public class RendererPanel extends JPanel {
     this.chap = chap;
     setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
     renderTiles();
+  }
+
+  /** Set Chap's facing direction. */
+  public void setLastDir(Direction dir) {
+    this.lastDir = dir;
   }
 
   /**
@@ -59,7 +66,7 @@ public class RendererPanel extends JPanel {
         ImageIcon chapIcon = null;
 
         if (chap.getPosition().x == c && chap.getPosition().y == r) {
-          chapIcon = TileIcons.getChapIcon(Direction.DOWN);
+          chapIcon = TileIcons.getChapIcon(lastDir);
         }
 
         final ImageIcon finalTileIcon = tileIcon;
@@ -84,6 +91,7 @@ public class RendererPanel extends JPanel {
     repaint();
   }
 
+  /** Refresh the grid after a move. */
   public void refresh() {
     renderTiles();
   }
