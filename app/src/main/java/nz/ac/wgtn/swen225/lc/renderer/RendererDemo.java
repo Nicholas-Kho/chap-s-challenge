@@ -1,6 +1,7 @@
 package nz.ac.wgtn.swen225.lc.renderer;
 
 import java.awt.Point;
+import java.awt.event.KeyEvent;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import nz.ac.wgtn.swen225.lc.domain.*;
@@ -27,6 +28,26 @@ public class RendererDemo {
           frame.setResizable(false);
           frame.setLocationRelativeTo(null);
           frame.setVisible(true);
+
+          frame.addKeyListener(
+              new java.awt.event.KeyAdapter() {
+                @Override
+                public void keyPressed(KeyEvent e) {
+                  try {
+                    switch (e.getKeyCode()) {
+                      case KeyEvent.VK_W -> maze.moveChap(chap, Direction.UP);
+                      case KeyEvent.VK_S -> maze.moveChap(chap, Direction.DOWN);
+                      case KeyEvent.VK_A -> maze.moveChap(chap, Direction.LEFT);
+                      case KeyEvent.VK_D -> maze.moveChap(chap, Direction.RIGHT);
+                    }
+                    panel.refresh();
+                  } catch (IllegalArgumentException ex) {
+                    System.out.println("Invalid move: " + ex.getMessage());
+                  }
+                }
+              });
+          frame.setFocusable(true);
+          frame.requestFocusInWindow();
         });
   }
 }

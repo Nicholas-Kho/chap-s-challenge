@@ -22,6 +22,10 @@ public class DummyMaze {
           row.add(new ExitLockTile());
         } else if (r == 1 && c == 20 - 2) {
           row.add(new ExitTile());
+        } else if (r == 7 && c == 20 - 2) {
+          row.add(new LockedDoorTile(KeyColor.GREEN));
+        } else if (r == 4 && c == 20 - 2) {
+          row.add(new KeyTile(KeyColor.GREEN));
         } else {
           row.add(new EmptyTile());
         }

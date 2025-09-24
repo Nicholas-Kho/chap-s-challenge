@@ -30,7 +30,7 @@ public class RendererPanel extends JPanel {
     int rows = grid.size();
     int cols = grid.get(0).size();
     setLayout(new GridLayout(rows, cols, 0, 0));
-    renderTiles(grid);
+    renderTiles();
   }
 
   /**
@@ -39,7 +39,7 @@ public class RendererPanel extends JPanel {
    *
    * @param grid a 2D list of tiles to render
    */
-  private void renderTiles(List<List<Tile>> grid) {
+  private void renderTiles() {
     removeAll();
     for (int r = 0; r < grid.size(); r++) {
       List<Tile> row = grid.get(r);
@@ -73,5 +73,9 @@ public class RendererPanel extends JPanel {
     }
     revalidate();
     repaint();
+  }
+
+  public void refresh() {
+    renderTiles();
   }
 }
