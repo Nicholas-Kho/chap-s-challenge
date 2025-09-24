@@ -37,4 +37,23 @@ public record LockedDoorTile(KeyColor color) implements Tile {
   public TileType getTileType() {
     return TileType.LOCKED_DOOR;
   }
+
+  /**
+   * Handles the event when Chap attempts to enter the locked door tile.
+   *
+   * <p>If Chap has the corresponding key, the door is unlocked and removed from the maze. If not,
+   * an exception is thrown.
+   *
+   * @param chap The Chap instance attempting to enter the tile.
+   * @param maze The maze containing the tile.
+   * @throws IllegalArgumentException if Chap does not have the corresponding key.
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    if (!chap.hasKey(color)) {
+      throw new IllegalArgumentException("Door locked, Chap does not have key: " + color);
+    }
+    // Remove door after unlocking
+    maze.setTile(chap.getPosition(), new EmptyTile());
+  }
 }

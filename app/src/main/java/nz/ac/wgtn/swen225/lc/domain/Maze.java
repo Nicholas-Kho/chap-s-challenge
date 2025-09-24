@@ -1,6 +1,7 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -104,61 +105,43 @@ public class Maze {
   }
 
   /**
-   * Moves Chap in the specified direction, handling tile interactions.
+   * Returns a snapshot of the maze layout as a list of lists of tiles.
    *
-   * @param chap The Chap character to move.
+   * @return A defensive copy of the maze layout.
+   */
+  public List<ArrayList<Tile>> getLayoutSnapshot() {
+    return tiles.stream().map(ArrayList::new).toList();
+  }
+
+  /**
+   * Moves Chap in the specified direction if the move is valid.
+   *
+   * <p>This method checks if the next position is within bounds and walkable. If so, it updates
+   * Chap's position and direction, and triggers any tile-specific behavior upon entry.
+   *
+   * @param chap The Chap instance to move.
    * @param dir The direction to move Chap.
-   * @throws IllegalArgumentException if the move is invalid (out of bounds, into walls, locked
-   *     doors, etc.).
+   * @throws IllegalArgumentException if the move is out of bounds or into a non-walkable tile.
    */
   public void moveChap(Chap chap, Direction dir) {
-    Point next = new Point(chap.getPosition());
-
-    // Calculate next position based on direction
-    switch (dir) {
-      case UP -> next.translate(0, -1);
-      case DOWN -> next.translate(0, 1);
-      case LEFT -> next.translate(-1, 0);
-      case RIGHT -> next.translate(1, 0);
-    }
+    Point next = chap.nextPosition(dir);
 
     // Precondition: must be in bounds
     if (!inBounds(next)) {
       throw new IllegalArgumentException("Chap cannot move out of maze bounds: " + next);
     }
-
     Tile nextTile = getTile(next);
-
-    // Precondition: cannot walk into walls
+    // Precondition: must be walkable
     if (!nextTile.isWalkable()) {
       throw new IllegalArgumentException("Chap cannot move into " + nextTile.getTileType());
     }
-
-    // Tile-specific interactions
-    if (nextTile instanceof KeyTile keyTile) {
-      chap.collectKey(keyTile.getColor());
-      setTile(next, new EmptyTile()); // replace key with free tile
-    } else if (nextTile instanceof TreasureTile treasureTile) {
-      if (!treasureTile.collected()) {
-        chap.collectTreasure();
-        treasureTile.collect(); // mark as collected
-        setTile(next, new EmptyTile()); // replace treasure with free tile
-      }
-    } else if (nextTile instanceof LockedDoorTile door) {
-      if (!chap.hasKey(door.getColor())) {
-        throw new IllegalArgumentException(
-            "Door locked, Chap does not have key: " + door.getColor());
-      }
-      setTile(next, new EmptyTile()); // unlock the door
-    } else if (nextTile instanceof InfoTile infoTile) {
-      chap.displayMessage(infoTile.message());
-    } else if (nextTile instanceof ExitLockTile exitLock) {
-      if (!allTreasuresCollected()) {
-        throw new IllegalArgumentException("Cannot pass, not all treasures collected");
-      }
-    }
-
     // Move Chap
     chap.setPosition(next);
+    chap.setDirection(dir);
+    nextTile.onEntry(chap, this);
+
+    // Postconditions
+    assert chap.getPosition().equals(next);
+    assert chap.getDirection() == dir;
   }
 }

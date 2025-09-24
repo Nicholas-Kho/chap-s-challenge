@@ -50,4 +50,20 @@ public record TreasureTile(boolean collected) implements Tile {
   public boolean isCollected() {
     return collected;
   }
+
+  /**
+   * Handles the event when Chap enters this tile. If the treasure has not been collected, it
+   * increments Chap's treasure count, marks the treasure as collected, and replaces this tile with
+   * an EmptyTile in the maze.
+   *
+   * @param chap the Chap instance entering the tile.
+   * @param maze the Maze instance containing this tile.
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    if (!collected) {
+      chap.collectTreasure();
+      maze.setTile(chap.getPosition(), new EmptyTile());
+    }
+  }
 }

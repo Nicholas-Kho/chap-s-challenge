@@ -25,4 +25,18 @@ public record WallTile() implements Tile {
   public TileType getTileType() {
     return TileType.WALL;
   }
+
+  /**
+   * Handles the event when Chap attempts to enter this tile.
+   *
+   * <p>Since wall tiles are not walkable, this method throws an IllegalArgumentException.
+   *
+   * @param chap the Chap instance attempting to enter the tile
+   * @param maze the Maze instance containing this tile
+   * @throws IllegalArgumentException always, because Chap cannot walk into a wall
+   */
+  @Override
+  public void onEntry(Chap chap, Maze maze) {
+    throw new IllegalArgumentException("Cannot walk into wall");
+  }
 }
