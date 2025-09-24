@@ -19,7 +19,7 @@ public class RendererPanel extends JPanel {
   private final List<List<Tile>> grid;
   private final Chap chap;
 
-  private static final int VIEW_SIZE = 10;
+  private static final int VIEW_SIZE = 9;
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
   /**

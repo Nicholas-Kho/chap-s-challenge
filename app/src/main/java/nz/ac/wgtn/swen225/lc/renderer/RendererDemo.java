@@ -16,7 +16,7 @@ public class RendererDemo {
     SwingUtilities.invokeLater(
         () -> {
           var grid = DummyMaze.makeMaze();
-          Chap chap = new Chap(new Point(5, 5));
+          Chap chap = new Chap(new Point(4, 4));
           Maze maze = new Maze(grid);
 
           RendererPanel panel = new RendererPanel(grid, chap);
