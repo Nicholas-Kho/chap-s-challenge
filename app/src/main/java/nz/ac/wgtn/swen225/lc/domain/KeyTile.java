@@ -7,9 +7,6 @@ package nz.ac.wgtn.swen225.lc.domain;
  */
 public record KeyTile(KeyColor color) implements Tile {
 
-  /** Static variable to track if the key has been collected. */
-  private static boolean collected = false;
-
   /**
    * Constructs a KeyTile with the specified color.
    *
@@ -50,10 +47,7 @@ public record KeyTile(KeyColor color) implements Tile {
 
   @Override
   public void onEntry(Chap chap, Maze maze) {
-    if (!collected) {
-      chap.collectKey(color);
-      collected = true;
-      maze.setTile(chap.getPosition(), new EmptyTile());
-    }
+    chap.collectKey(color);
+    maze.setTile(chap.getPosition(), new EmptyTile());
   }
 }

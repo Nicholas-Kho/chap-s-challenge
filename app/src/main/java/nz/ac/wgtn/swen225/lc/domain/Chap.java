@@ -1,8 +1,7 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
 import java.awt.*;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Represents the player character, Chap, in the game.
@@ -14,7 +13,7 @@ import java.util.Set;
 public class Chap {
   private Point position;
   private Direction direction;
-  private final Set<KeyColor> keys = new HashSet<>();
+  private final Map<KeyColor, Integer> keys = new EnumMap<>(KeyColor.class);
   private int treasuresCollected = 0;
 
   /**
@@ -40,8 +39,8 @@ public class Chap {
    *
    * @return A set of KeyColor representing the keys held.
    */
-  public Set<KeyColor> getKeys() {
-    return Set.copyOf(keys); // unmodifiable view
+  public Map<KeyColor, Integer> getKeys() {
+    return Collections.unmodifiableMap(keys);
   }
 
   /**
@@ -74,11 +73,11 @@ public class Chap {
   }
 
   public void collectKey(KeyColor color) {
-    keys.add(color);
+    keys.put(color, keys.getOrDefault(color, 0) + 1);
   }
 
   public boolean hasKey(KeyColor color) {
-    return keys.contains(color);
+    return keys.getOrDefault(color, 0) > 0;
   }
 
   public void collectTreasure() {
@@ -92,9 +91,14 @@ public class Chap {
   public void displayMessage(String message) {}
 
   public void useKey(KeyColor color) {
-    if (!keys.remove(color)) {
+    int count = keys.getOrDefault(color, 0);
+    if (count <= 0) {
       throw new IllegalStateException("Chap does not have key: " + color);
     }
-    keys.remove(color);
+    if (count == 1) {
+      keys.remove(color); // last one → remove entry
+    } else {
+      keys.put(color, count - 1);
+    }
   }
 }
