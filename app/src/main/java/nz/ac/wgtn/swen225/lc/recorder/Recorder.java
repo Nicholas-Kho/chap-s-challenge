@@ -46,15 +46,15 @@ public class Recorder {
   private int identifier = 1;
   private TimerMock timer;
   public RuntimeTypeAdapterFactory<Tile> tileAdapter =
-    RuntimeTypeAdapterFactory.of(Tile.class, "type")
-      .registerSubtype(TreasureTile.class, "TreasureTile")
-      .registerSubtype(WallTile.class, "WallTile")
-      .registerSubtype(EmptyTile.class, "EmptyTile")
-      .registerSubtype(ExitLockTile.class, "ExitLockTile")
-      .registerSubtype(InfoTile.class, "InfoTile")
-      .registerSubtype(KeyTile.class, "KeyTile")
-      .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
-      .registerSubtype(ExitTile.class, "ExitTile");
+      RuntimeTypeAdapterFactory.of(Tile.class, "type")
+          .registerSubtype(TreasureTile.class, "TreasureTile")
+          .registerSubtype(WallTile.class, "WallTile")
+          .registerSubtype(EmptyTile.class, "EmptyTile")
+          .registerSubtype(ExitLockTile.class, "ExitLockTile")
+          .registerSubtype(InfoTile.class, "InfoTile")
+          .registerSubtype(KeyTile.class, "KeyTile")
+          .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+          .registerSubtype(ExitTile.class, "ExitTile");
 
   /**
    * Constructor
