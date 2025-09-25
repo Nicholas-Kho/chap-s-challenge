@@ -63,8 +63,8 @@ public class AppPanel extends JPanel {
     bind(this, keyS, keyCtrl, "Save Game", this::dispose);
     bind(this, keyR, keyCtrl, "Resume Game", stateManager::toLoad);
     bind(this, keyH, keyCtrl, "Menu", stateManager::toMenu);
-    bind(this, key1, keyCtrl, "L1", stateManager::toGame);
-    bind(this, key2, keyCtrl, "L2", stateManager::toGame);
+    bind(this, key1, keyCtrl, "L1", stateManager::toLevel1);
+    bind(this, key2, keyCtrl, "L2", stateManager::toLevel1);
   }
 
   /**

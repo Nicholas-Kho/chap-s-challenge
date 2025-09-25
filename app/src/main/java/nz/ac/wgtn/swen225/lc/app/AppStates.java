@@ -3,6 +3,7 @@ package nz.ac.wgtn.swen225.lc.app;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.util.List;
@@ -10,42 +11,82 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import nz.ac.wgtn.swen225.lc.domain.Chap;
+import nz.ac.wgtn.swen225.lc.domain.Direction;
+import nz.ac.wgtn.swen225.lc.domain.Maze;
+import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
+import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public enum AppStates {
   GAME(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
+        var grid = GsonMazeLoader.loadMaze("level1");
+        Chap chap = new Chap(new Point(8, 8));
+        chap.setDirection(Direction.DOWN);
+        Maze maze = new Maze(grid);
+
+        RendererPanel rendererPanel = new RendererPanel(grid, chap);
+
         final KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_SPACE, panel.stateManager::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, panel.stateManager::toPause, () -> {});
-                setAction(KeyEvent.VK_RIGHT, panel.stateManager::toPause, () -> {});
-                setAction(KeyEvent.VK_UP, panel.stateManager::toPause, () -> {});
-                setAction(KeyEvent.VK_DOWN, panel.stateManager::toPause, () -> {});
-                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
+                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
+                setAction(
+                    KeyEvent.VK_LEFT,
+                    () -> {
+                      maze.moveChap(chap, Direction.LEFT);
+                      rendererPanel.refresh();
+                    },
+                    () -> {});
+                setAction(
+                    KeyEvent.VK_RIGHT,
+                    () -> {
+                      maze.moveChap(chap, Direction.RIGHT);
+                      rendererPanel.refresh();
+                    },
+                    () -> {});
+                setAction(
+                    KeyEvent.VK_UP,
+                    () -> {
+                      maze.moveChap(chap, Direction.UP);
+                      rendererPanel.refresh();
+                    },
+                    () -> {});
+                setAction(
+                    KeyEvent.VK_DOWN,
+                    () -> {
+                      maze.moveChap(chap, Direction.DOWN);
+                      rendererPanel.refresh();
+                    },
+                    () -> {});
+                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, m.panel()::dispose, () -> {});
               }
             };
 
-        return panel.stateManager.enter(
+        return m.enter(
             () -> {
-              panel.add(bg);
-              panel.addKeyListener(keys);
-              SwingUtilities.invokeLater(panel::requestFocusInWindow);
+              m.panel().add(rendererPanel);
+              m.panel().add(bg);
+              rendererPanel.setSize(400, 400);
+
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
-              panel.remove(bg);
-              panel.removeKeyListener(keys);
+              m.panel().remove(rendererPanel);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
             });
       }),
 
   PAUSE(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
         final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
@@ -78,14 +119,14 @@ public enum AppStates {
         record ButtonInfo(String s, Runnable run) {}
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo("Save", panel::dispose),
-                new ButtonInfo("Load", panel.stateManager::toLoad),
-                new ButtonInfo("Options", panel.stateManager::toOptions),
-                new ButtonInfo("Extras", panel.stateManager::toReplay),
-                new ButtonInfo("About", panel.stateManager::toAbout),
-                new ButtonInfo("Help", panel.stateManager::toHelp),
-                new ButtonInfo("Menu", panel.stateManager::toMenu),
-                new ButtonInfo("Quit", panel::dispose));
+                new ButtonInfo("Save", m.panel()::dispose),
+                new ButtonInfo("Load", m::toLoad),
+                new ButtonInfo("Options", m::toOptions),
+                new ButtonInfo("Extras", m::toReplay),
+                new ButtonInfo("About", m::toAbout),
+                new ButtonInfo("Help", m::toHelp),
+                new ButtonInfo("Menu", m::toMenu),
+                new ButtonInfo("Quit", m.panel()::dispose));
 
         AtomicInteger bY = new AtomicInteger(y);
         List<AppButton> buttons =
@@ -101,91 +142,136 @@ public enum AppStates {
         String brT = "Return";
         Dimension dm = textDimension(brT, bF);
         int brH = h - bPadY - dm.height;
-        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, panel.stateManager::toGame);
+        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, m::toLevel1);
 
         KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_ESCAPE, panel.stateManager::toGame, () -> {});
-                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, panel::dispose, () -> {});
+                setAction(KeyEvent.VK_ESCAPE, m::toLevel1, () -> {});
+                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, m.panel()::dispose, () -> {});
               }
             };
 
-        return panel.stateManager.enter(
+        return m.enter(
             () -> {
-              buttons.forEach(panel::add);
-              panel.add(bReturn);
-              panel.add(title);
-              panel.add(bg);
-              panel.addKeyListener(keys);
-              SwingUtilities.invokeLater(panel::requestFocusInWindow);
+              buttons.forEach(m.panel()::add);
+              m.panel().add(bReturn);
+              m.panel().add(title);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
-              panel.removeAll();
-              panel.removeKeyListener(keys);
+              m.panel().removeAll();
+              m.panel().removeKeyListener(keys);
             });
       }),
 
-  VICTORY(panel -> panel.stateManager.enter(() -> {}, () -> {})),
-  GAME_OVER(panel -> panel.stateManager.enter(() -> {}, () -> {})),
+  VICTORY(m -> m.enter(() -> {}, () -> {})),
+  GAME_OVER(m -> m.enter(() -> {}, () -> {})),
 
   LOAD(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
         final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
       }),
 
   OPTIONS(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
       }),
 
   REPLAY(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
         final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
       }),
 
   ABOUT(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
       }),
 
   HELP(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int padX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int padY = scale(h, AppConstants.TITLE_PAD_SCALE);
 
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return panel.stateManager.enter(() -> panel.add(bg), () -> panel.removeAll());
+        List<String> helpText =
+            List.of(
+                "SPACE: Pause game",
+                "ESC: Resume game from pause",
+                "CTRL-S: Save game",
+                "CTRL-R: Resume saved game",
+                "CTRL-1: Start new game at level 1",
+                "CTRL-2: Start new game at level 2",
+                "CTRL-X: Exit game without saving");
+
+        final Font helpFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.05));
+        final AppComponent helpPaint =
+            g -> {
+              g.setFont(helpFont);
+              g.setColor(Color.WHITE);
+              AtomicInteger y = new AtomicInteger(0);
+              helpText.forEach(
+                  line -> {
+                    g.drawString(line, 0, y.get() + g.getFontMetrics().getAscent());
+                    y.addAndGet(g.getFontMetrics().getHeight());
+                  });
+            };
+        Dimension dm = new Dimension(w - 2 * padX, h - 2 * padY);
+        final JComponent helpComp = helpPaint.get(dm, padX, padY);
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(helpComp);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+            },
+            () -> {
+              m.panel().remove(helpComp);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+            });
       }),
 
   MENU(
-      panel -> {
+      m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
         final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
@@ -215,32 +301,32 @@ public enum AppStates {
         record ButtonInfo(Icons icon, Icons hover, Runnable run) {}
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo(Icons.START, Icons.START_HOVER, panel.stateManager::toGame),
-                new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, panel.stateManager::toLoad),
-                new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, panel.stateManager::toOptions),
-                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, panel.stateManager::toReplay),
-                new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, panel.stateManager::toAbout),
-                new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, panel.stateManager::toHelp),
-                new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, panel::dispose));
+                new ButtonInfo(Icons.START, Icons.START_HOVER, m::toLevel1),
+                new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, m::toLoad),
+                new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, m::toOptions),
+                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toReplay),
+                new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, m::toAbout),
+                new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, m::toHelp),
+                new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, m.panel()::dispose));
 
-        AtomicInteger newYbY = new AtomicInteger(y);
+        AtomicInteger bY = new AtomicInteger(y);
         List<AppButton> buttons =
             bInfo.stream()
                 .map(
                     i -> {
-                      AppButton b = new AppButton(i.icon, i.hover, bW, x, newYbY.get(), i.run);
-                      newYbY.addAndGet(b.getHeight());
+                      AppButton b = new AppButton(i.icon, i.hover, bW, x, bY.get(), i.run);
+                      bY.addAndGet(b.getHeight());
                       return b;
                     })
                 .toList();
 
-        return panel.stateManager.enter(
+        return m.enter(
             () -> {
-              buttons.forEach(panel::add);
-              panel.add(title);
-              panel.add(bg);
+              buttons.forEach(m.panel()::add);
+              m.panel().add(title);
+              m.panel().add(bg);
             },
-            () -> panel.removeAll());
+            () -> m.panel().removeAll());
       });
 
   public final AppState state;
