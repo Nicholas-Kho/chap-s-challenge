@@ -17,6 +17,9 @@ import java.util.Map;
  *
  * <p>Example: RuntimeTypeAdapterFactory.of(Tile.class, "type") .registerSubtype(FloorTile.class,
  * "FloorTile") .registerSubtype(WallTile.class, "WallTile");
+ *
+ * <p>Source:
+ * https://github.com/google/gson/blob/master/extras/src/main/java/com/google/gson/typeadapters/RuntimeTypeAdapterFactory.java
  */
 public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   private final Class<?> baseType;
