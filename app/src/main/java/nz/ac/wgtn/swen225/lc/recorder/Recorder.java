@@ -7,6 +7,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
+import nz.ac.wgtn.swen225.lc.domain.EmptyTile;
+import nz.ac.wgtn.swen225.lc.domain.Maze;
+import nz.ac.wgtn.swen225.lc.domain.Tile; // To do: REMOVE THIS. ONLY USED FOR MOCK TESTING.
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -18,6 +21,21 @@ public class Recorder {
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
   int identifier;
   int cursor;
+
+  public void storeMockMaze() {
+
+    // Create a maze and populate with 10x10 empty tiles
+    List<List<Tile>> tiles = new ArrayList<>();
+    for (int i = 0; i <= 10; i++) {
+      List<Tile> temp = new ArrayList<>();
+      temp.add(new EmptyTile());
+    }
+    Maze maze = new Maze(tiles);
+
+    recordMove(maze, 10);
+  }
+
+  public void recordMove(Maze maze, int tick) {}
 
   public void runTestMethods() {
     history.add(new MockState(10, 150.7, "Chip", 3));
