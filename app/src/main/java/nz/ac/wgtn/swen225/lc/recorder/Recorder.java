@@ -92,8 +92,7 @@ public class Recorder {
             .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
             .registerSubtype(ExitTile.class, "ExitTile");
 
-    Gson gson =
-        new GsonBuilder().registerTypeAdapterFactory(tileAdapter).setPrettyPrinting().create();
+    Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
 
     try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
       gson.toJson(moveHistory, writer);
