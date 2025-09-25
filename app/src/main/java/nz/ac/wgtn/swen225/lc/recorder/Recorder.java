@@ -44,6 +44,16 @@ public class Recorder {
   private ArrayList<Move> moveHistory = new ArrayList<>();
   private int identifier = 1;
   private TimerMock timer;
+  public RuntimeTypeAdapterFactory<Tile> tileAdapter =
+      RuntimeTypeAdapterFactory.of(Tile.class, "type")
+          .registerSubtype(TreasureTile.class, "TreasureTile")
+          .registerSubtype(WallTile.class, "WallTile")
+          .registerSubtype(EmptyTile.class, "EmptyTile")
+          .registerSubtype(ExitLockTile.class, "ExitLockTile")
+          .registerSubtype(InfoTile.class, "InfoTile")
+          .registerSubtype(KeyTile.class, "KeyTile")
+          .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+          .registerSubtype(ExitTile.class, "ExitTile");
 
   /**
    * Constructor
@@ -80,18 +90,6 @@ public class Recorder {
    * `replay` directory with the recorder's unique identifier.
    */
   public void writeCurrentMoveHistory() {
-
-    RuntimeTypeAdapterFactory<Tile> tileAdapter =
-        RuntimeTypeAdapterFactory.of(Tile.class, "type")
-            .registerSubtype(TreasureTile.class, "TreasureTile")
-            .registerSubtype(WallTile.class, "WallTile")
-            .registerSubtype(EmptyTile.class, "EmptyTile")
-            .registerSubtype(ExitLockTile.class, "ExitLockTile")
-            .registerSubtype(InfoTile.class, "InfoTile")
-            .registerSubtype(KeyTile.class, "KeyTile")
-            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
-            .registerSubtype(ExitTile.class, "ExitTile");
-
     Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
 
     try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
@@ -112,12 +110,13 @@ public class Recorder {
    * @param path
    */
   public void readJsonHistory(String path) {
-    Gson gson = new Gson();
+    Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
     try (FileReader reader = new FileReader("replays/" + path)) {
       moveHistory = gson.fromJson(reader, new TypeToken<List<Move>>() {}.getType());
     } catch (java.io.IOException e) {
       throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
     }
+    System.out.println("Successfully read replay from " + path);
   }
 
   /**
