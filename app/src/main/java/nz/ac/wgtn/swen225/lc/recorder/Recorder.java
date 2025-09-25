@@ -17,6 +17,25 @@ interface GameStateMock {
 
 record MockState(int health, double score, String name, int level) implements GameStateMock {}
 
+/**
+ * Recorder class that allows for storing and loading gameStates.
+ *
+ * <p>Must be initialized with a reference to the timer as well as a unique identifier once
+ * completed. This allows for the recorder to control the playback speed of replays. The unique
+ * identifier is what the replay will be saved under.
+ *
+ * <p>Moves are able to stored via recordMove(Maze maze, int tick) with a tick number to timestamp
+ * when it was made. Uses a tuple class, Move, to store the Maze with the timestamps.
+ *
+ * <p>Once the game is complete, the moves are able to be stored via writeCurrentMoveHistory().
+ * Replays are saved under the `replay` directory.
+ *
+ * <p>Moves are able to be retrieved from saved replays via readJsonHistory(String path). The path
+ * starts from the `replay` directory, so only the replay identifier needs to be inputted to be
+ * retrieved.
+ *
+ * @author Nick Kho
+ */
 public class Recorder {
   record Move(Maze maze, int tick) {}
 
@@ -25,8 +44,8 @@ public class Recorder {
   int cursor;
   private ArrayList<Move> moveHistory = new ArrayList<>();
 
+  /** Mock method used for testing different versions of Mazes. */
   public void storeMockMaze() {
-
     // Create a maze and populate with 10x10 empty tiles
     List<List<Tile>> tiles = new ArrayList<>();
     for (int i = 0; i <= 10; i++) {
@@ -52,10 +71,24 @@ public class Recorder {
     writeCurrentMoveHistory();
   }
 
+  /**
+   * Records the state of the maze along with a tick timestamp into the replay.
+   *
+   * <p>To be called from the App module whenever a move is made to be saved under the replay.
+   *
+   * @param maze
+   * @param tick
+   */
   public void recordMove(Maze maze, int tick) {
     moveHistory.add(new Move(maze, tick));
   }
 
+  /**
+   * Saves the current history of moves into a replay.
+   *
+   * <p>To be called from the App module once a level is completed. The replay is saved under the
+   * `replay` directory with the recorder's unique identifier.
+   */
   public void writeCurrentMoveHistory() {
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
@@ -68,6 +101,14 @@ public class Recorder {
     System.out.println("Succesfully written to " + identifier);
   }
 
+  /**
+   * Loads a past replay.
+   *
+   * <p>To be called from the App module to load a past replay into the recorder. Looks under the
+   * `replay` directory for a unique identifier.
+   *
+   * @param path
+   */
   public void readJsonHistory(String path) {
     Gson gson = new Gson();
     try (FileReader reader = new FileReader("replays/" + path)) {
@@ -142,6 +183,11 @@ public class Recorder {
     throw new IllegalArgumentException("to be implemented");
   }
 
+  /**
+   * Clear the history of moves from the current replay.
+   *
+   * @return
+   */
   public boolean clearHistory() {
     throw new IllegalArgumentException("to be implemented");
   }
