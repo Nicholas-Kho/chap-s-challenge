@@ -3,6 +3,7 @@ package nz.ac.wgtn.swen225.lc.recorder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import java.awt.*;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
@@ -33,10 +34,10 @@ record MockState(int health, double score, String name, int level) implements Ga
  * starts from the `replay` directory, so only the replay identifier needs to be inputted to be
  * retrieved.
  *
- * @author Nick Kho
+ * @author Nick Kho 300664178
  */
 public class Recorder {
-  record Move(Maze maze, int tick) {}
+  record Move(Maze maze, int tick, Chap chap) {}
 
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
 
@@ -79,8 +80,8 @@ public class Recorder {
    * @param maze
    * @param tick
    */
-  public void recordMove(Maze maze, int tick) {
-    moveHistory.add(new Move(maze, tick));
+  public void recordMove(Maze maze, int tick, Chap chap) {
+    moveHistory.add(new Move(maze, tick, chap));
   }
 
   /**
@@ -110,6 +111,7 @@ public class Recorder {
    * @param path
    */
   public void readJsonHistory(String path) {
+    moveHistory.clear();
     Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
     try (FileReader reader = new FileReader("replays/" + path)) {
       moveHistory = gson.fromJson(reader, new TypeToken<List<Move>>() {}.getType());
@@ -170,6 +172,7 @@ public class Recorder {
 
   /** Mock method used for testing different versions of Mazes. */
   public void storeMockMaze() {
+    Chap c = new Chap(new Point(0, 0));
     // Create a maze and populate with 10x10 empty tiles
     List<List<Tile>> tiles = new ArrayList<>();
     for (int i = 0; i <= 10; i++) {
@@ -183,11 +186,11 @@ public class Recorder {
     System.out.println("Storing mazes");
     Maze maze = new Maze(tiles);
 
-    recordMove(maze, 10);
-    recordMove(maze, 1);
-    recordMove(maze, 15);
-    recordMove(maze, 25);
-    recordMove(maze, 35);
+    recordMove(maze, 10, c);
+    recordMove(maze, 1, c);
+    recordMove(maze, 15, c);
+    recordMove(maze, 25, c);
+    recordMove(maze, 35, c);
     writeCurrentMoveHistory();
     moveHistory.clear();
     readJsonHistory("1.json");
