@@ -68,7 +68,7 @@ public class AppGameState {
 
   public void move(final Direction dir) {
     state.getMaze().moveChap(state.getChap(), dir);
-    recorder.recordMove(state.getMaze(), 0);
+    recorder.recordMove(state.getMaze(), 0, state.getChap());
     panel.refresh();
   }
 }
