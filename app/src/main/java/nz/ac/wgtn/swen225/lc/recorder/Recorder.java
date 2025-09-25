@@ -7,6 +7,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
+import nz.ac.wgtn.swen225.lc.domain.EmptyTile;
+import nz.ac.wgtn.swen225.lc.domain.Maze;
+import nz.ac.wgtn.swen225.lc.domain.Tile; // To do: REMOVE THIS. ONLY USED FOR MOCK TESTING.
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -15,9 +18,51 @@ interface GameStateMock {
 record MockState(int health, double score, String name, int level) implements GameStateMock {}
 
 public class Recorder {
+  record Move(Maze maze, int tick) {}
+
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
-  int identifier;
+  int identifier = 1;
   int cursor;
+  private ArrayList<Move> moveHistory = new ArrayList<>();
+
+  public void storeMockMaze() {
+
+    // Create a maze and populate with 10x10 empty tiles
+    List<List<Tile>> tiles = new ArrayList<>();
+    for (int i = 0; i <= 10; i++) {
+      List<Tile> temp = new ArrayList<>();
+      for (int j = 0; j <= 10; j++) {
+        temp.add(new EmptyTile());
+      }
+      tiles.add(temp);
+      temp.clear();
+    }
+    System.out.println("Storing mazes");
+    Maze maze = new Maze(tiles);
+
+    recordMove(maze, 10);
+    recordMove(maze, 1);
+    recordMove(maze, 15);
+    recordMove(maze, 25);
+    recordMove(maze, 35);
+    writeCurrentMoveHistory();
+  }
+
+  public void recordMove(Maze maze, int tick) {
+    moveHistory.add(new Move(maze, tick));
+  }
+
+  public void writeCurrentMoveHistory() {
+    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+    try (FileWriter writer = new FileWriter(String.valueOf(identifier))) {
+      gson.toJson(moveHistory, writer);
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+      throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to fail");
+    }
+    System.out.println("Succesfully written to " + identifier);
+  }
 
   public void runTestMethods() {
     history.add(new MockState(10, 150.7, "Chip", 3));
