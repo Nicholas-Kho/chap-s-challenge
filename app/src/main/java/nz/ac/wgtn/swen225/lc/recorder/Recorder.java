@@ -59,7 +59,7 @@ public class Recorder {
   public void writeCurrentMoveHistory() {
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    try (FileWriter writer = new FileWriter(String.valueOf(identifier) + ".json")) {
+    try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
       gson.toJson(moveHistory, writer);
     } catch (java.io.IOException e) {
       e.printStackTrace();
@@ -70,7 +70,7 @@ public class Recorder {
 
   public void readJsonHistory(String path) {
     Gson gson = new Gson();
-    try (FileReader reader = new FileReader(path)) {
+    try (FileReader reader = new FileReader("replays/" + path)) {
       moveHistory = gson.fromJson(reader, new TypeToken<List<Move>>() {}.getType());
     } catch (java.io.IOException e) {
       throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
