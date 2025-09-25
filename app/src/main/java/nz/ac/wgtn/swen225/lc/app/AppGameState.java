@@ -58,7 +58,7 @@ public class AppGameState {
 
     timer =
         new AppTimer(
-            60,
+            10,
             e -> {
               AppTimer t = (AppTimer) e.getSource();
               timerLabel.setText(t.remaining() + "s");

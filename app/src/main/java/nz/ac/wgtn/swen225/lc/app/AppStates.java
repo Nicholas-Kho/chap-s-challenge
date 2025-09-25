@@ -150,9 +150,15 @@ public enum AppStates {
 
   GAME_OVER(
       m -> {
-        final JLabel fail = new JLabel("Fail :(");
-        fail.setBounds(0, 0, 100, 100);
-        return m.enter(() -> {}, () -> {});
+        Font f = Fonts.FONDAMENTO_REGULAR.sized(50);
+        AppButton failure = new AppButton("Fail :(", f, Color.BLACK, Color.RED, 0, 0, m::toMenu);
+        return m.enter(
+            () -> {
+              m.panel().add(failure);
+            },
+            () -> {
+              m.panel().remove(failure);
+            });
       }),
 
   LOAD(
