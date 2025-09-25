@@ -6,6 +6,8 @@ import nz.ac.wgtn.swen225.lc.domain.Chap;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
 import nz.ac.wgtn.swen225.lc.domain.Maze;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
+import nz.ac.wgtn.swen225.lc.recorder.Recorder;
+import nz.ac.wgtn.swen225.lc.recorder.TimerMock;
 import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class GameState {
@@ -17,6 +19,9 @@ public class GameState {
   private Chap chap;
   private RendererPanel panel;
   private KeyStrokes keys;
+  private int timer = 0; /* Replace with actual timer */
+  private Recorder recorder =
+      new Recorder(1, new TimerMock() /* Replace with real timer reference */);
 
   public KeyStrokes keys() {
     return keys;
@@ -57,6 +62,18 @@ public class GameState {
             setAction(KeyEvent.VK_RIGHT, () -> move(Direction.RIGHT), () -> {});
             setAction(KeyEvent.VK_UP, () -> move(Direction.UP), () -> {});
             setAction(KeyEvent.VK_DOWN, () -> move(Direction.DOWN), () -> {});
+            setAction(
+                KeyEvent.VK_1,
+                () -> {},
+                () -> {
+                  recorder.writeCurrentMoveHistory();
+                }); /* For debugging */
+            setAction(
+                KeyEvent.VK_2,
+                () -> {},
+                () -> {
+                  recorder.readJsonHistory("2.json");
+                });
           }
         };
   }
@@ -64,5 +81,8 @@ public class GameState {
   private void move(final Direction dir) {
     maze.moveChap(chap, dir);
     panel.refresh();
+
+    timer++; /* Remove once real timer implementation is complete */
+    recorder.recordMove(maze, timer);
   }
 }
