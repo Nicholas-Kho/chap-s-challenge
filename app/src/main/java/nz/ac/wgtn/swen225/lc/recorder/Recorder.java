@@ -34,7 +34,7 @@ record MockState(int health, double score, String name, int level) implements Ga
  * starts from the `replay` directory, so only the replay identifier needs to be inputted to be
  * retrieved.
  *
- * @author NicK Kho
+ * @author Nick Kho
  */
 public class Recorder {
   record Move(Maze maze, int tick) {}
