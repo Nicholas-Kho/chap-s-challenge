@@ -1,8 +1,6 @@
 package nz.ac.wgtn.swen225.lc.app;
 
 import javax.swing.SwingUtilities;
-import nz.ac.wgtn.swen225.lc.domain.Chap;
-import nz.ac.wgtn.swen225.lc.domain.Maze;
 
 /**
  * Manages the current state of the application, providing methods to transition between states and
@@ -23,22 +21,11 @@ class AppStateManager {
   /** The panel that owns the state instance. */
   private AppPanel panel;
 
-  private Maze maze;
+  /** The current level */
+  private String level;
 
-  private Chap chap;
-
-  /** Return the panel that owns the state instance */
-  public AppPanel panel() {
-    return panel;
-  }
-
-  public Maze maze() {
-    return maze;
-  }
-
-  public Chap chap() {
-    return chap;
-  }
+  /** The game state */
+  private GameState state;
 
   /**
    * Constructs an AppStateManager for the given panel.
@@ -47,6 +34,26 @@ class AppStateManager {
    */
   AppStateManager(AppPanel panel) {
     this.panel = panel;
+  }
+
+  /** Return the panel that owns the state instance */
+  public AppPanel panel() {
+    return panel;
+  }
+
+  /** Return the current level */
+  public String level() {
+    return level;
+  }
+
+  /** Return the game state */
+  public GameState state() {
+    return state;
+  }
+
+  /** Set the game state */
+  public void state(GameState state) {
+    this.state = state;
   }
 
   /**
@@ -64,6 +71,7 @@ class AppStateManager {
    * @see AppStates#GAME
    */
   public void toLevel1() {
+    level = "level1";
     changeState(AppStates.GAME);
   }
 
