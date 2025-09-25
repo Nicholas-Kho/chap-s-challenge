@@ -7,9 +7,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
+import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.domain.EmptyTile;
-import nz.ac.wgtn.swen225.lc.domain.Maze;
-import nz.ac.wgtn.swen225.lc.domain.Tile; // To do: REMOVE THIS. ONLY USED FOR MOCK TESTING.
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -82,7 +81,19 @@ public class Recorder {
    */
   public void writeCurrentMoveHistory() {
 
-    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    RuntimeTypeAdapterFactory<Tile> tileAdapter =
+        RuntimeTypeAdapterFactory.of(Tile.class, "type")
+            .registerSubtype(TreasureTile.class, "TreasureTile")
+            .registerSubtype(WallTile.class, "WallTile")
+            .registerSubtype(EmptyTile.class, "EmptyTile")
+            .registerSubtype(ExitLockTile.class, "ExitLockTile")
+            .registerSubtype(InfoTile.class, "InfoTile")
+            .registerSubtype(KeyTile.class, "KeyTile")
+            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+            .registerSubtype(ExitTile.class, "ExitTile");
+
+    Gson gson =
+        new GsonBuilder().registerTypeAdapterFactory(tileAdapter).setPrettyPrinting().create();
 
     try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
       gson.toJson(moveHistory, writer);
