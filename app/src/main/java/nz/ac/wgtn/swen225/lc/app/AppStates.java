@@ -11,11 +11,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
-import nz.ac.wgtn.swen225.lc.domain.Chap;
-import nz.ac.wgtn.swen225.lc.domain.Direction;
-import nz.ac.wgtn.swen225.lc.domain.Maze;
-import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
-import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public enum AppStates {
   GAME(
@@ -26,62 +21,22 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        var grid = GsonMazeLoader.loadMaze("level1");
-        Chap chap = new Chap(new Point(8, 8));
-        chap.setDirection(Direction.DOWN);
-        Maze maze = new Maze(grid);
-
-        RendererPanel rendererPanel = new RendererPanel(grid, chap);
-
-        final KeyStrokes keys =
-            new KeyStrokes() {
-              {
-                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(
-                    KeyEvent.VK_LEFT,
-                    () -> {
-                      maze.moveChap(chap, Direction.LEFT);
-                      rendererPanel.refresh();
-                    },
-                    () -> {});
-                setAction(
-                    KeyEvent.VK_RIGHT,
-                    () -> {
-                      maze.moveChap(chap, Direction.RIGHT);
-                      rendererPanel.refresh();
-                    },
-                    () -> {});
-                setAction(
-                    KeyEvent.VK_UP,
-                    () -> {
-                      maze.moveChap(chap, Direction.UP);
-                      rendererPanel.refresh();
-                    },
-                    () -> {});
-                setAction(
-                    KeyEvent.VK_DOWN,
-                    () -> {
-                      maze.moveChap(chap, Direction.DOWN);
-                      rendererPanel.refresh();
-                    },
-                    () -> {});
-                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, m.panel()::dispose, () -> {});
-              }
-            };
+        if (m.state() == null) {
+          m.state(new GameState(m, m.level(), new Point(8, 8)));
+        }
+        GameState state = m.state();
 
         return m.enter(
             () -> {
-              m.panel().add(rendererPanel);
+              m.panel().add(state.panel());
               m.panel().add(bg);
-              rendererPanel.setSize(400, 400);
-
-              m.panel().addKeyListener(keys);
+              m.panel().addKeyListener(state.keys());
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
-              m.panel().remove(rendererPanel);
+              m.panel().remove(state.panel());
               m.panel().remove(bg);
-              m.panel().removeKeyListener(keys);
+              m.panel().removeKeyListener(state.keys());
             });
       }),
 
