@@ -25,7 +25,7 @@ class AppStateManager {
   private String level;
 
   /** The game state */
-  private GameState state;
+  private AppGameState state;
 
   /**
    * Constructs an AppStateManager for the given panel.
@@ -47,12 +47,12 @@ class AppStateManager {
   }
 
   /** Return the game state */
-  public GameState state() {
+  public AppGameState state() {
     return state;
   }
 
   /** Set the game state */
-  public void state(GameState state) {
+  public void state(AppGameState state) {
     this.state = state;
   }
 

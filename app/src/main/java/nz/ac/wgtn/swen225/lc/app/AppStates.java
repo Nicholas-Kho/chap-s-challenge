@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import nz.ac.wgtn.swen225.lc.domain.Direction;
 
 public enum AppStates {
   GAME(
@@ -22,21 +23,37 @@ public enum AppStates {
         bg.setBounds(0, 0, w, h);
 
         if (m.state() == null) {
-          m.state(new GameState(m, m.level(), new Point(8, 8)));
+          m.state(new AppGameState(m, m.level(), new Point(8, 8)));
         }
-        GameState state = m.state();
+        AppGameState state = m.state();
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
+                setAction(KeyEvent.VK_LEFT, () -> state.move(Direction.LEFT), () -> {});
+                setAction(KeyEvent.VK_RIGHT, () -> state.move(Direction.RIGHT), () -> {});
+                setAction(KeyEvent.VK_UP, () -> state.move(Direction.UP), () -> {});
+                setAction(KeyEvent.VK_DOWN, () -> state.move(Direction.DOWN), () -> {});
+                setAction(KeyEvent.VK_1, state.recorder()::writeCurrentMoveHistory, () -> {});
+              }
+            };
 
         return m.enter(
             () -> {
+              m.panel().add(state.timerLabel());
               m.panel().add(state.panel());
               m.panel().add(bg);
-              m.panel().addKeyListener(state.keys());
+              m.panel().addKeyListener(keys);
+              state.timer().start();
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
+              m.panel().remove(state.timerLabel());
               m.panel().remove(state.panel());
               m.panel().remove(bg);
-              m.panel().removeKeyListener(state.keys());
+              m.panel().removeKeyListener(keys);
+              state.timer().stop();
             });
       }),
 
@@ -117,13 +134,26 @@ public enum AppStates {
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
-              m.panel().removeAll();
+              buttons.forEach(m.panel()::remove);
+              m.panel().remove(bReturn);
+              m.panel().remove(title);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
               m.panel().removeKeyListener(keys);
             });
       }),
 
-  VICTORY(m -> m.enter(() -> {}, () -> {})),
-  GAME_OVER(m -> m.enter(() -> {}, () -> {})),
+  VICTORY(
+      m -> {
+        return m.enter(() -> {}, () -> {});
+      }),
+
+  GAME_OVER(
+      m -> {
+        final JLabel fail = new JLabel("Fail :(");
+        fail.setBounds(0, 0, 100, 100);
+        return m.enter(() -> {}, () -> {});
+      }),
 
   LOAD(
       m -> {
@@ -234,6 +264,8 @@ public enum AppStates {
         final int bPadX = scale(w, AppConstants.MAIN_BUTTON_PAD_SCALE);
         final int bPadY = scale(h, AppConstants.MAIN_BUTTON_PAD_SCALE);
         final int bW = scale(w, AppConstants.MAIN_BUTTON_WIDTH_SCALE);
+
+        m.state(null);
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
