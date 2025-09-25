@@ -62,33 +62,6 @@ public class Recorder {
     assert timer != null;
   }
 
-  /** Mock method used for testing different versions of Mazes. */
-  public void storeMockMaze() {
-    // Create a maze and populate with 10x10 empty tiles
-    List<List<Tile>> tiles = new ArrayList<>();
-    for (int i = 0; i <= 10; i++) {
-      List<Tile> temp = new ArrayList<>();
-      for (int j = 0; j <= 10; j++) {
-        temp.add(new EmptyTile());
-      }
-      tiles.add(temp);
-      temp.clear();
-    }
-    System.out.println("Storing mazes");
-    Maze maze = new Maze(tiles);
-
-    recordMove(maze, 10);
-    recordMove(maze, 1);
-    recordMove(maze, 15);
-    recordMove(maze, 25);
-    recordMove(maze, 35);
-    writeCurrentMoveHistory();
-    moveHistory.clear();
-    readJsonHistory("1.json");
-    identifier++;
-    writeCurrentMoveHistory();
-  }
-
   /**
    * Records the state of the maze along with a tick timestamp into the replay.
    *
@@ -108,6 +81,7 @@ public class Recorder {
    * `replay` directory with the recorder's unique identifier.
    */
   public void writeCurrentMoveHistory() {
+
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
@@ -123,7 +97,7 @@ public class Recorder {
    * Loads a past replay.
    *
    * <p>To be called from the App module to load a past replay into the recorder. Looks under the
-   * `replay` directory for a unique identifier.
+   * `replay` directory for the path name.
    *
    * @param path
    */
@@ -134,31 +108,6 @@ public class Recorder {
     } catch (java.io.IOException e) {
       throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
     }
-  }
-
-  public void runTestMethods() {
-    history.add(new MockState(10, 150.7, "Chip", 3));
-    history.add(new MockState(20, 79.3, "Chap", 1));
-    System.out.println("Running test method.");
-    storeJsonHistory(history, "history.json");
-    history.clear();
-    for (GameStateMock g : history) {
-      System.out.println(g);
-    }
-    System.out.println("Printing history");
-    loadJsonHistory("history.json");
-    for (GameStateMock g : history) {
-      System.out.println(g);
-    }
-  }
-
-  /**
-   * Store a gameState into the history.
-   *
-   * @param gameState
-   */
-  public void record(GameStateMock gameState) {
-    throw new IllegalArgumentException("to be implemented");
   }
 
   /**
@@ -208,5 +157,57 @@ public class Recorder {
    */
   public boolean clearHistory() {
     throw new IllegalArgumentException("to be implemented");
+  }
+
+  /** Mock method used for testing different versions of Mazes. */
+  public void storeMockMaze() {
+    // Create a maze and populate with 10x10 empty tiles
+    List<List<Tile>> tiles = new ArrayList<>();
+    for (int i = 0; i <= 10; i++) {
+      List<Tile> temp = new ArrayList<>();
+      for (int j = 0; j <= 10; j++) {
+        temp.add(new EmptyTile());
+      }
+      tiles.add(temp);
+      temp.clear();
+    }
+    System.out.println("Storing mazes");
+    Maze maze = new Maze(tiles);
+
+    recordMove(maze, 10);
+    recordMove(maze, 1);
+    recordMove(maze, 15);
+    recordMove(maze, 25);
+    recordMove(maze, 35);
+    writeCurrentMoveHistory();
+    moveHistory.clear();
+    readJsonHistory("1.json");
+    identifier++;
+    writeCurrentMoveHistory();
+  }
+
+  /**
+   * Store a gameState into the history.
+   *
+   * @param gameState
+   */
+  public void record(GameStateMock gameState) {
+    throw new IllegalArgumentException("to be implemented");
+  }
+
+  public void runTestMethods() {
+    history.add(new MockState(10, 150.7, "Chip", 3));
+    history.add(new MockState(20, 79.3, "Chap", 1));
+    System.out.println("Running test method.");
+    storeJsonHistory(history, "history.json");
+    history.clear();
+    for (GameStateMock g : history) {
+      System.out.println(g);
+    }
+    System.out.println("Printing history");
+    loadJsonHistory("history.json");
+    for (GameStateMock g : history) {
+      System.out.println(g);
+    }
   }
 }
