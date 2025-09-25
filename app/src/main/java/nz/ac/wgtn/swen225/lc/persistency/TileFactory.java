@@ -1,12 +1,11 @@
 package nz.ac.wgtn.swen225.lc.persistency;
 
-import nz.ac.wgtn.swen225.lc.domain.*;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import nz.ac.wgtn.swen225.lc.domain.*;
 
-/**Factory for creating concrete Tile objects from JSON strings*/
+/** Factory for creating concrete Tile objects from JSON strings */
 public class TileFactory {
   private static final Map<String, Supplier<Tile>> tileMap = new HashMap<>();
 
@@ -18,11 +17,11 @@ public class TileFactory {
     tileMap.put("L", ExitLockTile::new);
     tileMap.put("I", () -> new InfoTile("info"));
 
-    //Keys
+    // Keys
     tileMap.put("1", () -> new KeyTile(KeyColor.RED));
     tileMap.put("2", () -> new KeyTile(KeyColor.BLUE));
 
-    //Locked doors
+    // Locked doors
     tileMap.put("(", () -> new LockedDoorTile(KeyColor.RED));
     tileMap.put(")", () -> new LockedDoorTile(KeyColor.BLUE));
   }
@@ -31,11 +30,14 @@ public class TileFactory {
    * This method creates a tile from it's string name.
    *
    * @param tileName the string(from JSON)
-   * @return a new Tile object*/
-
-  public static Tile createTile(String tileName){
-    Supplier<Tile> supplier = tileMap.get(tileName.toUpperCase());//ensures all tilenames are uppercase
-    if(supplier == null){throw new IllegalArgumentException("Unknown tile type: "+ tileName);}
+   * @return a new Tile object
+   */
+  public static Tile createTile(String tileName) {
+    Supplier<Tile> supplier =
+        tileMap.get(tileName.toUpperCase()); // ensures all tilenames are uppercase
+    if (supplier == null) {
+      throw new IllegalArgumentException("Unknown tile type: " + tileName);
+    }
     return supplier.get();
   }
 }
