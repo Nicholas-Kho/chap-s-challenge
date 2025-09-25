@@ -40,9 +40,27 @@ public class Recorder {
   record Move(Maze maze, int tick) {}
 
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
-  int identifier = 1;
-  int cursor;
+
+  private int cursor;
   private ArrayList<Move> moveHistory = new ArrayList<>();
+  private int identifier = 1;
+  private TimerMock timer;
+
+  /**
+   * Constructor
+   *
+   * <p>The recorder object must be initialized with an identifier for the replay and a reference to
+   * the timer.
+   *
+   * @param identifier
+   * @param timer
+   */
+  public Recorder(int identifier, TimerMock timer) {
+    this.identifier = identifier;
+    this.timer = timer;
+
+    assert timer != null;
+  }
 
   /** Mock method used for testing different versions of Mazes. */
   public void storeMockMaze() {

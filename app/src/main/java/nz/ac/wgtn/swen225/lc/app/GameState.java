@@ -6,6 +6,8 @@ import nz.ac.wgtn.swen225.lc.domain.Chap;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
 import nz.ac.wgtn.swen225.lc.domain.Maze;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
+import nz.ac.wgtn.swen225.lc.recorder.Recorder;
+import nz.ac.wgtn.swen225.lc.recorder.TimerMock;
 import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class GameState {
@@ -17,6 +19,8 @@ public class GameState {
   private Chap chap;
   private RendererPanel panel;
   private KeyStrokes keys;
+  private int timer = 0; // Increments after every move. To do:
+  private Recorder recorder = new Recorder(1, new TimerMock());
 
   public KeyStrokes keys() {
     return keys;
@@ -64,5 +68,8 @@ public class GameState {
   private void move(final Direction dir) {
     maze.moveChap(chap, dir);
     panel.refresh();
+
+    timer++;
+    recorder.recordMove(maze, timer);
   }
 }
