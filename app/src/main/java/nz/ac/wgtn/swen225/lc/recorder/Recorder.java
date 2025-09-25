@@ -46,6 +46,10 @@ public class Recorder {
     recordMove(maze, 25);
     recordMove(maze, 35);
     writeCurrentMoveHistory();
+    moveHistory.clear();
+    readJsonHistory("1.json");
+    identifier++;
+    writeCurrentMoveHistory();
   }
 
   public void recordMove(Maze maze, int tick) {
@@ -55,13 +59,22 @@ public class Recorder {
   public void writeCurrentMoveHistory() {
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    try (FileWriter writer = new FileWriter(String.valueOf(identifier))) {
+    try (FileWriter writer = new FileWriter(String.valueOf(identifier) + ".json")) {
       gson.toJson(moveHistory, writer);
     } catch (java.io.IOException e) {
       e.printStackTrace();
       throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to fail");
     }
     System.out.println("Succesfully written to " + identifier);
+  }
+
+  public void readJsonHistory(String path) {
+    Gson gson = new Gson();
+    try (FileReader reader = new FileReader(path)) {
+      moveHistory = gson.fromJson(reader, new TypeToken<List<Move>>() {}.getType());
+    } catch (java.io.IOException e) {
+      throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
+    }
   }
 
   public void runTestMethods() {
