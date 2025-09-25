@@ -21,7 +21,7 @@ public class Recorder {
   record Move(Maze maze, int tick) {}
 
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
-  int identifier;
+  int identifier = 1;
   int cursor;
   private ArrayList<Move> moveHistory = new ArrayList<>();
 
@@ -31,18 +31,38 @@ public class Recorder {
     List<List<Tile>> tiles = new ArrayList<>();
     for (int i = 0; i <= 10; i++) {
       List<Tile> temp = new ArrayList<>();
-      temp.add(new EmptyTile());
+      for (int j = 0; j <= 10; j++) {
+        temp.add(new EmptyTile());
+      }
+      tiles.add(temp);
+      temp.clear();
     }
+    System.out.println("Storing mazes");
     Maze maze = new Maze(tiles);
 
     recordMove(maze, 10);
+    recordMove(maze, 1);
+    recordMove(maze, 15);
+    recordMove(maze, 25);
+    recordMove(maze, 35);
+    writeCurrentMoveHistory();
   }
 
   public void recordMove(Maze maze, int tick) {
     moveHistory.add(new Move(maze, tick));
   }
 
-  public void writeCurrentMoveHistory() {}
+  public void writeCurrentMoveHistory() {
+    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+    try (FileWriter writer = new FileWriter(String.valueOf(identifier))) {
+      gson.toJson(moveHistory, writer);
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+      throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to fail");
+    }
+    System.out.println("Succesfully written to " + identifier);
+  }
 
   public void runTestMethods() {
     history.add(new MockState(10, 150.7, "Chip", 3));
