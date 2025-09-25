@@ -83,6 +83,6 @@ public class GameState {
     panel.refresh();
 
     timer++; /* Remove once real timer implementation is complete */
-    recorder.recordMove(maze, timer);
+    recorder.recordMove(maze, timer, chap);
   }
 }
