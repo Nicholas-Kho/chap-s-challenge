@@ -130,12 +130,11 @@ public class Maze {
       throw new IllegalArgumentException("Chap cannot move out of maze bounds: " + next);
     }
 
-    Tile nextTile = getTile(next);
-
-    nextTile.onEntry(chap, this);
-
     chap.setPosition(next);
     chap.setDirection(dir);
+
+    Tile nextTile = getTile(next);
+    nextTile.onEntry(chap, this);
 
     // Postconditions
     assert chap.getPosition().equals(next);

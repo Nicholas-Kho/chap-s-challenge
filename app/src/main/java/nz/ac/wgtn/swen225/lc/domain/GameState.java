@@ -3,7 +3,7 @@ package nz.ac.wgtn.swen225.lc.domain;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public class GameState {
   private final Maze maze;
@@ -38,7 +38,7 @@ public class GameState {
   }
 
   /** For the renderer to highlight keys/tokens. */
-  public Set<KeyColor> getChapKeys() {
+  public Map<KeyColor, Integer> getChapKeys() {
     return chap.getKeys();
   }
 
