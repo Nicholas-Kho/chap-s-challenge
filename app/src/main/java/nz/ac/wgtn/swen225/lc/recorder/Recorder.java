@@ -18,9 +18,12 @@ interface GameStateMock {
 record MockState(int health, double score, String name, int level) implements GameStateMock {}
 
 public class Recorder {
+  record Move(Maze maze, int tick) {}
+
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
   int identifier;
   int cursor;
+  private ArrayList<Move> moveHistory = new ArrayList<>();
 
   public void storeMockMaze() {
 
@@ -35,7 +38,11 @@ public class Recorder {
     recordMove(maze, 10);
   }
 
-  public void recordMove(Maze maze, int tick) {}
+  public void recordMove(Maze maze, int tick) {
+    moveHistory.add(new Move(maze, tick));
+  }
+
+  public void writeCurrentMoveHistory() {}
 
   public void runTestMethods() {
     history.add(new MockState(10, 150.7, "Chip", 3));
