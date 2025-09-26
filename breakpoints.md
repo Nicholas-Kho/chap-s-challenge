@@ -22,6 +22,16 @@
 | Class          | Method     | Line | Module                         |
 |----------------|------------|------|--------------------------------|
  | GsonMazeLoader | loadMaze() | 19   | Used by `App` to load the Maze |
+ | `Chap`         | `useKey`                | 93   | Communicates with `DoorTile`              |
+ | `ExitLockTile` | `onEntry`               | 51   | Communicates with `Chap` & `Maze`         |
+ | `ExitLockTile` | `isWalkable`            | 29   | Communicates with `Maze` / `Chap`         |
+ | `ExitLockTile` | `allTreasureCollected`  | 19   | Communicates with `Maze` / `GameState`    |
+ | `GameState`    | `constructor`           | 12   | Receives `Maze` & `Chap`                  |
+ | `GameState`    | `getMazeLayout`         | 21   | Communicates with `Maze`                  |
+ | `GameState`    | `getChapKeys`           | 41   | Communicates with `Chap`                  |
+ | `Maze`         | `moveChap`              | 126  | Communicates with `Chap` & `Tile` modules |
+ | `Maze`         | `getTile`               | 40   | Communicates with `Tile` modules          |
+ | `Maze`         | `allTreasuresCollected` | 83   | Communicates with `TreasureTile` modules  |
 
 # Fuzz intermodule communication
 | Class           | Line | Action / Description                                                                 | Code Snippet                                           | Module |
