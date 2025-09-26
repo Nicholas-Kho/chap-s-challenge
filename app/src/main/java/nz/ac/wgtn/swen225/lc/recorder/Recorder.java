@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import java.awt.*;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
@@ -37,7 +38,7 @@ record MockState(int health, double score, String name, int level) implements Ga
  * @author Nick Kho 300664178
  */
 public class Recorder {
-  record Move(Maze maze, int tick, Chap chap) {}
+  record Move(Chap chap, Maze maze, int tick) {}
 
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
 
@@ -81,7 +82,7 @@ public class Recorder {
    * @param tick
    */
   public void recordMove(Maze maze, int tick, Chap chap) {
-    moveHistory.add(new Move(maze, tick, chap));
+    moveHistory.add(new Move(chap, maze, tick));
   }
 
   /**
@@ -93,14 +94,25 @@ public class Recorder {
   public void writeCurrentMoveHistory() {
     Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
 
+    // Ensure the directory exists
+    File dir = new File("replays");
+    if (!dir.exists()) {
+      boolean created = dir.mkdirs();
+      if (!created) {
+        throw new IllegalStateException("Failed to create directory: " + dir.getAbsolutePath());
+      }
+    }
+
     try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
       gson.toJson(moveHistory, writer);
     } catch (java.io.IOException e) {
       e.printStackTrace();
-      throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to fail");
+      throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to file");
     }
-    System.out.println("Succesfully written to " + identifier);
+
+    System.out.println("Successfully written to " + identifier);
   }
+
 
   /**
    * Loads a past replay.
