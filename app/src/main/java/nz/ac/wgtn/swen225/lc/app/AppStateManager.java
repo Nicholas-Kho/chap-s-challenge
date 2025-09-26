@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
  *
  * @author Piper Inns Hall
  */
-class AppStateManager {
+public class AppStateManager {
 
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
@@ -32,7 +32,7 @@ class AppStateManager {
    *
    * @param panel the {@link AppPanel} that owns this state manager
    */
-  AppStateManager(AppPanel panel) {
+  public AppStateManager(AppPanel panel) {
     this.panel = panel;
   }
 
