@@ -1,14 +1,13 @@
 package nz.ac.wgtn.swen225.lc.fuzz;
 
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.SwingUtilities;
 import nz.ac.wgtn.swen225.lc.app.*;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-
-import javax.swing.SwingUtilities;
-import java.util.Random;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class FuzzTest {
 
@@ -19,14 +18,15 @@ public class FuzzTest {
     AtomicReference<AppStateManager> managerRef = new AtomicReference<>();
 
     // Initialize Swing components on EDT
-    SwingUtilities.invokeAndWait(() -> {
-      AppPanel panel = new AppPanel();
-      AppStateManager manager = new AppStateManager(panel);
-      panelRef.set(panel);
-      managerRef.set(manager);
+    SwingUtilities.invokeAndWait(
+        () -> {
+          AppPanel panel = new AppPanel();
+          AppStateManager manager = new AppStateManager(panel);
+          panelRef.set(panel);
+          managerRef.set(manager);
 
-      manager.toLevel1(); // start Level 1
-    });
+          manager.toLevel1(); // start Level 1
+        });
 
     AppStateManager manager = managerRef.get();
     AppPanel panel = panelRef.get();
@@ -49,9 +49,7 @@ public class FuzzTest {
         throw e;
       }
 
-
       Thread.sleep(20);
-
     }
   }
 }
