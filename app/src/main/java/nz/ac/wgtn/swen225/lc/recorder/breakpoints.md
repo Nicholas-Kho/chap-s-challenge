@@ -18,6 +18,19 @@
  | `AppGameState` | `panel.refresh();`                                             | 72   | Refreshes the `Renderer` module                    |
 
 
+# Domain intermodule communication
+| Class          | Method     | Line | Module                         |
+|----------------|------------|------|--------------------------------|
+ | GsonMazeLoader | loadMaze() | 19   | Used by `App` to load the Maze |
+
+# Fuzz intermodule communication
+| Class           | Line | Action / Description                                                                 | Code Snippet                                           | Module |
+|-----------------|------|--------------------------------------------------------------------------------------|--------------------------------------------------------|--------|
+| AppGameState    | 44   | Test to move Chap in random directions.                                              | `gameState.move(dir);`                                 | app    |
+| Direction       | 41   | Makes Chap move in a random motion by randomly setting dir to different indexes.     | `directions[random.nextInt(directions.length)];`      | domain |
+| AppStateManager | 18   | Makes a new AtomicReference of AppStateManager                                      | `AtomicReference<AppStateManager> panelRef = new AtomicReference<>();` | app    |
+| AppPanel        | 19   | Makes a new AtomicReference of AppPanel                                             | `AtomicReference<AppStateManager> managerRef = new AtomicReference<>();` | app    |
+
 # Renderer intermodule communication
 
 | Class          | Method           | Line | Module                        |
