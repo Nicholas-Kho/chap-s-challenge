@@ -2,10 +2,13 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 public class GameController {
   private GameState gamestate;
+  private int treasureAmount;
   private Direction dir;
+  private int treasuresCollected;
 
-  GameController(Maze maze, List<Actor> actors) {
+  GameController(Maze maze, List<Actor> actors, int treasureAmount) {
     Keys.resetAll();
+    this.treasureAmount = treasureAmount;
     gamestate = new GameState(maze, actors);
   }
 
@@ -31,11 +34,31 @@ public class GameController {
     }
     Point chapPos = chap.position();
     Tile nextTile = maze.getTile(chapPos + dir.getP());
-    /*   switch(nextTile){
-      case KeyTile k ->
-    }*/
     //
     //    Chap chap1 = new Chap(dir.p);
-    return new GameState(maze, actors);
+    return new GameState(recomputeMaze(nextTile, maze), actors);
+  }
+
+  public Maze recomputeMaze(Tile nextTile, Maze maze) {
+    return maze.stream()
+        .map(
+            row ->
+                row.stream()
+                    .map(
+                        tile ->
+                            (switch (nextTile) {
+                              case KeyTile k -> {
+                                k.key().collect();
+                                return new KeyTile(true);
+                              }
+                              case TreasureTile t -> {
+                                treasuresCollected++;
+                                return new TreasureTile(true);
+                              }
+                              case LockedDoorTile l ->
+                                  l.key().collected() ? new LockedDoorTile(true) : l;
+                              case ExitLockTile e ->
+                                  treasuresCollected == treasureAmount ? new ExitLockTile(true) : e;
+                            })));
   }
 }
