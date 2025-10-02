@@ -1,13 +1,18 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-/**
- * Represents the four cardinal directions.
- *
- * @author Daniel
- */
 public enum Direction {
-  UP,
-  DOWN,
-  LEFT,
-  RIGHT
+  UP(new Point(0, -1)),
+  DOWN(new Point(0, 1)),
+  LEFT(new Point(-1, 0)),
+  RIGHT(new Point(1, 0));
+
+  private final Point p;
+
+  Direction(Point p) {
+    this.p = p;
+  }
+
+  Point getP() {
+    return p;
+  }
 }

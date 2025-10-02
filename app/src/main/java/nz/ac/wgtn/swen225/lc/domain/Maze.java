@@ -52,7 +52,7 @@ public class Maze {
    * @throws IllegalArgumentException if the point is out of maze bounds.
    */
   public boolean isWall(Point p) {
-    return getTile(p).getTileType() == TileType.WALL;
+    return getTile(p) instanceof WallTile;
   }
 
   /**
@@ -88,56 +88,11 @@ public class Maze {
   }
 
   /**
-   * Sets the tile at the specified point in the maze.
-   *
-   * @param p The point representing the tile's position.
-   * @param tile The tile to set at the specified position.
-   * @throws IllegalArgumentException if the point is out of maze bounds or tile is null.
-   */
-  public void setTile(Point p, Tile tile) {
-    if (!inBounds(p)) {
-      throw new IllegalArgumentException("Point out of maze bounds: " + p);
-    }
-    if (tile == null) {
-      throw new IllegalArgumentException("Tile cannot be null");
-    }
-    tiles.get(p.y).set(p.x, tile);
-  }
-
-  /**
    * Returns a snapshot of the maze layout as a list of lists of tiles.
    *
    * @return A defensive copy of the maze layout.
    */
   public List<ArrayList<Tile>> getLayoutSnapshot() {
     return tiles.stream().map(ArrayList::new).toList();
-  }
-
-  /**
-   * Moves Chap in the specified direction if the move is valid.
-   *
-   * <p>This method checks if the next position is within bounds and walkable. If so, it updates
-   * Chap's position and direction, and triggers any tile-specific behavior upon entry.
-   *
-   * @param chap The Chap instance to move.
-   * @param dir The direction to move Chap.
-   * @throws IllegalArgumentException if the move is out of bounds or into a non-walkable tile.
-   */
-  public void moveChap(Chap chap, Direction dir) {
-    Point next = chap.nextPosition(dir);
-
-    if (!inBounds(next)) {
-      throw new IllegalArgumentException("Chap cannot move out of maze bounds: " + next);
-    }
-
-    chap.setPosition(next);
-    chap.setDirection(dir);
-
-    Tile nextTile = getTile(next);
-    nextTile.onEntry(chap, this);
-
-    // Postconditions
-    assert chap.getPosition().equals(next);
-    assert chap.getDirection() == dir;
   }
 }
