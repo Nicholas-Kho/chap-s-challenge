@@ -4,4 +4,9 @@ record ExitLockTile(boolean open) {
   ExitLockTile() {
     this(false);
   }
+
+  @Override
+  boolean isWalkable() {
+    return open;
+  }
 }

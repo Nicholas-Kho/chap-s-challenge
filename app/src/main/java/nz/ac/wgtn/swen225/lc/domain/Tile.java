@@ -8,4 +8,8 @@ sealed interface Tile
         KeyTile,
         LockedDoorTile,
         TreasureTile,
-        WallTile {}
+        WallTile {
+  default boolean isWalkable() {
+    return true;
+  }
+}

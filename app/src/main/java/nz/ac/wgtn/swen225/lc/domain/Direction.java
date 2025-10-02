@@ -12,7 +12,7 @@ public enum Direction {
     this.p = p;
   }
 
-  Point getP() {
+  Point getPos() {
     return p;
   }
 }

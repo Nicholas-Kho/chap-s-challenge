@@ -33,7 +33,20 @@ public class GameController {
       }
     }
     Point chapPos = chap.position();
-    Tile nextTile = maze.getTile(chapPos + dir.getP());
+    Point nextPos = chapPos + dir.getPos();
+    Tile currentTile = maze.getTile(chapPos);
+    Tile nextTile = maze.getTile(nextPos);
+    Tile stepTile;
+    try {
+      if (nextTile.isWalkable()) {
+        stepTile = nextTile;
+      } else {
+        stepTile = currentTile;
+        throw new IllegalArgumentException();
+      }
+    } catch (java.lang.Exception e) {
+      System.out.println("Walked into an unwalkable tile: " + e.getMessage());
+    }
     //
     //    Chap chap1 = new Chap(dir.p);
     return new GameState(recomputeMaze(nextTile, maze), actors);
