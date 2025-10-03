@@ -1,9 +1,9 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-record WallTile() {
+record WallTile() implements Tile {
 
   @Override
-  boolean isWalkable() {
+  public boolean isWalkable() {
     return false;
   }
 }

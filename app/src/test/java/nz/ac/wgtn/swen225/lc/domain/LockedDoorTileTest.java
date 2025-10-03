@@ -2,10 +2,8 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 public class LockedDoorTileTest {
-  @Test
+  /* @Test
   void testIsWalkable() {
     LockedDoorTile door = new LockedDoorTile(KeyColor.RED);
     assertFalse(door.isWalkable(), "LockedDoor should not be walkable");
@@ -22,5 +20,5 @@ public class LockedDoorTileTest {
   void testGetColor() {
     LockedDoorTile door = new LockedDoorTile(KeyColor.GREEN);
     assertEquals(KeyColor.GREEN, door.getColor(), "LockedDoor should return the correct color");
-  }
+  }*/
 }

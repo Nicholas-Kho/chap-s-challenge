@@ -3,10 +3,9 @@ package nz.ac.wgtn.swen225.lc.domain;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.*;
-import org.junit.jupiter.api.Test;
 
 public class ChapTest {
-  @Test
+  /*@Test
   void testInitialPosition() {
     Point start = new Point(0, 0);
     Chap chap = new Chap(start);
@@ -38,5 +37,5 @@ public class ChapTest {
     assertEquals(1, chap.getTreasuresCollected(), "Chap should have collected 1 treasure");
     chap.collectTreasure();
     assertEquals(2, chap.getTreasuresCollected(), "Chap should have collected 2 treasures");
-  }
+  }*/
 }

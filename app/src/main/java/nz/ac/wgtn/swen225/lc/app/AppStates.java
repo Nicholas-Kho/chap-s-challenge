@@ -3,7 +3,6 @@ package nz.ac.wgtn.swen225.lc.app;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.util.List;
@@ -11,7 +10,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
+import nz.ac.wgtn.swen225.lc.domain.GameModel;
 
 public enum AppStates {
   GAME(
@@ -22,38 +23,49 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        if (m.state() == null) {
-          m.state(new AppGameState(m, m.level(), new Point(8, 8)));
+        if (m.controller() == null) {
+          m.controller(new AppController(m, m.level()));
         }
-        AppGameState state = m.state();
+
+        AppController controller = m.controller();
+        GameModel model = controller.model();
+
+        Timer timer =
+            new Timer(
+                34,
+                _ -> {
+                  model.tick();
+                });
 
         KeyStrokes keys =
             new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> state.move(Direction.LEFT), () -> {});
-                setAction(KeyEvent.VK_RIGHT, () -> state.move(Direction.RIGHT), () -> {});
-                setAction(KeyEvent.VK_UP, () -> state.move(Direction.UP), () -> {});
-                setAction(KeyEvent.VK_DOWN, () -> state.move(Direction.DOWN), () -> {});
-                setAction(KeyEvent.VK_1, state.recorder()::writeCurrentMoveHistory, () -> {});
+                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), () -> {});
+                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), () -> {});
+                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), () -> {});
+                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), () -> {});
+                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, () -> {});
               }
             };
 
         return m.enter(
             () -> {
-              m.panel().add(state.timerLabel());
-              m.panel().add(state.panel());
+              m.panel().add(controller.timerLabel());
+              m.panel().add(controller.panel());
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
-              state.timer().start();
+              controller.timer().start();
+              timer.start();
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
-              m.panel().remove(state.timerLabel());
-              m.panel().remove(state.panel());
+              m.panel().remove(controller.timerLabel());
+              m.panel().remove(controller.panel());
               m.panel().remove(bg);
               m.panel().removeKeyListener(keys);
-              state.timer().stop();
+              controller.timer().stop();
+              timer.stop();
             });
       }),
 
@@ -271,7 +283,7 @@ public enum AppStates {
         final int bPadY = scale(h, AppConstants.MAIN_BUTTON_PAD_SCALE);
         final int bW = scale(w, AppConstants.MAIN_BUTTON_WIDTH_SCALE);
 
-        m.state(null);
+        m.controller(null);
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);

@@ -1,3 +1,8 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-record InfoTile() {}
+public record InfoTile() implements Tile {
+  @Override
+  public Tile switchState() {
+    return null;
+  }
+}

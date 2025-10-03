@@ -1,12 +1,12 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-record TreasureTile(boolean collected) {
+record TreasureTile(boolean collected) implements Tile {
   TreasureTile() {
     this(false);
   }
 
-  public TrasureTile switchState() {
-    GameController.incrementTreasuresCollected();
+  public TreasureTile switchState() {
+    GameModel.incrementTreasuresCollected();
     return this(true);
   }
 }

@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-sealed interface Tile
+public sealed interface Tile
     permits EmptyTile,
         ExitLockTile,
         ExitTile,
@@ -12,4 +12,6 @@ sealed interface Tile
   default boolean isWalkable() {
     return true;
   }
+
+  Tile switchState();
 }

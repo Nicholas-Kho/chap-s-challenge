@@ -30,6 +30,10 @@ public class Maze {
     this.tiles = tiles;
   }
 
+  public List<List<Tile>> getTiles() {
+    return tiles;
+  }
+
   /**
    * Gets the tile at the specified point in the maze.
    *
@@ -42,17 +46,6 @@ public class Maze {
       throw new IllegalArgumentException("Point out of maze bounds: " + p);
     }
     return tiles.get(p.y).get(p.x);
-  }
-
-  /**
-   * Checks if the tile at the specified point is a wall.
-   *
-   * @param p The point representing the tile's position.
-   * @return true if the tile is a wall, false otherwise.
-   * @throws IllegalArgumentException if the point is out of maze bounds.
-   */
-  public boolean isWall(Point p) {
-    return getTile(p) instanceof WallTile;
   }
 
   /**
@@ -73,18 +66,6 @@ public class Maze {
    */
   public boolean isWithinBounds(Point p) {
     return inBounds(p);
-  }
-
-  /**
-   * Checks if all treasures in the maze have been collected.
-   *
-   * @return true if all treasures are collected, false otherwise.
-   */
-  public boolean allTreasuresCollected() {
-    return tiles.stream()
-        .flatMap(List::stream)
-        .filter(t -> t instanceof TreasureTile)
-        .allMatch(t -> ((TreasureTile) t).collected());
   }
 
   /**

@@ -15,7 +15,7 @@ public enum Keys {
     collected = true;
   }
 
-  public void resetAll() {
+  public static void resetAll() {
     for (Keys k : values()) {
       k.collected = false;
     }
