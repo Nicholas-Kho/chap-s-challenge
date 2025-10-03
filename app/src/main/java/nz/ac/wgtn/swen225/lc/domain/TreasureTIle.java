@@ -4,4 +4,9 @@ record TreasureTile(boolean collected) {
   TreasureTile() {
     this(false);
   }
+
+  public TrasureTile switchState() {
+    GameController.incrementTreasuresCollected();
+    return this(true);
+  }
 }

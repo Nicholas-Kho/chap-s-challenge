@@ -6,4 +6,8 @@ record LockedDoorTile(Keys key, boolean locked) {
   boolean isWalkable() {
     return !locked;
   }
+
+  public LockedDoorTile switchState() {
+    return key().collected() ? this(true) : this;
+  }
 }
