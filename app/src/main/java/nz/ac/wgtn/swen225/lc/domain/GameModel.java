@@ -6,7 +6,7 @@ import java.util.List;
 
 public class GameModel {
   private final GameState gameState;
-  private Direction dir;
+  private Direction dir = Direction.DOWN;
 
   public GameState gameState() {
     return gameState;
@@ -17,15 +17,7 @@ public class GameModel {
   }
 
   public GameModel(Maze maze, List<Actor> actors) {
-    gameState = new GameState(maze, actors, EnumSet.noneOf(Keys.class), 0);
-  }
-
-  public Chap getChap() throws AssertionError {
-    return gameState.actors().stream()
-        .filter(Chap.class::isInstance)
-        .map(Chap.class::cast)
-        .findFirst()
-        .orElseThrow(() -> new AssertionError("No Chap Found"));
+    gameState = new GameState(maze, actors, EnumSet.noneOf(Keys.class), dir, 0);
   }
 
   public GameState tick() {
@@ -38,13 +30,11 @@ public class GameModel {
     EnumSet<Keys> keys = EnumSet.copyOf(old.keys());
     int treasures = old.treasures();
 
-    Chap chap = getChap();
+    Chap chap = old.getChap();
 
     Point nextPos =
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
-
     Tile nextTile = nextTile(maze, nextPos, chap.position());
-
     Point stepPos = step(chap, nextTile, nextPos);
 
     // Command pattern tile effect
@@ -58,7 +48,7 @@ public class GameModel {
     // Consume key if all corresponding doors open.
     consumeKey(newMaze, keys);
 
-    return new GameState(newMaze, newActors, keys, treasures);
+    return new GameState(newMaze, newActors, keys, dir, treasures);
   }
 
   private Tile nextTile(Maze maze, Point pos, Point chapPos) {
@@ -75,7 +65,14 @@ public class GameModel {
   }
 
   private List<Actor> moveActors(List<Actor> actors, Point stepPos) {
-    return actors.stream().map(actor -> actor.move(stepPos)).toList();
+    return actors.stream()
+        .map(
+            actor ->
+                switch (actor) {
+                  case Chap c -> c.move(stepPos);
+                  default -> actor;
+                })
+        .toList();
   }
 
   private void consumeKey(Maze maze, EnumSet<Keys> keys) {

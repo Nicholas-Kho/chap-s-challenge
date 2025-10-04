@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-record ExitLockTile(boolean open, int treasureAmount) implements Tile {
+public record ExitLockTile(boolean open, int treasureAmount) implements Tile {
   ExitLockTile(int treasureAmount) {
     this(false, treasureAmount);
   }

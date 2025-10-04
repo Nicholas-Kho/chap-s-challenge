@@ -40,7 +40,7 @@ public class TileIcons {
   private static ImageIcon loadIcon(String path) {
     return iconCache.computeIfAbsent(
         path,
-        p -> {
+        _ -> {
           var url = TileIcons.class.getClassLoader().getResource(path);
           if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
           return new ImageIcon(url);
@@ -71,21 +71,16 @@ public class TileIcons {
    *     encountered.
    */
   public static ImageIcon getIcon(Tile tile) {
-    return switch (tile.getTileType()) {
-      case WALL -> loadIcon("renderer/icons/wall.png");
-      case EMPTY -> loadIcon("renderer/icons/empty.png");
-      case TREASURE -> loadIcon("renderer/icons/treasure.png");
-      case EXIT -> loadIcon("renderer/icons/exit.png");
-      case INFO -> loadIcon("renderer/icons/info.png");
-      case EXIT_LOCK -> loadIcon("renderer/icons/exit_lock.png");
-      case KEY -> {
-        KeyTile key = (KeyTile) tile;
-        yield loadIcon("renderer/icons/key_" + key.getColor().name().toLowerCase() + ".png");
-      }
-      case LOCKED_DOOR -> {
-        LockedDoorTile door = (LockedDoorTile) tile;
-        yield loadIcon("renderer/icons/doorlock_" + door.getColor().name().toLowerCase() + ".png");
-      }
+    return switch (tile) {
+      case WallTile _ -> loadIcon("renderer/icons/wall.png");
+      case EmptyTile _ -> loadIcon("renderer/icons/empty.png");
+      case TreasureTile _ -> loadIcon("renderer/icons/treasure.png");
+      case ExitTile _ -> loadIcon("renderer/icons/exit.png");
+      case InfoTile _ -> loadIcon("renderer/icons/info.png");
+      case ExitLockTile _ -> loadIcon("renderer/icons/exit_lock.png");
+      case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
+      case LockedDoorTile l ->
+          loadIcon("renderer/icons/doorlock_" + l.key().name().toLowerCase() + ".png");
     };
   }
 }

@@ -2,7 +2,7 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import java.util.EnumSet;
 
-record TreasureTile(boolean collected) implements Tile {
+public record TreasureTile(boolean collected) implements Tile {
   TreasureTile() {
     this(false);
   }
