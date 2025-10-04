@@ -1,5 +1,7 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
+import java.util.EnumSet;
+
 public sealed interface Tile
     permits EmptyTile,
         ExitLockTile,
@@ -9,9 +11,16 @@ public sealed interface Tile
         LockedDoorTile,
         TreasureTile,
         WallTile {
+
   default boolean isWalkable() {
     return true;
   }
 
-  Tile switchState();
+  default Tile switchState() {
+    return this;
+  }
+
+  default TileEffect stepOn(EnumSet<Keys> keys, int treasuresCollected) {
+    return TileEffect.NONE;
+  }
 }

@@ -10,9 +10,8 @@ record ExitLockTile(boolean open, int treasureAmount) implements Tile {
     return open;
   }
 
+  @Override
   public ExitLockTile switchState() {
-    return GameModel.treasuresCollected() == treasureAmount
-        ? new ExitLockTile(true, treasureAmount)
-        : this;
+    return new ExitLockTile(true, treasureAmount);
   }
 }

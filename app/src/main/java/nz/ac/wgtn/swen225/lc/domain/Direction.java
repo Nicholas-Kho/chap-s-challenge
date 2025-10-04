@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-import java.awt.*;
+import java.awt.Point;
 
 public enum Direction {
   UP(new Point(0, -1)),
@@ -15,6 +15,6 @@ public enum Direction {
   }
 
   public Point getPos() {
-    return p;
+    return new Point(p);
   }
 }

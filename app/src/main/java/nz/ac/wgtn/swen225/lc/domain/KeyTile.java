@@ -1,12 +1,19 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-public record KeyTile(Keys key, boolean collected) implements Tile {
+import java.util.EnumSet;
+
+public record KeyTile(boolean collected, Keys key) implements Tile {
   KeyTile(Keys key) {
-    this(key, false);
+    this(false, key);
   }
 
+  @Override
   public KeyTile switchState() {
-    key.collect();
-    return new KeyTile(key, true);
+    return new KeyTile(true, key);
+  }
+
+  @Override
+  public TileEffect stepOn(EnumSet<Keys> keys, int treasuresCollected) {
+    return !collected ? TileEffect.collectKey(key) : TileEffect.NONE;
   }
 }

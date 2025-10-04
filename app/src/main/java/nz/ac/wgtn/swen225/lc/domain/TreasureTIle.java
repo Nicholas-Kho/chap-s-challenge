@@ -1,12 +1,19 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
+import java.util.EnumSet;
+
 record TreasureTile(boolean collected) implements Tile {
   TreasureTile() {
     this(false);
   }
 
+  @Override()
   public TreasureTile switchState() {
-    GameModel.incrementTreasuresCollected();
-    return this(true);
+    return new TreasureTile(true);
+  }
+
+  @Override
+  public TileEffect stepOn(EnumSet<Keys> keys, int treasuresCollected) {
+    return !collected ? TileEffect.addTreasure() : TileEffect.NONE;
   }
 }

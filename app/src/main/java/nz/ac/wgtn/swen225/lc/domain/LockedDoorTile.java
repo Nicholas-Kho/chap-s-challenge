@@ -1,13 +1,14 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-public record LockedDoorTile(Keys key, boolean locked) implements Tile {
+public record LockedDoorTile(boolean locked, Keys key) implements Tile {
 
   @Override
   public boolean isWalkable() {
     return !locked;
   }
 
+  @Override
   public LockedDoorTile switchState() {
-    return key().isCollected() ? new LockedDoorTile(key, true) : this;
+    return new LockedDoorTile(true, key);
   }
 }
