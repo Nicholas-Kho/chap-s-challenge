@@ -46,3 +46,5 @@ build/
 # ======================================
 **/.DS_Store
 **/Thumbs.db
+/app/src/main/resources/replays/
+/app/replays/

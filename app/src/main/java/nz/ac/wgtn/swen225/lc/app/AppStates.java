@@ -1,0 +1,376 @@
+package nz.ac.wgtn.swen225.lc.app;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.event.KeyEvent;
+import java.awt.font.FontRenderContext;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import nz.ac.wgtn.swen225.lc.domain.Direction;
+import nz.ac.wgtn.swen225.lc.domain.GameModel;
+
+public enum AppStates {
+  GAME(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        if (m.controller() == null) {
+          m.controller(new AppController(m, m.level()));
+        }
+
+        AppController controller = m.controller();
+        GameModel model = controller.model();
+
+        Timer tickTimer =
+            new Timer(
+                150,
+                _ -> {
+                  controller.tick();
+                });
+
+        Runnable none = () -> model.setDirection(Direction.NONE);
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
+                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
+                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
+                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
+                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
+                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(controller.timerLabel());
+              m.panel().add(controller.panel());
+              m.panel().add(bg);
+              controller.timer().start();
+              tickTimer.start();
+              m.panel().addKeyListener(keys);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
+            },
+            () -> {
+              m.panel().remove(controller.timerLabel());
+              m.panel().remove(controller.panel());
+              m.panel().remove(bg);
+              controller.timer().stop();
+              tickTimer.stop();
+              m.panel().removeKeyListener(keys);
+            });
+      }),
+
+  PAUSE(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+        final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppConstants.PAUSE_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppConstants.PAUSE_BUTTON_PAD_SCALE);
+
+        final JLabel bg = new JLabel(Icons.PAUSE_MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        final String titleText = "Paused";
+        final Font titleFont =
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.PAUSE_TITLE_FONT_SCALE));
+        final AppComponent titlePaint =
+            g -> {
+              g.setFont(titleFont);
+              g.setColor(Color.RED);
+              g.drawString(titleText, 0, g.getFontMetrics().getAscent());
+            };
+        final Dimension titleDm = textDimension(titleText, titleFont);
+        final JComponent title = titlePaint.get(titleDm, tPadX, tPadY);
+
+        int x = bPadX;
+        int y = bPadY + titleDm.height;
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        record ButtonInfo(String s, Runnable run) {}
+        List<ButtonInfo> bInfo =
+            List.of(
+                new ButtonInfo("Save", m.panel()::dispose),
+                new ButtonInfo("Load", m::toLoad),
+                new ButtonInfo("Options", m::toOptions),
+                new ButtonInfo("Extras", m::toReplay),
+                new ButtonInfo("About", m::toAbout),
+                new ButtonInfo("Help", m::toHelp),
+                new ButtonInfo("Menu", m::toMenu),
+                new ButtonInfo("Quit", m.panel()::dispose));
+
+        AtomicInteger bY = new AtomicInteger(y);
+        List<AppButton> buttons =
+            bInfo.stream()
+                .map(
+                    i -> {
+                      AppButton b = new AppButton(i.s, bF, bC, bHovC, x, bY.get(), i.run);
+                      bY.addAndGet(b.getHeight());
+                      return b;
+                    })
+                .toList();
+
+        String brT = "Return";
+        Dimension dm = textDimension(brT, bF);
+        int brH = h - bPadY - dm.height;
+        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, m::toLevel1);
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toLevel1, () -> {});
+                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, m.panel()::dispose, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              buttons.forEach(m.panel()::add);
+              m.panel().add(bReturn);
+              m.panel().add(title);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+            },
+            () -> {
+              buttons.forEach(m.panel()::remove);
+              m.panel().remove(bReturn);
+              m.panel().remove(title);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+              m.panel().removeKeyListener(keys);
+            });
+      }),
+
+  VICTORY(
+      m -> {
+        return m.enter(() -> {}, () -> {});
+      }),
+
+  GAME_OVER(
+      m -> {
+        Font f = Fonts.FONDAMENTO_REGULAR.sized(50);
+        AppButton failure = new AppButton("Fail :(", f, Color.BLACK, Color.RED, 0, 0, m::toMenu);
+        return m.enter(
+            () -> {
+              m.panel().add(failure);
+            },
+            () -> {
+              m.panel().remove(failure);
+            });
+      }),
+
+  LOAD(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+      }),
+
+  OPTIONS(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+      }),
+
+  REPLAY(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+      }),
+
+  ABOUT(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+      }),
+
+  HELP(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+        final int padX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int padY = scale(h, AppConstants.TITLE_PAD_SCALE);
+
+        final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        List<String> helpText =
+            List.of(
+                "SPACE: Pause game",
+                "ESC: Resume game from pause",
+                "CTRL-S: Save game",
+                "CTRL-R: Resume saved game",
+                "CTRL-1: Start new game at level 1",
+                "CTRL-2: Start new game at level 2",
+                "CTRL-X: Exit game without saving");
+
+        final Font helpFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.05));
+        final AppComponent helpPaint =
+            g -> {
+              g.setFont(helpFont);
+              g.setColor(Color.WHITE);
+              AtomicInteger y = new AtomicInteger(0);
+              helpText.forEach(
+                  line -> {
+                    g.drawString(line, 0, y.get() + g.getFontMetrics().getAscent());
+                    y.addAndGet(g.getFontMetrics().getHeight());
+                  });
+            };
+        Dimension dm = new Dimension(w - 2 * padX, h - 2 * padY);
+        final JComponent helpComp = helpPaint.get(dm, padX, padY);
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(helpComp);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+            },
+            () -> {
+              m.panel().remove(helpComp);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+            });
+      }),
+
+  MENU(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+        final int tPadX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int tPadY = scale(h, AppConstants.TITLE_PAD_SCALE);
+        final int bPadX = scale(w, AppConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bPadY = scale(h, AppConstants.MAIN_BUTTON_PAD_SCALE);
+        final int bW = scale(w, AppConstants.MAIN_BUTTON_WIDTH_SCALE);
+
+        m.controller(null);
+
+        final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        final String titleText = "Chap's Challenge";
+        final Font titleFont =
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.MAIN_TITLE_FONT_SCALE));
+        final AppComponent titlePaint =
+            g -> {
+              g.setFont(titleFont);
+              g.setColor(Color.BLACK);
+              g.drawString(titleText, 0, g.getFontMetrics().getAscent());
+            };
+        final Dimension titleDm = textDimension(titleText, titleFont);
+        final JComponent title = titlePaint.get(titleDm, w - titleDm.width - tPadX, tPadY);
+
+        int x = w - bW - bPadX;
+        int y = bPadY + titleDm.height;
+
+        record ButtonInfo(Icons icon, Icons hover, Runnable run) {}
+        List<ButtonInfo> bInfo =
+            List.of(
+                new ButtonInfo(Icons.START, Icons.START_HOVER, m::toLevel1),
+                new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, m::toLoad),
+                new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, m::toOptions),
+                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toReplay),
+                new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, m::toAbout),
+                new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, m::toHelp),
+                new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, m.panel()::dispose));
+
+        AtomicInteger bY = new AtomicInteger(y);
+        List<AppButton> buttons =
+            bInfo.stream()
+                .map(
+                    i -> {
+                      AppButton b = new AppButton(i.icon, i.hover, bW, x, bY.get(), i.run);
+                      bY.addAndGet(b.getHeight());
+                      return b;
+                    })
+                .toList();
+
+        return m.enter(
+            () -> {
+              buttons.forEach(m.panel()::add);
+              m.panel().add(title);
+              m.panel().add(bg);
+            },
+            () -> m.panel().removeAll());
+      });
+
+  public final AppState state;
+
+  AppStates(AppState state) {
+    this.state = state;
+  }
+
+  /**
+   * Scales a size value by a given factor and rounds it down to the nearest integer.
+   *
+   * <p>Useful for calculating positions, dimensions, or padding relative to a reference size, such
+   * as screen width or height.
+   *
+   * @param size the base size (e.g., screen width or height)
+   * @param factor the scaling factor (e.g., 0.04 for 4% of the base size)
+   * @return the scaled size as an integer
+   */
+  public static int scale(final int size, final double factor) {
+    return (int) (size * factor);
+  }
+
+  /**
+   * Computes the width and height of a given text string with a specific font.
+   *
+   * <p>This method calculates the exact dimensions that the text would occupy when rendered, using
+   * {@link Font#getStringBounds(String, FontRenderContext)} for width and {@link
+   * Font#getLineMetrics(String, FontRenderContext)} for height.
+   *
+   * @param text the text to measure
+   * @param font the font used for rendering
+   * @return a {@link Dimension} representing the width and height of the rendered text
+   */
+  private static Dimension textDimension(String text, Font font) {
+    FontRenderContext frc = new FontRenderContext(null, true, true);
+    int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
+    int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
+    return new Dimension(w, h);
+  }
+}
