@@ -7,8 +7,8 @@ import com.google.gson.reflect.TypeToken;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /*
@@ -18,52 +18,38 @@ public class GsonMazeLoader {
 
   public static List<List<Tile>> loadMaze(String level) {
 
-    InputStream is =
-        GsonMazeLoader.class.getClassLoader().getResourceAsStream("levels/" + level + ".json");
-    if (is == null) {
-      throw new RuntimeException();
-    }
+    String levelPath = "levels/" + level + ".json";
+    InputStream is = GsonMazeLoader.class.getClassLoader().getResourceAsStream(levelPath);
+    assert is != null;
 
     try (InputStreamReader reader = new java.io.InputStreamReader(is)) {
-
       Gson gson = new Gson();
-      // Read JSON as a List<List<String>>
-
       JsonObject root = gson.fromJson(reader, JsonObject.class);
-
-      // GetBoard and tiles.
       JsonArray tilesJson = root.getAsJsonObject("BOARD").getAsJsonArray("tiles");
 
       Type type = new TypeToken<List<List<String>>>() {}.getType();
 
-      // Convert it to  List<List<Tile>> through TileFactory
+      // Convert it to List<List<Tile>> through TileFactory
       List<List<String>> stringMaze = gson.fromJson(tilesJson, type);
+      List<List<Tile>> maze =
+          stringMaze.stream()
+              .map(row -> row.stream().map(TileFactory::createTile).toList())
+              .toList();
 
-      List<List<Tile>> maze = new ArrayList<>();
+      // Count all the treasures in the maze
+      long totalTreasures =
+          maze.stream().flatMap(List::stream).filter(t -> t instanceof TreasureTile).count();
 
-      for (List<String> row : stringMaze) {
-        List<Tile> tileRow = new ArrayList<>();
-        for (String tileName : row) {
-          tileRow.add(TileFactory.createTile(tileName));
-        }
-        maze.add(tileRow);
-      }
+      // Replace ExitLockTiles with new ones containing treasure count
+      maze.forEach(
+          row ->
+              IntStream.range(0, row.size())
+                  .filter(i -> row.get(i) instanceof ExitLockTile)
+                  .forEach(i -> row.set(i, new ExitLockTile((int) totalTreasures))));
+
       return maze;
     } catch (Exception e) {
       throw new RuntimeException("Error loading maze:" + e.getMessage(), e);
-    }
-  }
-
-  // Testing purposes only
-  public static void main(String[] args) {
-    List<List<Tile>> maze = loadMaze("level1");
-
-    // Print grid for verification.
-    for (List<Tile> row : maze) {
-      for (Tile t : row) {
-        System.out.print(t.getClass().getSimpleName() + " ");
-      }
-      System.out.println();
     }
   }
 }

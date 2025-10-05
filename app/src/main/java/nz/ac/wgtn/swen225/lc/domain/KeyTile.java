@@ -3,7 +3,7 @@ package nz.ac.wgtn.swen225.lc.domain;
 import java.util.EnumSet;
 
 public record KeyTile(boolean collected, Keys key) implements Tile {
-  KeyTile(Keys key) {
+  public KeyTile(Keys key) {
     this(false, key);
   }
 

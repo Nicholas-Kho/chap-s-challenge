@@ -3,7 +3,7 @@ package nz.ac.wgtn.swen225.lc.domain;
 import java.util.EnumSet;
 
 public record TreasureTile(boolean collected) implements Tile {
-  TreasureTile() {
+  public TreasureTile() {
     this(false);
   }
 

@@ -1,6 +1,9 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
 public record LockedDoorTile(boolean locked, Keys key) implements Tile {
+  public LockedDoorTile(Keys key) {
+    this(true, key);
+  }
 
   @Override
   public boolean isWalkable() {
@@ -9,6 +12,6 @@ public record LockedDoorTile(boolean locked, Keys key) implements Tile {
 
   @Override
   public LockedDoorTile switchState() {
-    return new LockedDoorTile(true, key);
+    return new LockedDoorTile(false, key);
   }
 }
