@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-import java.util.EnumSet;
+import java.util.List;
 
 public record KeyTile(boolean collected, Keys key) implements Tile {
   public KeyTile(Keys key) {
@@ -13,7 +13,7 @@ public record KeyTile(boolean collected, Keys key) implements Tile {
   }
 
   @Override
-  public TileEffect stepOn(EnumSet<Keys> keys, int treasuresCollected) {
+  public TileEffect stepOn(List<Keys> keys, int treasuresCollected) {
     return !collected ? TileEffect.collectKey(key) : TileEffect.NONE;
   }
 }

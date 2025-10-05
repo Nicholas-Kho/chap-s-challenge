@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-import java.util.EnumSet;
+import java.util.List;
 
 public sealed interface Tile
     permits EmptyTile,
@@ -20,7 +20,7 @@ public sealed interface Tile
     return this;
   }
 
-  default TileEffect stepOn(EnumSet<Keys> keys, int treasuresCollected) {
+  default TileEffect stepOn(List<Keys> keys, int treasuresCollected) {
     return TileEffect.NONE;
   }
 }

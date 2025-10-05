@@ -77,7 +77,8 @@ public class RendererPanel extends JPanel {
         Tile renderTile = t;
         if ((t instanceof TreasureTile treasure && treasure.collected())
             || (t instanceof KeyTile keyTile && keyTile.collected())
-            || (t instanceof LockedDoorTile door && !door.locked())) {
+            || (t instanceof LockedDoorTile door && !door.locked())
+            || (t instanceof ExitLockTile exit && exit.open())) {
           renderTile = new EmptyTile();
         }
 

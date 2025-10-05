@@ -1,7 +1,7 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
 import java.awt.Point;
-import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameModel {
@@ -21,13 +21,13 @@ public class GameModel {
   }
 
   public GameModel(Maze maze, List<Actor> actors) {
-    startState = new GameState(maze, actors, EnumSet.noneOf(Keys.class), validDir, 0);
+    startState = new GameState(maze, actors, new ArrayList<>(), validDir, 0);
   }
 
   public GameState nextState(GameState old) {
     Maze maze = old.maze();
     List<Actor> actors = old.actors();
-    EnumSet<Keys> keys = EnumSet.copyOf(old.keys());
+    List<Keys> keys = new ArrayList<>(old.keys());
     int treasures = old.treasures();
 
     Chap chap = old.getChap();
@@ -53,9 +53,6 @@ public class GameModel {
 
     // Move actors (Chap and others)
     List<Actor> newActors = moveActors(actors, stepPos);
-
-    // Remove keys that are no longer needed (all corresponding doors unlocked)
-    consumeKey(updatedMaze, keys);
 
     // Return new GameState
     return new GameState(updatedMaze, newActors, keys, validDir, treasures);
@@ -85,16 +82,7 @@ public class GameModel {
         .toList();
   }
 
-  private void consumeKey(Maze maze, EnumSet<Keys> keys) {
-    keys.removeIf(
-        key ->
-            maze.tiles().stream()
-                .flatMap(List::stream)
-                .filter(tile -> tile instanceof LockedDoorTile l && l.key() == key)
-                .allMatch(tile -> !((LockedDoorTile) tile).locked()));
-  }
-
-  public Maze changeMaze(Tile steppedTile, Maze maze, EnumSet<Keys> keys, int treasures) {
+  public Maze changeMaze(Tile steppedTile, Maze maze, List<Keys> keys, int treasures) {
     return new Maze(
         maze.tiles().stream()
             .map(
@@ -105,9 +93,16 @@ public class GameModel {
             .toList());
   }
 
-  private Tile changeTile(Tile tile, Tile nextTile, EnumSet<Keys> keys, int treasures) {
+  private Tile changeTile(Tile tile, Tile nextTile, List<Keys> keys, int treasures) {
     return switch (tile) {
-      case LockedDoorTile l -> (tile == nextTile && keys.contains(l.key())) ? l.switchState() : l;
+      case LockedDoorTile l -> {
+        if (tile == nextTile && l.locked() && keys.contains(l.key())) {
+          keys.remove(l.key());
+          yield l.switchState();
+        } else {
+          yield l;
+        }
+      }
       case ExitLockTile e -> (treasures >= e.treasureAmount()) ? e.switchState() : e;
       default -> tile == nextTile ? tile.switchState() : tile;
     };

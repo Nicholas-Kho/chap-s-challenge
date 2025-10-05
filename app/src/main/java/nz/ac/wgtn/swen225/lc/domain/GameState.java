@@ -1,10 +1,9 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-import java.util.EnumSet;
 import java.util.List;
 
 public record GameState(
-    Maze maze, List<Actor> actors, EnumSet<Keys> keys, Direction direction, int treasures) {
+    Maze maze, List<Actor> actors, List<Keys> keys, Direction direction, int treasures) {
   public Chap getChap() {
     return actors.stream()
         .filter(Chap.class::isInstance)

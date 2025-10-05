@@ -46,7 +46,7 @@ public class AppController {
   public AppController(final AppStateManager manager, final String level) {
     final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
 
-    model = new GameModel(new Maze(grid), List.of(new Chap(new Point(8, 8))));
+    model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
     state = model.startState();
 
     panel = new RendererPanel(state);

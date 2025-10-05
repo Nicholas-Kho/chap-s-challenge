@@ -19,15 +19,15 @@ public class TileFactory {
 
     // Keys
     tileMap.put("1", () -> new KeyTile(Keys.RED));
-    tileMap.put("2", () -> new KeyTile(Keys.BLUE));
-    tileMap.put("3", () -> new KeyTile(Keys.GREEN));
+    tileMap.put("2", () -> new KeyTile(Keys.GREEN));
+    tileMap.put("3", () -> new KeyTile(Keys.BLUE));
     tileMap.put("4", () -> new KeyTile(Keys.YELLOW));
 
     // Locked doors
-    tileMap.put("(", () -> new LockedDoorTile(Keys.RED));
-    tileMap.put(")", () -> new LockedDoorTile(Keys.BLUE));
-    tileMap.put("[", () -> new LockedDoorTile(Keys.GREEN));
-    tileMap.put("]", () -> new LockedDoorTile(Keys.YELLOW));
+    tileMap.put("R", () -> new LockedDoorTile(Keys.RED));
+    tileMap.put("G", () -> new LockedDoorTile(Keys.GREEN));
+    tileMap.put("B", () -> new LockedDoorTile(Keys.BLUE));
+    tileMap.put("Y", () -> new LockedDoorTile(Keys.YELLOW));
   }
 
   /**
