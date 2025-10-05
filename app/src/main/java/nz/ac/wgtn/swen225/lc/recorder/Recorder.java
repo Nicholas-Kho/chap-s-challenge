@@ -38,7 +38,6 @@ record MockState(int health, double score, String name, int level) implements Ga
  * @author Nick Kho 300664178
  */
 public class Recorder {
-  record Move(Chap chap, Maze maze, int tick) {}
 
   private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
 
@@ -83,6 +82,11 @@ public class Recorder {
    */
   public void recordMove(Maze maze, int tick, Chap chap) {
     moveHistory.add(new Move(chap, maze, tick));
+  }
+
+  public Move fetchMove(int tick) {
+    // Note: currently for testing, just retrieve the latest move.
+    return moveHistory.getLast();
   }
 
   /**

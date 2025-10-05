@@ -42,11 +42,24 @@ public enum AppStates {
             new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
-                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
-                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
-                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
+                setAction(
+                    KeyEvent.VK_LEFT, () -> controller.model().setDirection(Direction.LEFT), none);
+                setAction(
+                    KeyEvent.VK_RIGHT,
+                    () -> controller.model().setDirection(Direction.RIGHT),
+                    none);
+                setAction(
+                    KeyEvent.VK_UP, () -> controller.model().setDirection(Direction.UP), none);
+                setAction(
+                    KeyEvent.VK_DOWN, () -> controller.model().setDirection(Direction.DOWN), none);
                 setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
+                setAction(
+                    KeyEvent.VK_2,
+                    () -> {
+                      controller.recorder().readJsonHistory("1.json");
+                      controller.loadState(999);
+                    },
+                    none);
               }
             };
 
