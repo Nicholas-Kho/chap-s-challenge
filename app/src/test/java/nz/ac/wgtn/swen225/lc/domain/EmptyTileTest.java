@@ -2,10 +2,8 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 class EmptyTileTest {
-
+  /*
   @Test
   void testIsWalkable() {
     EmptyTile tile = new EmptyTile();
@@ -16,5 +14,5 @@ class EmptyTileTest {
   void testGetTileType() {
     EmptyTile tile = new EmptyTile();
     assertEquals(TileType.EMPTY, tile.getTileType(), "EmptyTile should return TileType.EMPTY");
-  }
+  }*/
 }

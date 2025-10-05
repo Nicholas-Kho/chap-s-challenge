@@ -1,19 +1,26 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-public interface Tile {
-  boolean isWalkable();
+import java.util.List;
 
-  default void steppedOn() {
-    // Default implementation does nothing
+public sealed interface Tile
+    permits EmptyTile,
+        ExitLockTile,
+        ExitTile,
+        InfoTile,
+        KeyTile,
+        LockedDoorTile,
+        TreasureTile,
+        WallTile {
+
+  default boolean isWalkable() {
+    return true;
   }
 
-  TileType getTileType();
-
-  default void onEntry(Chap chap, Maze maze) {
-    // Default implementation does nothing
+  default Tile switchState() {
+    return this;
   }
 
-  default void onExit() {
-    // Default implementation does nothing
+  default TileEffect stepOn(List<Keys> keys, int treasuresCollected) {
+    return TileEffect.NONE;
   }
 }

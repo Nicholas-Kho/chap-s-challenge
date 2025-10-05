@@ -23,11 +23,8 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  */
 public class RendererPanel extends JPanel {
 
-  /** The full 2D grid of tiles. */
-  private final List<List<Tile>> grid;
-
-  /** The player character whose position determines the viewport center. */
-  private final Chap chap;
+  /** The current Game State */
+  private GameState state;
 
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
@@ -36,17 +33,15 @@ public class RendererPanel extends JPanel {
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
   /**
-   * Constructs a new {@code RendererPanel} for a given grid and Chap.
+   * Constructs a new {@code RendererPanel} for a given {@link GameState}
    *
    * <p>The panel is initially populated with the tile icons and a viewport centered on Chap's
    * starting position.
    *
-   * @param grid a 2D list of {@link Tile} objects representing the game level.
-   * @param chap the player character whose position determines the viewport
+   * @param state A record representing the current levels state.
    */
-  public RendererPanel(List<List<Tile>> grid, Chap chap) {
-    this.grid = grid;
-    this.chap = chap;
+  public RendererPanel(GameState state) {
+    this.state = state;
     setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
     renderTiles();
   }
@@ -63,8 +58,11 @@ public class RendererPanel extends JPanel {
   private void renderTiles() {
     removeAll();
 
-    int centerX = chap.getPosition().x;
-    int centerY = chap.getPosition().y;
+    Chap chap = state.getChap();
+    List<List<Tile>> grid = state.maze().tiles();
+
+    int centerX = chap.position().x;
+    int centerY = chap.position().y;
 
     int startRow = Math.max(0, Math.min(centerY - HALF_VIEW, grid.size() - VIEW_SIZE));
     int startCol = Math.max(0, Math.min(centerX - HALF_VIEW, grid.get(0).size() - VIEW_SIZE));
@@ -75,15 +73,19 @@ public class RendererPanel extends JPanel {
       for (int c = startCol; c < endCol; c++) {
         Tile t = grid.get(r).get(c);
 
-        ImageIcon tileIcon = TileIcons.getIcon(t);
-        ImageIcon chapIcon = null;
-
-        if (chap.getPosition().x == c && chap.getPosition().y == r) {
-          chapIcon = TileIcons.getChapIcon(chap.getDirection());
+        // Replace collected/used tiles with EmptyTile
+        Tile renderTile = t;
+        if ((t instanceof TreasureTile treasure && treasure.collected())
+            || (t instanceof KeyTile keyTile && keyTile.collected())
+            || (t instanceof LockedDoorTile door && !door.locked())
+            || (t instanceof ExitLockTile exit && exit.open())) {
+          renderTile = new EmptyTile();
         }
 
+        ImageIcon tileIcon = TileIcons.getIcon(renderTile);
         final ImageIcon finalTileIcon = tileIcon;
-        final ImageIcon finalChapIcon = chapIcon;
+        final int row = r;
+        final int col = c;
 
         JLabel label =
             new JLabel() {
@@ -91,15 +93,20 @@ public class RendererPanel extends JPanel {
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
-                if (finalChapIcon != null) {
-                  g.drawImage(finalChapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+
+                Chap currentChap = state.getChap();
+                if (currentChap.position().x == col && currentChap.position().y == row) {
+                  ImageIcon chapIcon = TileIcons.getChapIcon(state.direction());
+                  g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
               }
             };
+
         label.setBorder(null);
         add(label);
       }
     }
+
     revalidate();
     repaint();
   }
@@ -108,8 +115,11 @@ public class RendererPanel extends JPanel {
    * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
    *
    * <p>This method simply calls {@link #renderTiles()} to redraw all visible tiles and Chap.
+   *
+   * @param state Set the current state to render
    */
-  public void refresh() {
+  public void refresh(GameState state) {
+    this.state = state;
     renderTiles();
   }
 }

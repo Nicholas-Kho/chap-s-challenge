@@ -1,53 +1,19 @@
 package nz.ac.wgtn.swen225.lc.domain;
 
-/**
- * Represents a key tile in the game. A key tile can be walked over and has a specific color.
- *
- * @author Daniel
- */
-public record KeyTile(KeyColor color) implements Tile {
+import java.util.List;
 
-  /**
-   * Constructs a KeyTile with the specified color.
-   *
-   * @param color The color of the key.
-   */
-  public KeyTile(KeyColor color) {
-    this.color = color;
-  }
-
-  /**
-   * Gets the color of the key.
-   *
-   * @return The color of the key.
-   */
-  public KeyColor getColor() {
-    return color;
-  }
-
-  /**
-   * Indicates whether the tile is walkable.
-   *
-   * @return true, as key tiles can be walked over.
-   */
-  @Override
-  public boolean isWalkable() {
-    return true;
-  }
-
-  /**
-   * Returns the type of this tile.
-   *
-   * @return TileType.KEY
-   */
-  @Override
-  public TileType getTileType() {
-    return TileType.KEY;
+public record KeyTile(boolean collected, Keys key) implements Tile {
+  public KeyTile(Keys key) {
+    this(false, key);
   }
 
   @Override
-  public void onEntry(Chap chap, Maze maze) {
-    chap.collectKey(color);
-    maze.setTile(chap.getPosition(), new EmptyTile());
+  public KeyTile switchState() {
+    return new KeyTile(true, key);
+  }
+
+  @Override
+  public TileEffect stepOn(List<Keys> keys, int treasuresCollected) {
+    return !collected ? TileEffect.collectKey(key) : TileEffect.NONE;
   }
 }

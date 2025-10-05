@@ -19,13 +19,13 @@ public class AppStateManager {
   private Runnable cleanup = () -> {};
 
   /** The panel that owns the state instance. */
-  private AppPanel panel;
+  private final AppPanel panel;
 
   /** The current level */
   private String level;
 
   /** The game state */
-  private AppGameState state;
+  private AppController controller;
 
   /**
    * Constructs an AppStateManager for the given panel.
@@ -46,14 +46,14 @@ public class AppStateManager {
     return level;
   }
 
-  /** Return the game state */
-  public AppGameState state() {
-    return state;
+  /** Return the game model */
+  public AppController controller() {
+    return controller;
   }
 
   /** Set the game state */
-  public void state(AppGameState state) {
-    this.state = state;
+  public void controller(AppController model) {
+    this.controller = model;
   }
 
   /**

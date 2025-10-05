@@ -7,21 +7,26 @@ import java.util.Map;
 import javax.swing.SwingUtilities;
 
 /**
- * Abstract class for handling key events with optional modifier support. Supports one active key at
- * a time.
+ * Handles key events with optional modifier support. Executes Runnables assigned via {@link
+ * #setAction(int, Runnable, Runnable)} when keys are pressed or released.
  */
 public class KeyStrokes implements KeyListener {
+
+  /** Maps key codes to actions executed when the key is pressed. */
   private final Map<Integer, Runnable> actionsPressed = new HashMap<>();
+
+  /** Maps key codes to actions executed when the key is released. */
   private final Map<Integer, Runnable> actionsReleased = new HashMap<>();
-  private final Map<Integer, Integer> modifiers = new HashMap<>(); // stores required modifiers
-  private int activeKey = -1; // -1 means no key is active
+
+  /** Maps key codes to required modifier masks (e.g., CTRL_DOWN_MASK). */
+  private final Map<Integer, Integer> modifiers = new HashMap<>();
 
   /**
-   * Sets a key action with no modifier.
+   * Sets a key action without a modifier.
    *
-   * @param keyCode the key code
-   * @param onPressed action to run when pressed
-   * @param onReleased action to run when released
+   * @param keyCode the key code (e.g., KeyEvent.VK_UP)
+   * @param onPressed Runnable to execute when the key is pressed
+   * @param onReleased Runnable to execute when the key is released
    */
   public void setAction(int keyCode, Runnable onPressed, Runnable onReleased) {
     actionsPressed.put(keyCode, onPressed);
@@ -32,9 +37,9 @@ public class KeyStrokes implements KeyListener {
    * Sets a key action with a required modifier (e.g., CTRL_DOWN_MASK).
    *
    * @param keyCode the key code
-   * @param modifierCode the modifier mask required
-   * @param onPressed action to run when pressed
-   * @param onReleased action to run when released
+   * @param modifierCode the modifier mask required for the action
+   * @param onPressed Runnable to execute when the key is pressed
+   * @param onReleased Runnable to execute when the key is released
    */
   public void setAction(int keyCode, int modifierCode, Runnable onPressed, Runnable onReleased) {
     actionsPressed.put(keyCode, onPressed);
@@ -44,29 +49,34 @@ public class KeyStrokes implements KeyListener {
 
   @Override
   public void keyTyped(KeyEvent e) {
-    /* not used */
+    // Not used
   }
 
+  /**
+   * Executes the "onPressed" Runnable for the pressed key, if any, and if required modifiers match.
+   *
+   * @param e the KeyEvent
+   */
   @Override
   public void keyPressed(KeyEvent e) {
     assert SwingUtilities.isEventDispatchThread();
-    // only allow one key at a time
-    if (activeKey == -1) {
-      activeKey = e.getKeyCode();
-      int requiredMod = modifiers.getOrDefault(activeKey, 0);
-      // only run if required modifier is held (or no modifier required)
-      if ((e.getModifiersEx() & requiredMod) == requiredMod) {
-        actionsPressed.getOrDefault(activeKey, () -> {}).run();
-      }
+
+    int key = e.getKeyCode();
+    int requiredMod = modifiers.getOrDefault(key, 0);
+    if ((e.getModifiersEx() & requiredMod) == requiredMod) {
+      actionsPressed.getOrDefault(key, () -> {}).run();
     }
   }
 
+  /**
+   * Executes the "onReleased" Runnable for the released key, if any.
+   *
+   * @param e the KeyEvent
+   */
   @Override
   public void keyReleased(KeyEvent e) {
     assert SwingUtilities.isEventDispatchThread();
-    if (activeKey == e.getKeyCode()) {
-      activeKey = -1;
-      actionsReleased.getOrDefault(e.getKeyCode(), () -> {}).run();
-    }
+
+    actionsReleased.getOrDefault(e.getKeyCode(), () -> {}).run();
   }
 }

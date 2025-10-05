@@ -113,7 +113,6 @@ public class Recorder {
     System.out.println("Successfully written to " + identifier);
   }
 
-
   /**
    * Loads a past replay.
    *

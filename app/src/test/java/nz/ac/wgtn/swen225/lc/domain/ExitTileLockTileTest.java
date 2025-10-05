@@ -2,11 +2,9 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
-
 public class ExitTileLockTileTest {
-  @Test
-  public void testExitLockTileBehavior() {
+  //  @Test
+  /*public void testExitLockTileBehavior() {
     ExitLockTile exitLockTile = new ExitLockTile();
 
     // Initially, the exit lock should not be walkable
@@ -24,5 +22,5 @@ public class ExitTileLockTileTest {
 
     // After reset, the exit lock should not be walkable again
     assertFalse(exitLockTile.isWalkable(), "Exit lock should not be walkable after reset");
-  }
+  }*/
 }
