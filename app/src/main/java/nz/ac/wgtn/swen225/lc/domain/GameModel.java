@@ -5,23 +5,23 @@ import java.util.EnumSet;
 import java.util.List;
 
 public class GameModel {
-  private final GameState gameState;
-  private Direction dir = Direction.DOWN;
+  private final GameState startState;
+  private Direction dir = Direction.NONE;
+  private Direction validDir = Direction.DOWN;
 
-  public GameState gameState() {
-    return gameState;
+  public GameState startState() {
+    return startState;
   }
 
   public void setDirection(Direction dir) {
     this.dir = dir;
+    if (dir != Direction.NONE) {
+      validDir = dir;
+    }
   }
 
   public GameModel(Maze maze, List<Actor> actors) {
-    gameState = new GameState(maze, actors, EnumSet.noneOf(Keys.class), dir, 0);
-  }
-
-  public GameState tick() {
-    return nextState(gameState);
+    startState = new GameState(maze, actors, EnumSet.noneOf(Keys.class), validDir, 0);
   }
 
   public GameState nextState(GameState old) {
@@ -32,23 +32,33 @@ public class GameModel {
 
     Chap chap = old.getChap();
 
+    // Determine next position based on current direction
     Point nextPos =
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
     Tile nextTile = nextTile(maze, nextPos, chap.position());
-    Point stepPos = step(chap, nextTile, nextPos);
 
-    // Command pattern tile effect
+    // Step on tile to apply effects (collect keys/treasures)
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
     if (effect.keyCollected() != null) keys.add(effect.keyCollected());
 
-    Maze newMaze = changeMaze(nextTile, maze, keys, treasures);
+    // Immediately update maze (unlock doors, collect treasures/keys)
+    Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
+
+    // fetch the tile at nextPos after maze update
+    Tile updatedTile = updatedMaze.tile(nextPos);
+
+    // Determine Chap's new position based on updated tile walkability
+    Point stepPos = step(chap, updatedTile, nextPos);
+
+    // Move actors (Chap and others)
     List<Actor> newActors = moveActors(actors, stepPos);
 
-    // Consume key if all corresponding doors open.
-    consumeKey(newMaze, keys);
+    // Remove keys that are no longer needed (all corresponding doors unlocked)
+    consumeKey(updatedMaze, keys);
 
-    return new GameState(newMaze, newActors, keys, dir, treasures);
+    // Return new GameState
+    return new GameState(updatedMaze, newActors, keys, validDir, treasures);
   }
 
   private Tile nextTile(Maze maze, Point pos, Point chapPos) {
@@ -97,9 +107,9 @@ public class GameModel {
 
   private Tile changeTile(Tile tile, Tile nextTile, EnumSet<Keys> keys, int treasures) {
     return switch (tile) {
-      case LockedDoorTile l when tile.equals(nextTile) && keys.contains(l.key()) -> l.switchState();
-      case ExitLockTile e when treasures >= e.treasureAmount() -> e.switchState();
-      default -> tile.switchState();
+      case LockedDoorTile l -> (tile == nextTile && keys.contains(l.key())) ? l.switchState() : l;
+      case ExitLockTile e -> (treasures >= e.treasureAmount()) ? e.switchState() : e;
+      default -> tile == nextTile ? tile.switchState() : tile;
     };
   }
 }

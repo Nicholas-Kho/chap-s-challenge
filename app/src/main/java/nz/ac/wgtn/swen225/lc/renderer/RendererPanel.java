@@ -24,7 +24,7 @@ import nz.ac.wgtn.swen225.lc.domain.*;
 public class RendererPanel extends JPanel {
 
   /** The current Game State */
-  private final GameState state;
+  private GameState state;
 
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
@@ -73,7 +73,15 @@ public class RendererPanel extends JPanel {
       for (int c = startCol; c < endCol; c++) {
         Tile t = grid.get(r).get(c);
 
-        ImageIcon tileIcon = TileIcons.getIcon(t);
+        // Replace collected/used tiles with EmptyTile
+        Tile renderTile = t;
+        if ((t instanceof TreasureTile treasure && treasure.collected())
+            || (t instanceof KeyTile keyTile && keyTile.collected())
+            || (t instanceof LockedDoorTile door && !door.locked())) {
+          renderTile = new EmptyTile();
+        }
+
+        ImageIcon tileIcon = TileIcons.getIcon(renderTile);
         final ImageIcon finalTileIcon = tileIcon;
         final int row = r;
         final int col = c;
@@ -83,10 +91,8 @@ public class RendererPanel extends JPanel {
               @Override
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // Draw tile icon
                 g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
 
-                // Draw Chap dynamically if he's on this tile
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
                   ImageIcon chapIcon = TileIcons.getChapIcon(state.direction());
@@ -108,8 +114,11 @@ public class RendererPanel extends JPanel {
    * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
    *
    * <p>This method simply calls {@link #renderTiles()} to redraw all visible tiles and Chap.
+   *
+   * @param state Set the current state to render
    */
-  public void refresh() {
+  public void refresh(GameState state) {
+    this.state = state;
     renderTiles();
   }
 }

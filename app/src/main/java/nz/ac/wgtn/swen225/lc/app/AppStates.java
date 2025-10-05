@@ -30,22 +30,23 @@ public enum AppStates {
         AppController controller = m.controller();
         GameModel model = controller.model();
 
-        Timer timer =
+        Timer tickTimer =
             new Timer(
-                34,
+                150,
                 _ -> {
-                  model.tick();
+                  controller.tick();
                 });
 
+        Runnable none = () -> model.setDirection(Direction.NONE);
         KeyStrokes keys =
             new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), () -> {});
-                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), () -> {});
-                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), () -> {});
-                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), () -> {});
-                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, () -> {});
+                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
+                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
+                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
+                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
+                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
               }
             };
 
@@ -54,18 +55,19 @@ public enum AppStates {
               m.panel().add(controller.timerLabel());
               m.panel().add(controller.panel());
               m.panel().add(bg);
-              m.panel().addKeyListener(keys);
               controller.timer().start();
-              timer.start();
-              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+              tickTimer.start();
+              m.panel().addKeyListener(keys);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
             },
             () -> {
               m.panel().remove(controller.timerLabel());
               m.panel().remove(controller.panel());
               m.panel().remove(bg);
-              m.panel().removeKeyListener(keys);
               controller.timer().stop();
-              timer.stop();
+              tickTimer.stop();
+              m.panel().removeKeyListener(keys);
             });
       }),
 

@@ -12,7 +12,8 @@ import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class AppController {
 
-  private final GameModel model;
+  private GameModel model;
+  private GameState state;
   private final RendererPanel panel;
   private final Recorder recorder = new Recorder(1, new TimerMock());
   private final JLabel timerLabel;
@@ -20,6 +21,10 @@ public class AppController {
 
   public GameModel model() {
     return model;
+  }
+
+  public GameState state() {
+    return state;
   }
 
   public RendererPanel panel() {
@@ -42,8 +47,9 @@ public class AppController {
     final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
 
     model = new GameModel(new Maze(grid), List.of(new Chap(new Point(8, 8))));
+    state = model.startState();
 
-    panel = new RendererPanel(grid, model.getChap());
+    panel = new RendererPanel(state);
     panel.setSize(800, 800);
 
     timerLabel = new JLabel("60s");
@@ -62,8 +68,8 @@ public class AppController {
   }
 
   public void tick() {
-    model.tick();
-    recorder.recordMove(model.gameState().maze(), 0, model.getChap());
-    panel.refresh();
+    state = model.nextState(state);
+    panel.refresh(state);
+    recorder.recordMove(state.maze(), 0, state.getChap());
   }
 }
