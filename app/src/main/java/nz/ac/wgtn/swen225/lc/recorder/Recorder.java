@@ -4,12 +4,7 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-
-interface GameStateMock {
-  // Remove once actual gameState has been implemented
-}
-
-record MockState(int health, double score, String name, int level) implements GameStateMock {}
+import java.util.Scanner;
 
 /**
  * Recorder class that allows for storing and loading gameStates.
@@ -50,7 +45,7 @@ public class Recorder<T> {
    */
   public Recorder(
       int identifier, TimerMock timer, SerializationStrategy serializer, Type listType) {
-    this.identifier = identifier;
+    this.identifier = generateIdentifier();
     this.timer = timer;
     this.serializer = serializer;
     this.listType = listType;
@@ -58,8 +53,37 @@ public class Recorder<T> {
     assert timer != null;
   }
 
-  public boolean generateIdentifier() {
-    throw new Error("To do");
+  /**
+   * Checks identifier.txt for the next unique identifier that may be used. If the file does not
+   * exist, create it and start at 1.
+   *
+   * @return
+   */
+  public int generateIdentifier() {
+    File file = new File("identifier.txt");
+    int number = 0;
+
+    try {
+      if (!file.exists()) {
+        file.createNewFile();
+        try (FileWriter writer = new FileWriter(file)) {
+          writer.write(1);
+        }
+      }
+      try (Scanner scanner = new Scanner(file)) {
+        if (scanner.hasNextInt()) {
+          number = scanner.nextInt();
+        }
+      }
+      number++;
+      try (FileWriter writer = new FileWriter(file, false)) {
+        writer.write(Integer.toString(number));
+      }
+    } catch (IOException e) {
+      throw new IllegalArgumentException("Error while getting identifier");
+    }
+    System.out.println("Identifier " + number + " chosen");
+    return number;
   }
 
   /**

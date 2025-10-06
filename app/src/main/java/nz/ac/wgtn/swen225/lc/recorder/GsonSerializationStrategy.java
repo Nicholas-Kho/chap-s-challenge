@@ -8,7 +8,13 @@ import java.io.Reader;
 import java.io.Writer;
 import java.lang.reflect.Type;
 
-/** Accepts arbitrary RuntimeTypeAdapterFactory adapters during initialization. */
+/**
+ * Accepts arbitrary RuntimeTypeAdapterFactory adapters during initialization.
+ *
+ * <p>Extends SerializationStrategy.
+ *
+ * @author Nick Kho 300664178
+ */
 public class GsonSerializationStrategy implements SerializationStrategy {
   private final Gson gson;
 
