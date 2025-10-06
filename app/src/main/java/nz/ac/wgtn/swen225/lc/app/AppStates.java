@@ -47,6 +47,13 @@ public enum AppStates {
                 setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
                 setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
                 setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
+                setAction(
+                    KeyEvent.VK_2,
+                    () -> {
+                      controller.recorder().readJsonHistory("1.json");
+                      controller.loadState(999);
+                    },
+                    none);
               }
             };
 
