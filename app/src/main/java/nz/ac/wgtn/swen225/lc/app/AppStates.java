@@ -37,7 +37,7 @@ public enum AppStates {
                   controller.tick();
                 });
 
-        Runnable none = () -> model.setDirection(Direction.NONE);
+        Runnable none = () -> controller.model().setDirection(Direction.NONE);
         KeyStrokes keys =
             new KeyStrokes() {
               {
