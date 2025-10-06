@@ -16,8 +16,8 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  * <p>The panel shows a fixed {@link #VIEW_SIZE}x{@link #VIEW_SIZE} viewport centered on Chap. Tiles
  * outside this viewport are not rendered.
  *
- * <p>Icons are provided by the {@link TileIcons} utility class and are automatically scaled to fit
- * each JLabel.
+ * <p>Icons are provided by the {@link IconsManager} utility class and are automatically scaled to
+ * fit each JLabel.
  *
  * @author Laurie Rolfe
  */
@@ -84,7 +84,7 @@ public class RendererPanel extends JPanel {
           renderTile = new EmptyTile();
         }
 
-        ImageIcon tileIcon = TileIcons.getIcon(renderTile);
+        ImageIcon tileIcon = IconsManager.getIcon(renderTile);
         final ImageIcon finalTileIcon = tileIcon;
         final int row = r;
         final int col = c;
@@ -98,7 +98,7 @@ public class RendererPanel extends JPanel {
 
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
-                  ImageIcon chapIcon = TileIcons.getChapIcon(state.direction());
+                  ImageIcon chapIcon = IconsManager.getChapIcon(state.direction());
                   g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
               }
@@ -120,7 +120,7 @@ public class RendererPanel extends JPanel {
     Chap newChap = newState.getChap();
 
     if (!oldChap.position().equals(newChap.position())) {
-      SoundEffects.play("move.wav");
+      SoundManager.play("move.wav");
     }
 
     List<List<Tile>> oldGrid = oldState.maze().tiles();
@@ -137,32 +137,32 @@ public class RendererPanel extends JPanel {
         if (newTile instanceof TreasureTile newTreasure
             && newTreasure.collected()
             && !(oldTile instanceof TreasureTile oldTreasure && oldTreasure.collected())) {
-          SoundEffects.play("treasure_collect.wav");
+          SoundManager.play("treasure_collect.wav");
         }
 
         if (newTile instanceof KeyTile newKey
             && newKey.collected()
             && !(oldTile instanceof KeyTile oldKey && oldKey.collected())) {
-          SoundEffects.play("key_pickup.wav");
+          SoundManager.play("key_pickup.wav");
         }
 
         if (newTile instanceof LockedDoorTile newDoor
             && !newDoor.locked()
             && oldTile instanceof LockedDoorTile oldDoor
             && oldDoor.locked()) {
-          SoundEffects.play("door_unlock.wav");
+          SoundManager.play("door_unlock.wav");
         }
 
         if (newTile instanceof ExitLockTile newExit
             && newExit.open()
             && oldTile instanceof ExitLockTile oldExit
             && !oldExit.open()) {
-          SoundEffects.play("exit_unlock.wav");
+          SoundManager.play("exit_unlock.wav");
         }
 
         Tile chapTile = newGrid.get(newChap.position().y).get(newChap.position().x);
         if (chapTile instanceof ExitTile && !exitSoundPlayed) {
-          SoundEffects.play("exit_reached.wav");
+          SoundManager.play("exit_reached.wav");
           exitSoundPlayed = true;
         }
       }

@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.sound.sampled.*;
 
-public class SoundEffects {
+public class SoundManager {
 
   private static final Map<String, Clip> clipCache = new ConcurrentHashMap<>();
 
-  private SoundEffects() {}
+  private SoundManager() {}
 
   public static void play(String fileName) {
     new Thread(() -> playInternal(fileName), "SoundEffect-" + fileName).start();
@@ -18,7 +18,7 @@ public class SoundEffects {
 
   private static void playInternal(String fileName) {
     try {
-      Clip clip = clipCache.computeIfAbsent(fileName, SoundEffects::loadClip);
+      Clip clip = clipCache.computeIfAbsent(fileName, SoundManager::loadClip);
 
       if (clip.isRunning()) clip.stop();
       clip.setFramePosition(0);
@@ -32,7 +32,7 @@ public class SoundEffects {
 
   private static Clip loadClip(String fileName) {
     String path = "renderer/sounds/" + fileName;
-    URL url = SoundEffects.class.getClassLoader().getResource(path);
+    URL url = SoundManager.class.getClassLoader().getResource(path);
     if (url == null) {
       throw new IllegalArgumentException("Missing sound resource: " + path);
     }
