@@ -26,7 +26,7 @@ public class RendererPanel extends JPanel {
   /** The current Game State */
   private GameState state;
 
-  private boolean exitSoundPlayed = false;
+  private final SoundEventDetector soundEventDetector = new SoundEventDetector();
 
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
@@ -113,62 +113,6 @@ public class RendererPanel extends JPanel {
     repaint();
   }
 
-  private void detectSoundEvents(GameState oldState, GameState newState) {
-    if (oldState == null || newState == null) return;
-
-    Chap oldChap = oldState.getChap();
-    Chap newChap = newState.getChap();
-
-    if (!oldChap.position().equals(newChap.position())) {
-      SoundManager.play("move.wav");
-    }
-
-    List<List<Tile>> oldGrid = oldState.maze().tiles();
-    List<List<Tile>> newGrid = newState.maze().tiles();
-
-    int rows = newGrid.size();
-    int cols = newGrid.get(0).size();
-
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        Tile oldTile = oldGrid.get(r).get(c);
-        Tile newTile = newGrid.get(r).get(c);
-
-        if (newTile instanceof TreasureTile newTreasure
-            && newTreasure.collected()
-            && !(oldTile instanceof TreasureTile oldTreasure && oldTreasure.collected())) {
-          SoundManager.play("treasure_collect.wav");
-        }
-
-        if (newTile instanceof KeyTile newKey
-            && newKey.collected()
-            && !(oldTile instanceof KeyTile oldKey && oldKey.collected())) {
-          SoundManager.play("key_pickup.wav");
-        }
-
-        if (newTile instanceof LockedDoorTile newDoor
-            && !newDoor.locked()
-            && oldTile instanceof LockedDoorTile oldDoor
-            && oldDoor.locked()) {
-          SoundManager.play("door_unlock.wav");
-        }
-
-        if (newTile instanceof ExitLockTile newExit
-            && newExit.open()
-            && oldTile instanceof ExitLockTile oldExit
-            && !oldExit.open()) {
-          SoundManager.play("exit_unlock.wav");
-        }
-
-        Tile chapTile = newGrid.get(newChap.position().y).get(newChap.position().x);
-        if (chapTile instanceof ExitTile && !exitSoundPlayed) {
-          SoundManager.play("exit_reached.wav");
-          exitSoundPlayed = true;
-        }
-      }
-    }
-  }
-
   /**
    * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
    *
@@ -177,7 +121,7 @@ public class RendererPanel extends JPanel {
    * @param state Set the current state to render
    */
   public void refresh(GameState newState) {
-    detectSoundEvents(this.state, newState);
+    soundEventDetector.detect(this.state, newState);
     this.state = newState;
     renderTiles();
   }
