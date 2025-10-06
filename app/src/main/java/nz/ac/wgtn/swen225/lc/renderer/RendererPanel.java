@@ -111,6 +111,22 @@ public class RendererPanel extends JPanel {
     repaint();
   }
 
+  private void detectSoundEvents(GameState oldState, GameState newState) {
+    if (oldState == null || newState == null) return;
+
+    Chap oldChap = oldState.getChap();
+    Chap newChap = newState.getChap();
+
+    if (!oldChap.position().equals(newChap.position())) {
+      SoundEffects.play("move.wav");
+    }
+
+    Tile newChapTile = newState.maze().tiles().get(newChap.position().y).get(newChap.position().x);
+    if (newChapTile instanceof ExitTile) {
+      SoundEffects.play("exit_reached.wav");
+    }
+  }
+
   /**
    * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
    *
@@ -118,8 +134,9 @@ public class RendererPanel extends JPanel {
    *
    * @param state Set the current state to render
    */
-  public void refresh(GameState state) {
-    this.state = state;
+  public void refresh(GameState newState) {
+    detectSoundEvents(this.state, newState);
+    this.state = newState;
     renderTiles();
   }
 }
