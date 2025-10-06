@@ -1,11 +1,9 @@
 package nz.ac.wgtn.swen225.lc.recorder;
 
-import java.awt.*;
 import java.io.*;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import nz.ac.wgtn.swen225.lc.domain.*;
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -64,9 +62,6 @@ public class Recorder<T> {
    * Records the state of the maze along with a tick timestamp into the replay.
    *
    * <p>To be called from the App module whenever a move is made to be saved under the replay.
-   *
-   * @param maze
-   * @param tick
    */
   public void recordMove(T move) {
     moveHistory.add(move);
