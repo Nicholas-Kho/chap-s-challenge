@@ -95,8 +95,11 @@ public class AppController {
     Move latest = recorder.fetchMove(tick);
     GameState tempState =
         new GameState(
-            latest.maze(), state.actors(), state.keys(), state.direction(), state.treasures());
-    // state = tempState;
+            latest.maze(),
+            List.of(latest.chap()),
+            state.keys(),
+            state.direction(),
+            state.treasures());
     model = new GameModel(latest.maze(), List.of(latest.chap()));
     state = tempState;
     SwingUtilities.invokeLater(
@@ -104,7 +107,5 @@ public class AppController {
           panel.refresh(state);
           panel.repaint();
         });
-    // state = model.nextState(tempState);
-    // panel.refresh(state);
   }
 }

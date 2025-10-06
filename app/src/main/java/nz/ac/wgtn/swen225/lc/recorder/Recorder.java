@@ -58,6 +58,10 @@ public class Recorder<T> {
     assert timer != null;
   }
 
+  public boolean generateIdentifier() {
+    throw new Error("To do");
+  }
+
   /**
    * Records the state of the maze along with a tick timestamp into the replay.
    *
