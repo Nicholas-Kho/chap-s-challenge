@@ -1,16 +1,11 @@
 package nz.ac.wgtn.swen225.lc.recorder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import java.awt.*;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.*;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import nz.ac.wgtn.swen225.lc.domain.*;
-import nz.ac.wgtn.swen225.lc.domain.EmptyTile;
 
 interface GameStateMock {
   // Remove once actual gameState has been implemented
@@ -39,22 +34,12 @@ record MockState(int health, double score, String name, int level) implements Ga
  */
 public class Recorder<T> {
 
-  private ArrayList<GameStateMock> history = new ArrayList<>(); // Update to real game state
-
   private int cursor;
-  private ArrayList<Move> moveHistory = new ArrayList<>();
-  private int identifier = 1;
-  private TimerMock timer;
-  public RuntimeTypeAdapterFactory<Tile> tileAdapter =
-      RuntimeTypeAdapterFactory.of(Tile.class, "type")
-          .registerSubtype(TreasureTile.class, "TreasureTile")
-          .registerSubtype(WallTile.class, "WallTile")
-          .registerSubtype(EmptyTile.class, "EmptyTile")
-          .registerSubtype(ExitLockTile.class, "ExitLockTile")
-          .registerSubtype(InfoTile.class, "InfoTile")
-          .registerSubtype(KeyTile.class, "KeyTile")
-          .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
-          .registerSubtype(ExitTile.class, "ExitTile");
+  private final ArrayList<T> moveHistory = new ArrayList<>();
+  private final int identifier;
+  private final TimerMock timer;
+  private final SerializationStrategy serializer;
+  private final Type listType;
 
   /**
    * Constructor
@@ -65,9 +50,12 @@ public class Recorder<T> {
    * @param identifier
    * @param timer
    */
-  public Recorder(int identifier, TimerMock timer) {
+  public Recorder(
+      int identifier, TimerMock timer, SerializationStrategy serializer, Type listType) {
     this.identifier = identifier;
     this.timer = timer;
+    this.serializer = serializer;
+    this.listType = listType;
 
     assert timer != null;
   }
@@ -80,11 +68,11 @@ public class Recorder<T> {
    * @param maze
    * @param tick
    */
-  public void recordMove(Maze maze, int tick, Chap chap) {
-    moveHistory.add(new Move(chap, maze, tick));
+  public void recordMove(T move) {
+    moveHistory.add(move);
   }
 
-  public Move fetchMove(int tick) {
+  public T fetchMove(int tick) {
     // Note: currently for testing, just retrieve the latest move.
     return moveHistory.getLast();
   }
@@ -96,7 +84,6 @@ public class Recorder<T> {
    * `replay` directory with the recorder's unique identifier.
    */
   public void writeCurrentMoveHistory() {
-    Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
 
     // Ensure the directory exists
     File dir = new File("replays");
@@ -107,11 +94,10 @@ public class Recorder<T> {
       }
     }
 
-    try (FileWriter writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
-      gson.toJson(moveHistory, writer);
-    } catch (java.io.IOException e) {
-      e.printStackTrace();
-      throw new IllegalArgumentException("writeCurrentMoveHistory: Error whilst writing to file");
+    try (Writer writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
+      serializer.toJson(moveHistory, writer, listType);
+    } catch (IOException e) {
+      throw new IllegalArgumentException("writeCurrentMoveHistoryL Error whilst writing to file");
     }
 
     System.out.println("Successfully written to " + identifier);
@@ -127,12 +113,16 @@ public class Recorder<T> {
    */
   public void readJsonHistory(String path) {
     moveHistory.clear();
-    Gson gson = new GsonBuilder().registerTypeAdapterFactory(tileAdapter).create();
-    try (FileReader reader = new FileReader("replays/" + path)) {
-      moveHistory = gson.fromJson(reader, new TypeToken<List<Move>>() {}.getType());
-    } catch (java.io.IOException e) {
+
+    try (Reader reader = new FileReader("replays/" + path)) {
+      List<T> loaded = (List<T>) serializer.fromJson(reader, listType);
+      if (loaded != null) {
+        moveHistory.addAll(loaded);
+      }
+    } catch (IOException e) {
       throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
     }
+
     System.out.println("Successfully read replay from " + path);
   }
 }

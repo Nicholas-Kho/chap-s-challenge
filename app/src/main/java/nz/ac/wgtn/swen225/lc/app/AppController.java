@@ -2,13 +2,12 @@ package nz.ac.wgtn.swen225.lc.app;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.lang.reflect.Type;
 import java.util.List;
 import javax.swing.*;
 import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
-import nz.ac.wgtn.swen225.lc.recorder.Move;
-import nz.ac.wgtn.swen225.lc.recorder.Recorder;
-import nz.ac.wgtn.swen225.lc.recorder.TimerMock;
+import nz.ac.wgtn.swen225.lc.recorder.*;
 import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class AppController {
@@ -16,7 +15,7 @@ public class AppController {
   private GameModel model;
   private GameState state;
   private final RendererPanel panel;
-  private final Recorder recorder = new Recorder(1, new TimerMock());
+  private final Recorder<Move> recorder;
   private final JLabel timerLabel;
   private final AppTimer timer;
 
@@ -47,6 +46,22 @@ public class AppController {
   public AppController(final AppStateManager manager, final String level) {
     final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
 
+    /* Initialize the Recorder */
+    RuntimeTypeAdapterFactory<Tile> tileAdapter =
+        RuntimeTypeAdapterFactory.of(Tile.class, "type")
+            .registerSubtype(TreasureTile.class, "TreasureTile")
+            .registerSubtype(WallTile.class, "WallTile")
+            .registerSubtype(EmptyTile.class, "EmptyTile")
+            .registerSubtype(ExitLockTile.class, "ExitLockTile")
+            .registerSubtype(InfoTile.class, "InfoTile")
+            .registerSubtype(KeyTile.class, "KeyTile")
+            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+            .registerSubtype(ExitTile.class, "ExitTile");
+
+    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
+    Type moveListType = new com.google.gson.reflect.TypeToken<List<Move>>() {}.getType();
+    recorder = new Recorder<>(1, new TimerMock(), serializer, moveListType);
+
     model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
     state = model.startState();
 
@@ -71,7 +86,7 @@ public class AppController {
   public void tick() {
     state = model.nextState(state);
     panel.refresh(state);
-    recorder.recordMove(state.maze(), 0, state.getChap());
+    recorder.recordMove(new Move(state.getChap(), state.maze(), 0));
   }
 
   public void loadState(int tick) {
