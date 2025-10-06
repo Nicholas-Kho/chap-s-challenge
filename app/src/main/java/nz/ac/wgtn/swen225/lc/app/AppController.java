@@ -18,6 +18,7 @@ public class AppController {
   private final Recorder<Move> recorder;
   private final JLabel timerLabel;
   private final AppTimer timer;
+  private int offset = 0;
 
   public GameModel model() {
     return model;
@@ -89,10 +90,20 @@ public class AppController {
     recorder.recordMove(new Move(state.getChap(), state.maze(), 0));
   }
 
+  public void incrementOffset() {
+    offset++;
+    loadState(0);
+  }
+
+  public void decrementOffset() {
+    offset -= 1;
+    loadState(0);
+  }
+
   public void loadState(int tick) {
     // Note: just loads the latest move from the chosen history for development purposes (1.json).
     System.out.println("AppController.java: Attempted to load state (recorder)");
-    Move latest = recorder.fetchMove(tick);
+    Move latest = recorder.fetchMove(offset);
     GameState tempState =
         new GameState(
             latest.maze(),

@@ -35,7 +35,7 @@ public class Recorder<T> {
   private final Type listType;
 
   /**
-   * Constructor
+   * Constructor for Recorder
    *
    * <p>The recorder object must be initialized with an identifier for the replay and a reference to
    * the timer.
@@ -57,9 +57,12 @@ public class Recorder<T> {
    * Checks identifier.txt for the next unique identifier that may be used. If the file does not
    * exist, create it and start at 1.
    *
+   * <p>Used in the constructor to generate a unique identifier for this recorder. The filename will
+   * be saved under this identifier.
+   *
    * @return
    */
-  public int generateIdentifier() {
+  private int generateIdentifier() {
     File file = new File("identifier.txt");
     int number = 0;
 
@@ -86,6 +89,11 @@ public class Recorder<T> {
     return number;
   }
 
+  /** Fetch the total number of moves currently in the replay. */
+  public int totalMoves() {
+    return moveHistory.size();
+  }
+
   /**
    * Records the state of the maze along with a tick timestamp into the replay.
    *
@@ -95,9 +103,23 @@ public class Recorder<T> {
     moveHistory.add(move);
   }
 
+  /**
+   * Given a tick, fetch the corresponding move.
+   *
+   * @param tick
+   * @return
+   */
   public T fetchMove(int tick) {
-    // Note: currently for testing, just retrieve the latest move.
-    return moveHistory.getLast();
+    return moveHistory.get(moveHistory.size() - (tick + 1));
+  }
+
+  /**
+   * Getter for the recorder's identifier
+   *
+   * @return
+   */
+  public int identifier() {
+    return identifier;
   }
 
   /**

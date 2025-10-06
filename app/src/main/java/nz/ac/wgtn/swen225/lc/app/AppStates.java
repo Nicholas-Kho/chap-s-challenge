@@ -56,10 +56,14 @@ public enum AppStates {
                 setAction(
                     KeyEvent.VK_2,
                     () -> {
-                      controller.recorder().readJsonHistory("1.json");
-                      controller.loadState(999);
+                      controller
+                          .recorder()
+                          .readJsonHistory(controller.recorder().identifier() + ".json");
+                      controller.loadState(0);
                     },
                     none);
+                setAction(KeyEvent.VK_COMMA, controller::incrementOffset, none);
+                setAction(KeyEvent.VK_PERIOD, controller::decrementOffset, none);
               }
             };
 
