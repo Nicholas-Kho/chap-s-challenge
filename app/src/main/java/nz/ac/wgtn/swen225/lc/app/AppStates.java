@@ -43,10 +43,7 @@ public enum AppStates {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
                 setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
-                setAction(
-                    KeyEvent.VK_RIGHT,
-                    () -> controller.model().setDirection(Direction.RIGHT),
-                    none);
+                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
                 setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
                 setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
