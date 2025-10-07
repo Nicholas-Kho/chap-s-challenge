@@ -2,16 +2,13 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class InfoTileTest {
-  /*@Test
-  void testIsWalkable() {
-    InfoTile tile = new InfoTile("Hi there!");
-    assertTrue(tile.isWalkable(), "InfoTile should be walkable");
-  }
+import org.junit.jupiter.api.Test;
 
+public class InfoTileTest {
   @Test
-  void testGetTileType() {
-    InfoTile tile = new InfoTile("Hi there!");
-    assertEquals(TileType.INFO, tile.getTileType(), "InfoTile should return TileType.INFO");
-  }*/
+  public void testInfoTileIsWalkable() {
+    InfoTile infoTile = new InfoTile("Test Info");
+    // Verify that the InfoTile is walkable
+    assertTrue(infoTile.isWalkable());
+  }
 }

@@ -2,27 +2,20 @@ package nz.ac.wgtn.swen225.lc.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+
 public class TreasureTileTest {
-  /*@Test
-  void testIsWalkable() {
-    TreasureTile tile = new TreasureTile();
-    assertTrue(tile.isWalkable(), "TreasureTile should be walkable");
-  }
-
   @Test
-  void testGetTileType() {
-    TreasureTile tile = new TreasureTile();
-    assertEquals(
-        TileType.TREASURE, tile.getTileType(), "TreasureTile should return TileType.TREASURE");
+  public void testTreasureTile() {
+    TreasureTile treasureTile = new TreasureTile(false);
+
+    // Initially walkable
+    assertTrue(treasureTile.isWalkable(), "Treasure tile should be walkable");
+
+    // When switched, it should become collected
+    TreasureTile switchedTile = treasureTile.switchState();
+    assertNotEquals(
+        treasureTile, switchedTile, "Switching state should produce a new collected tile");
+    assertTrue(switchedTile.collected(), "Tile should now be collected");
   }
-
-  @Test
-  void testIsCollected() {
-    TreasureTile tile = new TreasureTile();
-    assertFalse(tile.isCollected(), "New TreasureTile should not be collected");
-
-    TreasureTile collectedTile = tile.collect();
-    assertTrue(collectedTile.isCollected(), "Collected TreasureTile should be marked as collected");
-    assertFalse(tile.isCollected(), "Original TreasureTile should remain uncollected");
-  }*/
 }
