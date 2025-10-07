@@ -103,6 +103,15 @@ public class AppStateManager {
   }
 
   /**
+   * Switches the app state to the extras screen.
+   *
+   * @see AppStates#EXTRAS
+   */
+  public void toExtras() {
+    changeState(AppStates.REPLAY);
+  }
+
+  /**
    * Switches the app state to the replay screen.
    *
    * @see AppStates#REPLAY

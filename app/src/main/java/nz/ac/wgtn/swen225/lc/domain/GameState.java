@@ -3,7 +3,12 @@ package nz.ac.wgtn.swen225.lc.domain;
 import java.util.List;
 
 public record GameState(
-    Maze maze, List<Actor> actors, List<Keys> keys, Direction direction, int treasures) {
+    Maze maze,
+    List<Actor> actors,
+    List<Keys> keys,
+    Direction direction,
+    Direction validDirection,
+    int treasures) {
   public Chap getChap() {
     return actors.stream()
         .filter(Chap.class::isInstance)
