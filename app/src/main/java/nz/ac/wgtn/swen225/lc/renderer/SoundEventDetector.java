@@ -3,16 +3,34 @@ package nz.ac.wgtn.swen225.lc.renderer;
 import java.util.List;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
+/**
+ * Detects sound-related event between two {@link GameState} instances.
+ *
+ * <p>This class compares the old and new states to determine when to play sound effects - such as
+ * collecting treasures, unlocking doors, or moving Chap.
+ *
+ * <p>It delegates sound playback to {@link SoundManager}.
+ */
 public class SoundEventDetector {
 
+  /** Tracks whether the exit sound has already been played to avoid repeats. */
   private boolean exitSoundPlayed = false;
 
+  /**
+   * Compares the old and new game states to detect triggered sound events.
+   *
+   * <p>Handles movement sounds, item pickups, and tile-based state changes.
+   *
+   * @param oldState The previous game state.
+   * @param newState The updated game state.
+   */
   public void detect(GameState oldState, GameState newState) {
     if (oldState == null || newState == null) return;
 
     Chap oldChap = oldState.getChap();
     Chap newChap = newState.getChap();
 
+    // Movement sound
     if (!oldChap.position().equals(newChap.position())) {
       SoundManager.play("move.wav");
     }
@@ -28,18 +46,21 @@ public class SoundEventDetector {
         Tile oldTile = oldGrid.get(r).get(c);
         Tile newTile = newGrid.get(r).get(c);
 
+        // Treasure collected
         if (newTile instanceof TreasureTile newTreasure
             && newTreasure.collected()
             && !(oldTile instanceof TreasureTile oldTreasure && oldTreasure.collected())) {
           SoundManager.play("treasure_collect.wav");
         }
 
+        // Key picked up
         if (newTile instanceof KeyTile newKey
             && newKey.collected()
             && !(oldTile instanceof KeyTile oldKey && oldKey.collected())) {
           SoundManager.play("key_pickup.wav");
         }
 
+        // Door unlocked
         if (newTile instanceof LockedDoorTile newDoor
             && !newDoor.locked()
             && oldTile instanceof LockedDoorTile oldDoor
@@ -47,6 +68,7 @@ public class SoundEventDetector {
           SoundManager.play("door_unlock.wav");
         }
 
+        // Exit lock opened
         if (newTile instanceof ExitLockTile newExit
             && newExit.open()
             && oldTile instanceof ExitLockTile oldExit
@@ -56,6 +78,7 @@ public class SoundEventDetector {
       }
     }
 
+    // Play exit sound when Chap reaches an exit tile (once)
     Tile chapTile = newGrid.get(newChap.position().y).get(newChap.position().x);
     if (chapTile instanceof ExitTile && !exitSoundPlayed) {
       SoundManager.play("exit_reached.wav");

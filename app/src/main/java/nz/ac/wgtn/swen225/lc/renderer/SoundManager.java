@@ -6,16 +6,41 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.sound.sampled.*;
 
+/**
+ * Utility class for managing and playing short sound effects.
+ *
+ * <p>Uses the {@link javax.sound.sampled} API to load and play .wav files in the {@code
+ * renderer/sounds/} resource directory. Sounds are cached after being loaded to avoid repeated file
+ * I/O.
+ *
+ * <p>Each sound effect is played in its own thread to prevent blocking the UI.
+ *
+ * @author Laurie Rolfe
+ */
 public class SoundManager {
 
+  /** Cache storing sound clips by filename. */
   private static final Map<String, Clip> clipCache = new ConcurrentHashMap<>();
 
+  /** Private constructor to prevent instantiation. */
   private SoundManager() {}
 
+  /**
+   * Plays a sound effect asynchronously.
+   *
+   * <p>If the sound is already playing, it will be restarted from the beginning.
+   *
+   * @param fileName The name of the sound file (e.g., {@code "move.wav"}).
+   */
   public static void play(String fileName) {
     new Thread(() -> playInternal(fileName), "SoundEffect-" + fileName).start();
   }
 
+  /**
+   * Internal method that handles clip retrieval and playback.
+   *
+   * @param fileName The sound file to play.
+   */
   private static void playInternal(String fileName) {
     try {
       Clip clip = clipCache.computeIfAbsent(fileName, SoundManager::loadClip);
@@ -30,6 +55,13 @@ public class SoundManager {
     }
   }
 
+  /**
+   * Loads a sound clip from the classpath and prepares it for playback.
+   *
+   * @param fileName The sound file to load.
+   * @return A {@link Clip} ready to be played.
+   * @throws RuntimeException If the sound cannot be played.
+   */
   private static Clip loadClip(String fileName) {
     String path = "renderer/sounds/" + fileName;
     URL url = SoundManager.class.getClassLoader().getResource(path);
@@ -46,6 +78,7 @@ public class SoundManager {
     }
   }
 
+  /** Stops all currently playing sound effects. */
   public static void stopAll() {
     clipCache
         .values()
@@ -55,6 +88,11 @@ public class SoundManager {
             });
   }
 
+  /**
+   * Disposes all loaded sound clips and clears the cache.
+   *
+   * <p>Should be called when closing the game to release audio resources.
+   */
   public static void dispose() {
     clipCache.values().forEach(Clip::close);
     clipCache.clear();

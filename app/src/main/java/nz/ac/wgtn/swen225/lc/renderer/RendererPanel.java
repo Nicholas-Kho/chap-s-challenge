@@ -6,18 +6,15 @@ import javax.swing.*;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
- * A Swing panel that renders a 2D grid of {@link Tile} objects along with the player character
- * (Chap).
+ * A Swing panel responsible for rendering a 2D grid of {@link Tile} objects along with Chap (the
+ * player character).
  *
- * <p>This class uses a {@link GridLayout} so that tiles automatically scale to fit the panel size.
- * Each {@link Tile} is displayed using a {@link JLabel} that draws a scaled icon for the tile. If
- * Chap occupies a tile, Chap's icon is drawn on top of the tile icon.
+ * <p>This panel displays a fixed-size viewport centered on chap and updates whenever the game state
+ * changes. It also integrates sound detection through {@link SoundEventDetector} to trigger sound
+ * effects for game actions.
  *
- * <p>The panel shows a fixed {@link #VIEW_SIZE}x{@link #VIEW_SIZE} viewport centered on Chap. Tiles
- * outside this viewport are not rendered.
- *
- * <p>Icons are provided by the {@link IconsManager} utility class and are automatically scaled to
- * fit each JLabel.
+ * <p>Each visible tile is represented by a {@link JLabel} with a scaled image provided by {@link
+ * IconsManager}. Chap's icon is drawn on top of the tile he occupies.
  *
  * @author Laurie Rolfe
  */
@@ -26,6 +23,7 @@ public class RendererPanel extends JPanel {
   /** The current Game State */
   private GameState state;
 
+  /** Handles detection and triggering of sound events between states. */
   private final SoundEventDetector soundEventDetector = new SoundEventDetector();
 
   /** Size of the viewport size, used for centering on Chap. */
@@ -116,7 +114,8 @@ public class RendererPanel extends JPanel {
   /**
    * Refreshed the viewport to reflect any changes in Chap's position or the tile grid.
    *
-   * <p>This method simply calls {@link #renderTiles()} to redraw all visible tiles and Chap.
+   * <p>Triggers sound effects for relevant events, updates the internal state, and re-renders the
+   * visible grid and Chap's new position.
    *
    * @param state Set the current state to render
    */
