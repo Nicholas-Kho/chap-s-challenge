@@ -113,8 +113,9 @@ public class Recorder<T> {
    * @return
    */
   public T fetchMove(int tick) {
-    System.out.println(moveHistory.size() - (tick + 1) + " out of " + moveHistory.size());
-    return moveHistory.get(moveHistory.size() - (tick + 1));
+    // System.out.println(moveHistory.size() - (tick + 1) + " out of " + moveHistory.size());
+    // return moveHistory.get(moveHistory.size() - (tick + 1));
+    return moveMap.get(tick);
   }
 
   /**
