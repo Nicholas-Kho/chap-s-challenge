@@ -1,6 +1,7 @@
 package nz.ac.wgtn.swen225.lc.renderer;
 
 import java.util.List;
+import javax.swing.ImageIcon;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
@@ -13,8 +14,23 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  */
 public class SoundEventDetector {
 
+  @FunctionalInterface
+  public interface DoorUnlockListener {
+    void onDoorUnlocked(int row, int col, ImageIcon fromIcon, ImageIcon toIcon);
+  }
+
+  private final DoorUnlockListener listener;
+
   /** Tracks whether the exit sound has already been played to avoid repeats. */
   private boolean exitSoundPlayed = false;
+
+  public SoundEventDetector() {
+    this(null);
+  }
+
+  public SoundEventDetector(DoorUnlockListener listener) {
+    this.listener = listener;
+  }
 
   /**
    * Compares the old and new game states to detect triggered sound events.
@@ -66,6 +82,12 @@ public class SoundEventDetector {
             && oldTile instanceof LockedDoorTile oldDoor
             && oldDoor.locked()) {
           SoundManager.play("door_unlock.wav");
+
+          if (listener != null) {
+            ImageIcon fromIcon = IconsManager.getIcon(oldTile);
+            ImageIcon toIcon = IconsManager.getIcon(newTile);
+            listener.onDoorUnlocked(r, c, fromIcon, toIcon);
+          }
         }
 
         // Exit lock opened

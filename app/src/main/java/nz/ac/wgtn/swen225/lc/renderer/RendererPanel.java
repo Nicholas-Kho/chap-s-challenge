@@ -24,7 +24,7 @@ public class RendererPanel extends JPanel {
   private GameState state;
 
   /** Handles detection and triggering of sound events between states. */
-  private final SoundEventDetector soundEventDetector = new SoundEventDetector();
+  private final SoundEventDetector soundEventDetector;
 
   private final AnimationManager animationManager = new AnimationManager();
 
@@ -45,6 +45,8 @@ public class RendererPanel extends JPanel {
   public RendererPanel(GameState state) {
     this.state = state;
     setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
+    setDoubleBuffered(true);
+    soundEventDetector = new SoundEventDetector(this::onDoorUnlocked);
     renderTiles();
   }
 
@@ -98,8 +100,10 @@ public class RendererPanel extends JPanel {
               @Override
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 Graphics2D g2 = (Graphics2D) g.create();
+
+                animationManager.paintTile(
+                    g2, row, col, finalTileIcon, getWidth(), getHeight(), this);
 
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
