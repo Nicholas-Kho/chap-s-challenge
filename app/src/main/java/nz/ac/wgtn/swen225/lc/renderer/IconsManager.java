@@ -20,13 +20,13 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  *
  * @author Laurie Rolfe
  */
-public class TileIcons {
+public class IconsManager {
 
   /** Cache of loaded icons to avoid reloading the disk multiple times. */
   private static final Map<String, ImageIcon> iconCache = new HashMap<>();
 
   /** Private constructor to prevent instantiation. */
-  private TileIcons() {
+  private IconsManager() {
     // Prevent instantiation
   }
 
@@ -41,7 +41,7 @@ public class TileIcons {
     return iconCache.computeIfAbsent(
         path,
         _ -> {
-          var url = TileIcons.class.getClassLoader().getResource(path);
+          var url = IconsManager.class.getClassLoader().getResource(path);
           if (url == null) throw new IllegalArgumentException("Missing icon: " + path);
           return new ImageIcon(url);
         });
