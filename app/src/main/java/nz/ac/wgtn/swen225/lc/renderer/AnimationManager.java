@@ -11,8 +11,10 @@ public class AnimationManager {
   private final Timer timer;
   private static final int INTERVAL_MS = 40;
   private static final float STEP = (float) INTERVAL_MS / 400f;
+  private final Runnable repaintCallback;
 
-  public AnimationManager() {
+  public AnimationManager(Runnable repaintCallback) {
+    this.repaintCallback = repaintCallback;
     timer = new Timer(INTERVAL_MS, e -> update());
     timer.start();
   }
@@ -40,6 +42,7 @@ public class AnimationManager {
   }
 
   private void update() {
+    boolean hasActive = !animations.isEmpty();
     animations
         .values()
         .removeIf(
@@ -47,5 +50,9 @@ public class AnimationManager {
               anim.step(STEP);
               return anim.isFinished();
             });
+
+    if (hasActive && repaintCallback != null) {
+      repaintCallback.run();
+    }
   }
 }

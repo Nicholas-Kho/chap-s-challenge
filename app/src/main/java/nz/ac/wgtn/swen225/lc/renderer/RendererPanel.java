@@ -26,7 +26,7 @@ public class RendererPanel extends JPanel {
   /** Handles detection and triggering of sound events between states. */
   private final SoundEventDetector soundEventDetector;
 
-  private final AnimationManager animationManager = new AnimationManager();
+  private final AnimationManager animationManager = new AnimationManager(this::repaint);
 
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
