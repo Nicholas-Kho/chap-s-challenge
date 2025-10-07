@@ -26,6 +26,8 @@ public class RendererPanel extends JPanel {
   /** Handles detection and triggering of sound events between states. */
   private final SoundEventDetector soundEventDetector = new SoundEventDetector();
 
+  private final AnimationManager animationManager = new AnimationManager();
+
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
 
@@ -44,6 +46,10 @@ public class RendererPanel extends JPanel {
     this.state = state;
     setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
     renderTiles();
+  }
+
+  private void onDoorUnlocked(int row, int col, ImageIcon fromIcon, ImageIcon toIcon) {
+    animationManager.startFade(new Point(col, row), fromIcon, toIcon);
   }
 
   /**
@@ -93,12 +99,16 @@ public class RendererPanel extends JPanel {
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                Graphics2D g2 = (Graphics2D) g.create();
 
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
                   ImageIcon chapIcon = IconsManager.getChapIcon(state.direction());
-                  g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                  g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
+                  g2.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
+
+                g2.dispose();
               }
             };
 
