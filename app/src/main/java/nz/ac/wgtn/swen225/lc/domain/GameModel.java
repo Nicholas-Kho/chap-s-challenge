@@ -32,25 +32,29 @@ public class GameModel {
   }
 
   public GameState nextState(GameState old, boolean tick) {
-    // 1. Move Chap and update maze/keys/treasures
-    GameState chapState = moveChap(old);
+    GameState chapState;
+    Point chapTargetPos;
 
-    // 2. Move actors using Chap's new position
-    Chap chap = chapState.getChap();
-    Point chapNewPos = chap.position();
-    List<Actor> movedActors;
-    if (tick) {
-      if (instant) {
-        movedActors = moveActors(chapState.actors(), old.getChap().position());
-      } else {
-        movedActors = moveActors(chapState.actors(), chapNewPos);
-      }
+    // Only move Chap if NOT an instant move
+    if (tick && instant) {
+      // Instant move: Chap doesn't move this tick
+      chapState = old;
+      chapTargetPos = old.getChap().position();
     } else {
-      // Instant move: only move Chap
-      movedActors = moveActors(List.of(chap), chapNewPos);
+      // Normal case: move Chap
+      chapState = moveChap(old);
+      chapTargetPos = chapState.getChap().position();
     }
 
-    // 3. Return fully updated state
+    // Move actors based on the appropriate position
+    List<Actor> movedActors;
+    if (tick) {
+      movedActors = moveActors(chapState.actors(), chapTargetPos);
+    } else {
+      // Non-tick instant move: only move Chap
+      movedActors = moveActors(List.of(chapState.getChap()), chapTargetPos);
+    }
+
     return new GameState(
         chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
   }
