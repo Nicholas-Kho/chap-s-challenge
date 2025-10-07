@@ -37,21 +37,46 @@ public enum AppStates {
                   controller.tick();
                 });
 
-        Runnable none = () -> model.setDirection(Direction.NONE);
+        Runnable none = () -> controller.model().setDirection(Direction.NONE);
         KeyStrokes keys =
             new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
-                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
-                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
-                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
+                setAction(
+                    KeyEvent.VK_LEFT,
+                    () -> {
+                      controller.model().setDirection(Direction.LEFT);
+                      controller.recordMove();
+                    },
+                    none);
+                setAction(
+                    KeyEvent.VK_RIGHT,
+                    () -> {
+                      controller.model().setDirection(Direction.RIGHT);
+                      controller.recordMove();
+                    },
+                    none);
+                setAction(
+                    KeyEvent.VK_UP,
+                    () -> {
+                      controller.model().setDirection(Direction.UP);
+                      controller.recordMove();
+                    },
+                    none);
+                setAction(
+                    KeyEvent.VK_DOWN,
+                    () -> {
+                      controller.model().setDirection(Direction.DOWN);
+                      controller.recordMove();
+                    },
+                    none);
                 setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
                 setAction(
                     KeyEvent.VK_2,
                     () -> {
-                      controller.recorder().readJsonHistory("1.json");
-                      controller.loadState(999);
+                      controller
+                          .recorder()
+                          .readJsonHistory(controller.recorder().identifier() + ".json");
                     },
                     none);
               }

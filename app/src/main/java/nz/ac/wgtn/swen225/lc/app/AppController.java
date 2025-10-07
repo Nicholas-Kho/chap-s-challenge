@@ -15,9 +15,11 @@ public class AppController {
   private GameModel model;
   private GameState state;
   private final RendererPanel panel;
-  private final Recorder<Move> recorder;
+  private final Recorder<Move<ChapData>> recorder;
   private final JLabel timerLabel;
   private final AppTimer timer;
+  private int offset = 0;
+  private final RecorderTimer recorderTimer = new RecorderTimer();
 
   public GameModel model() {
     return model;
@@ -59,7 +61,7 @@ public class AppController {
             .registerSubtype(ExitTile.class, "ExitTile");
 
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
-    Type moveListType = new com.google.gson.reflect.TypeToken<List<Move>>() {}.getType();
+    Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
     recorder = new Recorder<>(1, new TimerMock(), serializer, moveListType);
 
     model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
@@ -86,17 +88,42 @@ public class AppController {
   public void tick() {
     state = model.nextState(state);
     panel.refresh(state);
-    recorder.recordMove(new Move(state.getChap(), state.maze(), 0));
+    recorderTimer.increment();
   }
 
-  public void loadState(int tick) {
+  public void recordMove() {
+    recorder.recordMove(
+        recorderTimer.tick(),
+        new Move(
+            recorderTimer.tick(),
+            new ChapData(
+                state.getChap(), /* state.maze(),*/ recorderTimer.tick(), state.direction())));
+  }
+
+  /*
+  Old versions that works when move still stored the Maze. Keep for fallback (in case using just the directions doesn't work.)
+  public void incrementOffset() {
+    offset++;
+    loadState();
+  }
+
+  public void decrementOffset() {
+    offset -= 1;
+    loadState();
+  }
+
+  public void loadState() {
     // Note: just loads the latest move from the chosen history for development purposes (1.json).
     System.out.println("AppController.java: Attempted to load state (recorder)");
-    Move latest = recorder.fetchMove(tick);
+    ChapData latest = recorder.fetchMove(offset).move();
+    System.out.println("Loaded move at tick " + latest.tick());
     GameState tempState =
         new GameState(
-            latest.maze(), state.actors(), state.keys(), state.direction(), state.treasures());
-    // state = tempState;
+            latest.maze(),
+            List.of(latest.chap()),
+            state.keys(),
+            latest.direction(),
+            state.treasures());
     model = new GameModel(latest.maze(), List.of(latest.chap()));
     state = tempState;
     SwingUtilities.invokeLater(
@@ -104,7 +131,7 @@ public class AppController {
           panel.refresh(state);
           panel.repaint();
         });
-    // state = model.nextState(tempState);
-    // panel.refresh(state);
   }
+
+   */
 }

@@ -48,3 +48,4 @@ build/
 **/Thumbs.db
 /app/src/main/resources/replays/
 /app/replays/
+/replays/
