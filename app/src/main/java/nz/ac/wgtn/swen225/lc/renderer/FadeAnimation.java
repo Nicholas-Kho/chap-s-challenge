@@ -25,5 +25,6 @@ public class FadeAnimation {
     g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f - alpha));
     g2.drawImage(fromIcon.getImage(), 0, 0, width, height, comp);
     g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+    g2.drawImage(toIcon.getImage(), 0, 0, width, height, comp);
   }
 }
