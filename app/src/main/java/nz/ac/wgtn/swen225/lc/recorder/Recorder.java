@@ -161,7 +161,7 @@ public class Recorder<T> {
     moveHistory.clear();
 
     try (Reader reader = new FileReader("replays/" + path)) {
-      List<T> loaded = (List<T>) serializer.fromJson(reader, listType);
+      List<T> loaded = serializer.fromJson(reader, listType);
       if (loaded != null) {
         moveHistory.addAll(loaded);
       }

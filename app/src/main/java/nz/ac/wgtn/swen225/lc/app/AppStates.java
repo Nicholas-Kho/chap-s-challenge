@@ -77,7 +77,7 @@ public enum AppStates {
                       controller
                           .recorder()
                           .readJsonHistory(controller.recorder().identifier() + ".json");
-                      controller.loadState(0);
+                      controller.loadState();
                     },
                     none);
                 setAction(KeyEvent.VK_COMMA, controller::incrementOffset, none);
