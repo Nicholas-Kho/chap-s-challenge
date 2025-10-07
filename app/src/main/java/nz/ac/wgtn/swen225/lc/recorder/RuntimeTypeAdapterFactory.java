@@ -20,6 +20,8 @@ import java.util.Map;
  *
  * <p>Source:
  * https://github.com/google/gson/blob/master/extras/src/main/java/com/google/gson/typeadapters/RuntimeTypeAdapterFactory.java
+ *
+ * @author Nick Kho 300664178
  */
 public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   private final Class<?> baseType;

@@ -118,9 +118,8 @@ public class RendererPanel extends JPanel {
 
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
-                  ImageIcon chapIcon = IconsManager.getChapIcon(state.direction());
-                  g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
-                  g2.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                  ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection());
+                  g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
 
                 g2.dispose();

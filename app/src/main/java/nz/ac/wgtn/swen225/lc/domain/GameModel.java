@@ -7,7 +7,16 @@ import java.util.List;
 public class GameModel {
   private final GameState startState;
   private Direction dir = Direction.NONE;
+
+  /* used for drawing only */
   private Direction validDir = Direction.DOWN;
+
+  /* Flag to check if chap has moved instantly this tick */
+  private boolean instant = false;
+
+  public GameModel(Maze maze, List<Actor> actors) {
+    startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
+  }
 
   public GameState startState() {
     return startState;
@@ -15,68 +24,80 @@ public class GameModel {
 
   public void setDirection(Direction dir) {
     this.dir = dir;
-    if (dir != Direction.NONE) {
-      validDir = dir;
+    if (dir != Direction.NONE) validDir = dir;
+  }
+
+  public void instant(boolean instant) {
+    this.instant = instant;
+  }
+
+  public GameState nextState(GameState old, boolean tick) {
+    GameState chapState;
+    Point chapTargetPos;
+
+    // Only move Chap if NOT an instant move
+    if (tick && instant) {
+      // Instant move: Chap doesn't move this tick
+      chapState = old;
+      chapTargetPos = old.getChap().position();
+    } else {
+      // Normal case: move Chap
+      chapState = moveChap(old);
+      chapTargetPos = chapState.getChap().position();
     }
+
+    // Move actors based on the appropriate position
+    List<Actor> movedActors;
+    if (tick) {
+      movedActors = moveActors(chapState.actors(), chapTargetPos);
+    } else {
+      // Non-tick instant move: only move Chap
+      movedActors = moveActors(List.of(chapState.getChap()), chapTargetPos);
+    }
+
+    return new GameState(
+        chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
   }
 
-  public GameModel(Maze maze, List<Actor> actors) {
-    startState = new GameState(maze, actors, new ArrayList<>(), validDir, 0);
-  }
-
-  public GameState nextState(GameState old) {
+  /** Moves Chap and updates the Maze, keys, and treasures. */
+  public GameState moveChap(GameState old) {
+    Chap chap = old.getChap();
     Maze maze = old.maze();
-    List<Actor> actors = old.actors();
     List<Keys> keys = new ArrayList<>(old.keys());
     int treasures = old.treasures();
 
-    Chap chap = old.getChap();
-
-    // Determine next position based on current direction
+    // 1. Determine next position
     Point nextPos =
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
+
+    // 2. Get the tile at next position
     Tile nextTile = nextTile(maze, nextPos, chap.position());
 
-    // Step on tile to apply effects (collect keys/treasures)
+    // 3. Apply tile effects
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
     if (effect.keyCollected() != null) keys.add(effect.keyCollected());
 
-    // Immediately update maze (unlock doors, collect treasures/keys)
+    // 4. Update maze based on effects
     Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
 
-    // fetch the tile at nextPos after maze update
+    // 5. Determine final Chap position
     Tile updatedTile = updatedMaze.tile(nextPos);
+    Point finalPos = step(chap, updatedTile, nextPos);
 
-    // Determine Chap's new position based on updated tile walkability
-    Point stepPos = step(chap, updatedTile, nextPos);
+    // 6. Return new intermediate GameState (Chap moved, actors not yet updated)
+    List<Actor> updatedActors =
+        old.actors().stream().map(a -> (a instanceof Chap) ? chap.move(finalPos) : a).toList();
 
-    // Move actors (Chap and others)
-    List<Actor> newActors = moveActors(actors, stepPos);
-
-    // Return new GameState
-    return new GameState(updatedMaze, newActors, keys, validDir, treasures);
+    return new GameState(updatedMaze, updatedActors, keys, dir, validDir, treasures);
   }
 
-  private Tile nextTile(Maze maze, Point pos, Point chapPos) {
-    try {
-      return maze.tile(pos);
-    } catch (IndexOutOfBoundsException e) {
-      System.out.println("Out of bounds: " + e.getMessage());
-      return maze.tile(chapPos);
-    }
-  }
-
-  private Point step(Chap chap, Tile nextTile, Point nextPos) {
-    return nextTile.isWalkable() ? nextPos : chap.position();
-  }
-
-  private List<Actor> moveActors(List<Actor> actors, Point stepPos) {
+  public List<Actor> moveActors(List<Actor> actors, Point chapPos) {
     return actors.stream()
         .map(
             actor ->
                 switch (actor) {
-                  case Chap c -> c.move(stepPos);
+                  case Chap c -> c.move(chapPos);
                   default -> actor;
                 })
         .toList();
@@ -93,18 +114,29 @@ public class GameModel {
             .toList());
   }
 
-  private Tile changeTile(Tile tile, Tile nextTile, List<Keys> keys, int treasures) {
+  private Tile changeTile(Tile tile, Tile steppedTile, List<Keys> keys, int treasures) {
     return switch (tile) {
       case LockedDoorTile l -> {
-        if (tile == nextTile && l.locked() && keys.contains(l.key())) {
+        if (tile == steppedTile && l.locked() && keys.contains(l.key())) {
           keys.remove(l.key());
           yield l.switchState();
-        } else {
-          yield l;
-        }
+        } else yield l;
       }
       case ExitLockTile e -> (treasures >= e.treasureAmount()) ? e.switchState() : e;
-      default -> tile == nextTile ? tile.switchState() : tile;
+      default -> tile == steppedTile ? tile.switchState() : tile;
     };
+  }
+
+  private Tile nextTile(Maze maze, Point pos, Point chapPos) {
+    try {
+      return maze.tile(pos);
+    } catch (IndexOutOfBoundsException e) {
+      System.out.println("Out of bounds: " + e.getMessage());
+      return maze.tile(chapPos);
+    }
+  }
+
+  private Point step(Chap chap, Tile nextTile, Point nextPos) {
+    return nextTile.isWalkable() ? nextPos : chap.position();
   }
 }
