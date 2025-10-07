@@ -19,6 +19,7 @@ public class AppController {
   private final JLabel timerLabel;
   private final AppTimer timer;
   private int offset = 0;
+  private final RecorderTimer recorderTimer = new RecorderTimer();
 
   public GameModel model() {
     return model;
@@ -87,6 +88,7 @@ public class AppController {
   public void tick() {
     state = model.nextState(state);
     panel.refresh(state);
+    recorderTimer.increment();
   }
 
   public void recordMove() {
