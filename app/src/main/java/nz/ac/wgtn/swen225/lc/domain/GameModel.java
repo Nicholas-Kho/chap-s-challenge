@@ -87,6 +87,19 @@ public class GameModel {
     // Move actors (Chap and others)
     List<Actor> newActors = moveActors(actors, stepPos);
 
+    Chap newChap =
+        (Chap) newActors.stream().filter(a -> a instanceof Chap).findFirst().orElseThrow();
+
+    boolean spiderCollision =
+        newActors.stream()
+            .filter(a -> a instanceof Spider)
+            .anyMatch(s -> ((Spider) s).position().equals(newChap.position()));
+
+    if (spiderCollision) {
+      System.out.println("A spider got you! Game Over!");
+      throw new IllegalStateException("Game Over: Chap collided with spider");
+    }
+
     // Return new GameState
     return new GameState(updatedMaze, newActors, keys, validDir, treasures);
   }
@@ -130,6 +143,7 @@ public class GameModel {
             actor ->
                 switch (actor) {
                   case Chap c -> c.move(stepPos);
+                  case Spider s -> s.move();
                   default -> actor;
                 })
         .toList();
