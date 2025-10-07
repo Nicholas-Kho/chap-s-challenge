@@ -3,6 +3,7 @@ package nz.ac.wgtn.swen225.lc.recorder;
 import java.io.*;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
 
@@ -28,7 +29,8 @@ import java.util.Scanner;
 public class Recorder<T> {
 
   private int cursor;
-  private final ArrayList<T> moveHistory = new ArrayList<>();
+  private final List<T> moveHistory = new ArrayList<>();
+  private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
   private final TimerMock timer;
   private final SerializationStrategy serializer;
@@ -99,8 +101,9 @@ public class Recorder<T> {
    *
    * <p>To be called from the App module whenever a move is made to be saved under the replay.
    */
-  public void recordMove(T move) {
+  public void recordMove(int tick, T move) {
     moveHistory.add(move);
+    moveMap.put(tick, move);
   }
 
   /**
