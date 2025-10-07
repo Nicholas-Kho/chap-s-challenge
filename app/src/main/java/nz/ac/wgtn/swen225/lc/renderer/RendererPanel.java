@@ -14,7 +14,8 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  * effects for game actions.
  *
  * <p>Each visible tile is represented by a {@link JLabel} with a scaled image provided by {@link
- * IconsManager}. Chap's icon is drawn on top of the tile he occupies.
+ * IconsManager}. Chap's icon is drawn on top of the tile he occupies. The {@link AnimationManager}
+ * provides fade and transition effects (such as when doors unlock).
  *
  * @author Laurie Rolfe
  */
@@ -24,7 +25,10 @@ public class RendererPanel extends JPanel {
   private GameState state;
 
   /** Handles detection and triggering of sound events between states. */
-  private final SoundEventDetector soundEventDetector = new SoundEventDetector();
+  private final SoundEventDetector soundEventDetector;
+
+  /** Handles fade and visual transition animations for tiles and actors. */
+  private final AnimationManager animationManager = new AnimationManager(this::repaint);
 
   /** Size of the viewport size, used for centering on Chap. */
   private static final int VIEW_SIZE = 9;
@@ -43,7 +47,22 @@ public class RendererPanel extends JPanel {
   public RendererPanel(GameState state) {
     this.state = state;
     setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));
+    setDoubleBuffered(true);
+    soundEventDetector = new SoundEventDetector(this::onDoorUnlocked);
     renderTiles();
+  }
+
+  /**
+   * Callback triggered when a locked door is unlocked. Starts a fade animation from the locked-door
+   * icon to the unlocked-door (empty) icon.
+   *
+   * @param row the row of the door tile
+   * @param col the column of the door tile
+   * @param fromIcon the locked door icon
+   * @param toIcon the unlocked door icon
+   */
+  private void onDoorUnlocked(int row, int col, ImageIcon fromIcon, ImageIcon toIcon) {
+    animationManager.startFade(new Point(col, row), fromIcon, toIcon);
   }
 
   /**
@@ -92,13 +111,18 @@ public class RendererPanel extends JPanel {
               @Override
               protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                g.drawImage(finalTileIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                Graphics2D g2 = (Graphics2D) g.create();
+
+                animationManager.paintTile(
+                    g2, row, col, finalTileIcon, getWidth(), getHeight(), this);
 
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
                   ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection());
                   g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
+
+                g2.dispose();
               }
             };
 
