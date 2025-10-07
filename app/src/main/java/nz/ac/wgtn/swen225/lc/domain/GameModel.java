@@ -12,7 +12,7 @@ public class GameModel {
   private Direction validDir = Direction.DOWN;
 
   /* Flag to check if chap has moved instantly this tick */
-  private boolean instant = false;
+  private boolean instant = true;
 
   public GameModel(Maze maze, List<Actor> actors) {
     startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
