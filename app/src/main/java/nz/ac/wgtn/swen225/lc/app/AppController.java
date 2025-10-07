@@ -87,6 +87,9 @@ public class AppController {
   public void tick() {
     state = model.nextState(state);
     panel.refresh(state);
+  }
+
+  public void recordMove() {
     recorder.recordMove(new Move(state.getChap(), state.maze(), 0));
   }
 
