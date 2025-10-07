@@ -8,6 +8,7 @@ import java.awt.font.FontRenderContext;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -19,66 +20,36 @@ public enum AppStates {
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int panelW = 800;
 
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        if (m.controller() == null) {
-          m.controller(new AppController(m, m.level()));
-        }
+        if (m.controller() == null) m.controller(new AppController(m, m.level()));
 
         AppController controller = m.controller();
         GameModel model = controller.model();
+        controller.panel().setSize(panelW, panelW);
+        controller.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
 
         Timer tickTimer =
             new Timer(
-                150,
+                130,
                 _ -> {
+                  // Toolkit.getDefaultToolkit().sync();
                   controller.tick();
                 });
 
-        Runnable none = () -> controller.model().setDirection(Direction.NONE);
+        Runnable none = () -> model.setDirection(Direction.NONE);
         KeyStrokes keys =
             new KeyStrokes() {
               {
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(
-                    KeyEvent.VK_LEFT,
-                    () -> {
-                      controller.model().setDirection(Direction.LEFT);
-                      controller.recordMove();
-                    },
-                    none);
-                setAction(
-                    KeyEvent.VK_RIGHT,
-                    () -> {
-                      controller.model().setDirection(Direction.RIGHT);
-                      controller.recordMove();
-                    },
-                    none);
-                setAction(
-                    KeyEvent.VK_UP,
-                    () -> {
-                      controller.model().setDirection(Direction.UP);
-                      controller.recordMove();
-                    },
-                    none);
-                setAction(
-                    KeyEvent.VK_DOWN,
-                    () -> {
-                      controller.model().setDirection(Direction.DOWN);
-                      controller.recordMove();
-                    },
-                    none);
-                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
-                setAction(
-                    KeyEvent.VK_2,
-                    () -> {
-                      controller
-                          .recorder()
-                          .readJsonHistory(controller.recorder().identifier() + ".json");
-                    },
-                    none);
+                setAction(KeyEvent.VK_LEFT, () -> controller.move(Direction.LEFT), none);
+                setAction(KeyEvent.VK_RIGHT, () -> controller.move(Direction.RIGHT), none);
+                setAction(KeyEvent.VK_UP, () -> controller.move(Direction.UP), none);
+                setAction(KeyEvent.VK_DOWN, () -> controller.move(Direction.DOWN), none);
+                // setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
               }
             };
 
@@ -212,10 +183,30 @@ public enum AppStates {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
-        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
-        bg.setBounds(0, 0, w, h);
+        final JFileChooser fc = new JFileChooser();
+        fc.setBounds(0, 0, w, h);
+        fc.addActionListener(
+            e -> {
+              String command = e.getActionCommand();
+              if (JFileChooser.APPROVE_SELECTION.equals(command)) {
+                var file = fc.getSelectedFile();
+                if (file != null) {
+                  System.out.println("File chosen: " + file.getAbsolutePath());
+                  m.toLevel1();
+                }
+              } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
+                System.out.println("User canceled file selection");
+                m.toMenu();
+              }
+            });
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        return m.enter(
+            () -> {
+              m.panel().add(fc);
+            },
+            () -> {
+              m.panel().removeAll();
+            });
       }),
 
   OPTIONS(
@@ -229,6 +220,37 @@ public enum AppStates {
         return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
       }),
 
+  EXTRAS(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JFileChooser fc = new JFileChooser();
+        fc.setBounds(0, 0, w, h);
+        fc.addActionListener(
+            e -> {
+              String command = e.getActionCommand();
+              if (JFileChooser.APPROVE_SELECTION.equals(command)) {
+                var file = fc.getSelectedFile();
+                if (file != null) {
+                  System.out.println("File chosen: " + file.getAbsolutePath());
+                  m.toReplay();
+                }
+              } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
+                System.out.println("User canceled file selection");
+                m.toMenu();
+              }
+            });
+
+        return m.enter(
+            () -> {
+              m.panel().add(fc);
+            },
+            () -> {
+              m.panel().remove(fc);
+            });
+      }),
+
   REPLAY(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -237,7 +259,13 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        return m.enter(
+            () -> {
+              m.panel().add(bg);
+            },
+            () -> {
+              m.panel().removeAll();
+            });
       }),
 
   ABOUT(
@@ -343,7 +371,7 @@ public enum AppStates {
                 new ButtonInfo(Icons.START, Icons.START_HOVER, m::toLevel1),
                 new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, m::toLoad),
                 new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, m::toOptions),
-                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toReplay),
+                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toExtras),
                 new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, m::toAbout),
                 new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, m::toHelp),
                 new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, m.panel()::dispose));
