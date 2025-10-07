@@ -2,6 +2,8 @@ package nz.ac.wgtn.swen225.lc.renderer;
 
 import java.awt.*;
 import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.*;
 
@@ -15,8 +17,16 @@ public class AnimationManager {
 
   public AnimationManager(Runnable repaintCallback) {
     this.repaintCallback = repaintCallback;
-    timer = new Timer(INTERVAL_MS, e -> update());
-    timer.start();
+    timer = new Timer(true);
+    timer.scheduleAtFixedRate(
+        new TimerTask() {
+          @Override
+          public void run() {
+            update();
+          }
+        },
+        0,
+        INTERVAL_MS);
   }
 
   public void startFade(Point cell, ImageIcon fromIcon, ImageIcon toIcon) {

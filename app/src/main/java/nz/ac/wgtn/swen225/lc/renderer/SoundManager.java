@@ -33,7 +33,9 @@ public class SoundManager {
    * @param fileName The name of the sound file (e.g., {@code "move.wav"}).
    */
   public static void play(String fileName) {
-    new Thread(() -> playInternal(fileName), "SoundEffect-" + fileName).start();
+    Thread t = new Thread(() -> playInternal(fileName), "SoundEffect-" + fileName);
+    t.setDaemon(true);
+    t.start();
   }
 
   /**
