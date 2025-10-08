@@ -30,6 +30,11 @@ Each tested commit includes: commit ID, functionality tested, testing method, ou
 
 | Commit ID | Functionality | Testing Method | Outcome | Issues(s) |
 |------------|---------------|----------------|----------|------------|
+| 17984e83 | Added sound effects class | Played test sound | WAV playback works | Opened #30 |
+| e6ecd488 | Added sound files for actions | Loaded sound assets | Sound files recognized | None |
+| e64ad22f | Integrated sound effects into renderer panel | Triggered move/pickup sounds | Sounds play correctly | Updated #30 |
+| 4622477b | Implemented all sounds to renderer panel | Verified all event-based sounds | All sounds functional | Closed #30 |
+| 90bf2f90 | Moved sound detector to separate class | Regression test | Functionality intact | None |
 
 ---
 
