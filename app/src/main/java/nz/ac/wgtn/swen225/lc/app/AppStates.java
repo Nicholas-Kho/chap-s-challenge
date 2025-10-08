@@ -144,11 +144,14 @@ public enum AppStates {
         int panelWidth = keyDisplayPanel.getPreferredSize().width;
         int panelHeight = keyDisplayPanel.getPreferredSize().height;
 
-        // Center horizontally and vertically
-        int centerX = w / 2 - panelWidth / 2;
-        int centerY = h / 2 - panelHeight / 2; // <-- vertical centering
+        // Vertical centering stays the same
+        int centerY = h / 2 - panelHeight / 2;
 
-        keyDisplayPanel.setBounds(centerX, centerY, panelWidth, panelHeight);
+        // Horizontal: start from center, shift a bit to the right
+        int horizontalPad = 220; // adjust this to taste
+        int newX = w / 2 - panelWidth / 2 + horizontalPad;
+
+        keyDisplayPanel.setBounds(newX, centerY, panelWidth, panelHeight);
 
         KeyStrokes keys =
             new KeyStrokes() {
