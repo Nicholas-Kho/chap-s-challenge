@@ -1,13 +1,17 @@
 package nz.ac.wgtn.swen225.lc.app;
 
+import java.awt.*;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.*;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -34,14 +38,19 @@ public enum AppStates {
         Timer tickTimer = new Timer(130, _ -> state.tick());
 
         Runnable none = () -> state.controller().model().setDirection(Direction.NONE);
+
+        // Use movement keys from manager
         KeyStrokes keys =
             new KeyStrokes() {
               {
+                setAction(m.movementKeys().get(Direction.UP), () -> state.move(Direction.UP), none);
+                setAction(
+                    m.movementKeys().get(Direction.DOWN), () -> state.move(Direction.DOWN), none);
+                setAction(
+                    m.movementKeys().get(Direction.LEFT), () -> state.move(Direction.LEFT), none);
+                setAction(
+                    m.movementKeys().get(Direction.RIGHT), () -> state.move(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> state.move(Direction.LEFT), none);
-                setAction(KeyEvent.VK_RIGHT, () -> state.move(Direction.RIGHT), none);
-                setAction(KeyEvent.VK_UP, () -> state.move(Direction.UP), none);
-                setAction(KeyEvent.VK_DOWN, () -> state.move(Direction.DOWN), none);
               }
             };
 
@@ -130,6 +139,20 @@ public enum AppStates {
         AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
         bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
+        JPanel keyDisplayPanel = createPauseKeyDisplayPanel(m.movementKeys());
+
+        int panelWidth = keyDisplayPanel.getPreferredSize().width;
+        int panelHeight = keyDisplayPanel.getPreferredSize().height;
+
+        // Vertical centering stays the same
+        int centerY = h / 2 - panelHeight / 2;
+
+        // Horizontal: start from center, shift a bit to the right
+        int horizontalPad = 220; // adjust this to taste
+        int newX = w / 2 - panelWidth / 2 + horizontalPad;
+
+        keyDisplayPanel.setBounds(newX, centerY, panelWidth, panelHeight);
+
         KeyStrokes keys =
             new KeyStrokes() {
               {
@@ -143,6 +166,7 @@ public enum AppStates {
               buttons.forEach(m.panel()::add);
               m.panel().add(bReturn);
               m.panel().add(title);
+              m.panel().add(keyDisplayPanel);
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
@@ -151,6 +175,7 @@ public enum AppStates {
               buttons.forEach(m.panel()::remove);
               m.panel().remove(bReturn);
               m.panel().remove(title);
+              m.panel().remove(keyDisplayPanel);
               m.panel().remove(bg);
               m.panel().removeKeyListener(keys);
             });
@@ -213,25 +238,37 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        int bPadX = 20;
-        int bPadY = 20;
+        // Get movement keys from manager
+        Map<Direction, Integer> movementKeys = m.movementKeys();
 
-        Color bC = Color.WHITE;
-        Color bHovC = Color.RED;
-        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        // Key assignment panel (styled)
+        JPanel keyPanel = createStyledKeyAssignPanel(movementKeys);
+        keyPanel.setOpaque(false);
 
-        // Return button at bottom-left with consistent padding
+        // Center the key panel
+        int panelWidth = 400;
+        int panelHeight = 300;
+        keyPanel.setBounds(
+            w / 2 - panelWidth / 2, h / 2 - panelHeight / 2, panelWidth, panelHeight);
+
         final int returnPadX = 30;
         final int returnPadY = 40;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
         AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
         bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         return m.enter(
             () -> {
+              m.panel().add(keyPanel);
               m.panel().add(bReturn);
               m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
             },
             () -> {
+              m.panel().remove(keyPanel);
               m.panel().remove(bReturn);
               m.panel().remove(bg);
             });
@@ -618,5 +655,136 @@ public enum AppStates {
     int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
     int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
     return new Dimension(w, h);
+  }
+
+  /** Creates a visually styled key assignment panel. */
+  private static JPanel createStyledKeyAssignPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridBagLayout());
+    panel.setOpaque(false);
+
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(10, 10, 10, 10);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
+    gbc.anchor = GridBagConstraints.CENTER;
+
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(24);
+    Font fieldFont = new Font("Arial", Font.BOLD, 24);
+
+    int row = 0;
+    for (Direction dir : Direction.values()) {
+      if (dir == Direction.NONE) continue;
+
+      // Label
+      JLabel label =
+          new JLabel(
+              "Move "
+                  + dir.name().substring(0, 1).toUpperCase()
+                  + dir.name().substring(1).toLowerCase()
+                  + ": ");
+      label.setFont(labelFont);
+      label.setForeground(Color.WHITE);
+      gbc.gridx = 0;
+      gbc.gridy = row;
+      panel.add(label, gbc);
+
+      // Input field
+      Integer code = movementKeys.get(dir);
+      JTextField field = new JTextField(code != null ? KeyEvent.getKeyText(code) : "", 5);
+      field.setFont(fieldFont);
+      field.setHorizontalAlignment(JTextField.CENTER);
+      field.setEditable(false);
+      field.setPreferredSize(new Dimension(120, 40));
+
+      field.addKeyListener(
+          new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+              int k = e.getKeyCode();
+              if (!movementKeys.containsValue(k)) {
+                movementKeys.put(dir, k);
+                field.setText(KeyEvent.getKeyText(k));
+              }
+            }
+          });
+
+      gbc.gridx = 1;
+      gbc.gridy = row;
+      panel.add(field, gbc);
+
+      row++;
+    }
+
+    return panel;
+  }
+
+  /**
+   * Creates a panel showing current movement keys (read-only) for pause menu, larger and stable
+   * size.
+   */
+  private static JPanel createPauseKeyDisplayPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridBagLayout());
+    panel.setOpaque(false);
+
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(25, 25, 25, 25); // more breathing room
+    gbc.anchor = GridBagConstraints.WEST; // left-align text
+    gbc.fill = GridBagConstraints.NONE; // respect preferred size
+    gbc.weightx = 0;
+    gbc.weighty = 0;
+
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(36); // bigger labels
+    Font keyFont = new Font("Arial", Font.BOLD, 36); // bigger keys
+
+    int row = 0;
+    for (Direction dir : Direction.values()) {
+      if (dir == Direction.NONE) continue;
+
+      // Label
+      JLabel label =
+          new JLabel(
+              "Move "
+                  + dir.name().substring(0, 1).toUpperCase()
+                  + dir.name().substring(1).toLowerCase()
+                  + ": ");
+      label.setFont(labelFont);
+      label.setForeground(Color.WHITE);
+      gbc.gridx = 0;
+      gbc.gridy = row;
+      panel.add(label, gbc);
+
+      // Key display (read-only)
+      String keyName =
+          movementKeys.containsKey(dir) ? KeyEvent.getKeyText(movementKeys.get(dir)) : "";
+      JTextField field = new JTextField(keyName, 5);
+      field.setFont(keyFont);
+      field.setHorizontalAlignment(JTextField.CENTER);
+      field.setEditable(false);
+      field.setBackground(new Color(0, 0, 0, 0)); // transparent
+      field.setForeground(Color.WHITE);
+      field.setBorder(BorderFactory.createLineBorder(Color.WHITE, 3)); // thicker border
+      field.setPreferredSize(new Dimension(200, 70));
+      field.setMaximumSize(field.getPreferredSize()); // prevent shrinking
+      field.setMinimumSize(field.getPreferredSize()); // prevent shrinking
+
+      gbc.gridx = 1;
+      gbc.gridy = row;
+      panel.add(field, gbc);
+
+      row++;
+    }
+
+    // Compute preferred size for centering the panel
+    int panelWidth = 0;
+    int panelHeight = 0;
+    for (Component c : panel.getComponents()) {
+      Dimension d = c.getPreferredSize();
+      panelWidth = Math.max(panelWidth, d.width);
+      panelHeight += d.height + gbc.insets.top + gbc.insets.bottom;
+    }
+    panel.setPreferredSize(new Dimension(450, panelHeight + 20)); // extra width & height
+
+    return panel;
   }
 }
