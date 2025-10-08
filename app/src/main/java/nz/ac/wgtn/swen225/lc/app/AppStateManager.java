@@ -25,7 +25,7 @@ public class AppStateManager {
   private String level;
 
   /** The game state */
-  private AppController controller;
+  private GameplayState state;
 
   /**
    * Constructs an AppStateManager for the given panel.
@@ -47,13 +47,13 @@ public class AppStateManager {
   }
 
   /** Return the game model */
-  public AppController controller() {
-    return controller;
+  public GameplayState state() {
+    return state;
   }
 
   /** Set the game state */
-  public void controller(AppController model) {
-    this.controller = model;
+  public void state(GameplayState state) {
+    this.state = state;
   }
 
   /**
