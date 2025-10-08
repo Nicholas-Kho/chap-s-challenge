@@ -168,6 +168,11 @@ public class Recorder<T> {
       List<T> loaded = serializer.fromJson(reader, listType);
       if (loaded != null) {
         moveHistory.addAll(loaded);
+        for (T move : loaded) {
+          if (move instanceof Move<?> move1) {
+            moveMap.put(move1.tick(), (T) move1.move());
+          }
+        }
       }
     } catch (IOException e) {
       throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
