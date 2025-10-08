@@ -27,7 +27,7 @@ public class AppStateManager {
   /** The game state */
   private GameplayState state;
 
-  /** The file to replay */
+  /** The file to replay in the recorder */
   private String replayFilePath;
 
   /**
@@ -37,6 +37,41 @@ public class AppStateManager {
    */
   public AppStateManager(AppPanel panel) {
     this.panel = panel;
+  }
+
+  /**
+   * Cleans up the previous state and changes to a new state.
+   *
+   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
+   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
+   * new state, and sets the {@code cleanup} Runnable to the cleanup of the new {@link AppState}.
+   *
+   * @param s the {@link AppStates} to change to
+   */
+  private void changeState(final AppStates s) {
+    assert SwingUtilities.isEventDispatchThread();
+    assert s != null : "s cannot be null";
+    cleanup.run(); // Cleanup previous state
+    cleanup = s.state.enter(this); // Setup new state
+  }
+
+  /**
+   * Runs arbitrary setup code and returns a cleanup {@link Runnable}.
+   *
+   * <p>This method executes the {@code start} Runnable immediately to set up the state, then stores
+   * {@code stop} as the cleanup logic for later.
+   *
+   * @param start code to run immediately when entering the state
+   * @param stop code to run when cleaning up the state
+   * @return a {@link Runnable} representing the cleanup logic for this state
+   */
+  public Runnable enter(final Runnable start, final Runnable stop) {
+    assert start != null : "Start Runnable cannot be null";
+    assert stop != null : "Stop Runnable cannot be null";
+    start.run(); // Run state setup logic immediately
+    panel.revalidate();
+    panel.repaint();
+    return stop; // Store cleanup logic
   }
 
   /** Return the panel that owns the state instance */
@@ -167,40 +202,5 @@ public class AppStateManager {
    */
   public void toGameOver() {
     changeState(AppStates.GAME_OVER);
-  }
-
-  /**
-   * Cleans up the previous state and changes to a new state.
-   *
-   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
-   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
-   * new state, and sets the {@code cleanup} Runnable to the cleanup of the new {@link AppState}.
-   *
-   * @param s the {@link AppStates} to change to
-   */
-  private void changeState(final AppStates s) {
-    assert SwingUtilities.isEventDispatchThread();
-    assert s != null : "s cannot be null";
-    cleanup.run(); // Cleanup previous state
-    cleanup = s.state.enter(this); // Setup new state
-  }
-
-  /**
-   * Runs arbitrary setup code and returns a cleanup {@link Runnable}.
-   *
-   * <p>This method executes the {@code start} Runnable immediately to set up the state, then stores
-   * {@code stop} as the cleanup logic for later.
-   *
-   * @param start code to run immediately when entering the state
-   * @param stop code to run when cleaning up the state
-   * @return a {@link Runnable} representing the cleanup logic for this state
-   */
-  public Runnable enter(final Runnable start, final Runnable stop) {
-    assert start != null : "Start Runnable cannot be null";
-    assert stop != null : "Stop Runnable cannot be null";
-    start.run(); // Run state setup logic immediately
-    panel.revalidate();
-    panel.repaint();
-    return stop; // Store cleanup logic
   }
 }
