@@ -1,78 +1,79 @@
 package nz.ac.wgtn.swen225.lc.app;
 
+import java.awt.*;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
+import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.*;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
-import nz.ac.wgtn.swen225.lc.domain.GameModel;
 
 public enum AppStates {
   GAME(
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int panelW = 800;
 
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        if (m.controller() == null) {
-          m.controller(new AppController(m, m.level()));
-        }
+        if (m.state() == null) m.state(new GameplayState(m, m.level()));
 
-        AppController controller = m.controller();
-        GameModel model = controller.model();
+        GameplayState state = m.state();
+        state.panel().setSize(panelW, panelW);
+        state.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
 
-        Timer tickTimer =
-            new Timer(
-                150,
-                _ -> {
-                  controller.tick();
-                });
+        Timer tickTimer = new Timer(130, _ -> state.tick());
 
-        Runnable none = () -> model.setDirection(Direction.NONE);
+        Runnable none = () -> state.controller().model().setDirection(Direction.NONE);
+
+        // Use movement keys from manager
         KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> model.setDirection(Direction.LEFT), none);
-                setAction(KeyEvent.VK_RIGHT, () -> model.setDirection(Direction.RIGHT), none);
-                setAction(KeyEvent.VK_UP, () -> model.setDirection(Direction.UP), none);
-                setAction(KeyEvent.VK_DOWN, () -> model.setDirection(Direction.DOWN), none);
-                setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
+                setAction(m.movementKeys().get(Direction.UP), () -> state.move(Direction.UP), none);
                 setAction(
-                    KeyEvent.VK_2,
-                    () -> {
-                      controller.recorder().readJsonHistory("1.json");
-                      controller.loadState(999);
-                    },
-                    none);
+                    m.movementKeys().get(Direction.DOWN), () -> state.move(Direction.DOWN), none);
+                setAction(
+                    m.movementKeys().get(Direction.LEFT), () -> state.move(Direction.LEFT), none);
+                setAction(
+                    m.movementKeys().get(Direction.RIGHT), () -> state.move(Direction.RIGHT), none);
+                setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
               }
             };
 
         return m.enter(
             () -> {
-              m.panel().add(controller.timerLabel());
-              m.panel().add(controller.panel());
+              m.panel().add(state.timerLabel());
+              m.panel().add(state.treasuresCollectedLabel());
+              m.panel().add(state.treasuresLeftLabel());
+              m.panel().add(state.panel());
               m.panel().add(bg);
-              controller.timer().start();
+              state.timer().start();
               tickTimer.start();
               m.panel().addKeyListener(keys);
               m.panel().setFocusable(true);
               m.panel().requestFocusInWindow();
             },
             () -> {
-              m.panel().remove(controller.timerLabel());
-              m.panel().remove(controller.panel());
+              m.panel().remove(state.timerLabel());
+              m.panel().remove(state.treasuresCollectedLabel());
+              m.panel().remove(state.treasuresLeftLabel());
+              m.panel().remove(state.panel());
               m.panel().remove(bg);
-              controller.timer().stop();
+              state.timer().stop();
               tickTimer.stop();
               m.panel().removeKeyListener(keys);
             });
@@ -132,10 +133,25 @@ public enum AppStates {
                     })
                 .toList();
 
-        String brT = "Return";
-        Dimension dm = textDimension(brT, bF);
-        int brH = h - bPadY - dm.height;
-        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, m::toLevel1);
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
+        JPanel keyDisplayPanel = createPauseKeyDisplayPanel(m.movementKeys());
+
+        int panelWidth = keyDisplayPanel.getPreferredSize().width;
+        int panelHeight = keyDisplayPanel.getPreferredSize().height;
+
+        // Vertical centering stays the same
+        int centerY = h / 2 - panelHeight / 2;
+
+        // Horizontal: start from center, shift a bit to the right
+        int horizontalPad = 220; // adjust this to taste
+        int newX = w / 2 - panelWidth / 2 + horizontalPad;
+
+        keyDisplayPanel.setBounds(newX, centerY, panelWidth, panelHeight);
 
         KeyStrokes keys =
             new KeyStrokes() {
@@ -150,6 +166,7 @@ public enum AppStates {
               buttons.forEach(m.panel()::add);
               m.panel().add(bReturn);
               m.panel().add(title);
+              m.panel().add(keyDisplayPanel);
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
@@ -158,8 +175,8 @@ public enum AppStates {
               buttons.forEach(m.panel()::remove);
               m.panel().remove(bReturn);
               m.panel().remove(title);
+              m.panel().remove(keyDisplayPanel);
               m.panel().remove(bg);
-              m.panel().removeKeyListener(keys);
               m.panel().removeKeyListener(keys);
             });
       }),
@@ -187,10 +204,30 @@ public enum AppStates {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
-        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
-        bg.setBounds(0, 0, w, h);
+        final JFileChooser fc = new JFileChooser();
+        fc.setBounds(0, 0, w, h);
+        fc.addActionListener(
+            e -> {
+              String command = e.getActionCommand();
+              if (JFileChooser.APPROVE_SELECTION.equals(command)) {
+                var file = fc.getSelectedFile();
+                if (file != null) {
+                  System.out.println("File chosen: " + file.getAbsolutePath());
+                  m.toLevel1();
+                }
+              } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
+                System.out.println("User canceled file selection");
+                m.toMenu();
+              }
+            });
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        return m.enter(
+            () -> {
+              m.panel().add(fc);
+            },
+            () -> {
+              m.panel().removeAll();
+            });
       }),
 
   OPTIONS(
@@ -201,29 +238,242 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        // Get movement keys from manager
+        Map<Direction, Integer> movementKeys = m.movementKeys();
+
+        // Key assignment panel (styled)
+        JPanel keyPanel = createStyledKeyAssignPanel(movementKeys);
+        keyPanel.setOpaque(false);
+
+        // Center the key panel
+        int panelWidth = 400;
+        int panelHeight = 300;
+        keyPanel.setBounds(
+            w / 2 - panelWidth / 2, h / 2 - panelHeight / 2, panelWidth, panelHeight);
+
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
+        return m.enter(
+            () -> {
+              m.panel().add(keyPanel);
+              m.panel().add(bReturn);
+              m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
+            },
+            () -> {
+              m.panel().remove(keyPanel);
+              m.panel().remove(bReturn);
+              m.panel().remove(bg);
+            });
+      }),
+
+  EXTRAS(
+      m -> {
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JFileChooser fc = new JFileChooser(new File("replays"));
+        fc.setBounds(0, 0, w, h);
+        fc.addActionListener(
+            e -> {
+              String command = e.getActionCommand();
+              if (JFileChooser.APPROVE_SELECTION.equals(command)) {
+                var file = fc.getSelectedFile();
+                if (file != null) {
+                  System.out.println("Replay file chosen: " + file.getAbsolutePath());
+                  m.replayFilePath(file.getAbsolutePath()); // Store the path
+                  m.toReplay();
+                }
+              } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
+                System.out.println("User canceled file selection");
+                m.toMenu();
+              }
+            });
+
+        return m.enter(
+            () -> {
+              m.panel().add(fc);
+            },
+            () -> {
+              m.panel().remove(fc);
+            });
       }),
 
   REPLAY(
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int panelW = 800;
 
-        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        String replayFilePath = m.replayFilePath();
+
+        ReplayState state = new ReplayState(m, replayFilePath);
+        state.panel().setSize(panelW, panelW);
+        state.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
+
+        // Button layout
+        int bPadX = 20;
+        int bPadY = 20;
+        int x = bPadX;
+        int y = bPadY;
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        record ButtonInfo(String s, Runnable run) {}
+
+        List<ButtonInfo> bInfo =
+            List.of(
+                new ButtonInfo("PREV", state::playPrevFrame),
+                new ButtonInfo("NEXT", state::playNextFrame),
+                new ButtonInfo("AUTO", () -> {}),
+                new ButtonInfo("STOP", () -> {}));
+
+        AtomicInteger bY = new AtomicInteger(y);
+        List<AppButton> buttons =
+            bInfo.stream()
+                .map(
+                    i -> {
+                      AppButton b = new AppButton(i.s, bF, bC, bHovC, x, bY.get(), i.run);
+                      bY.addAndGet(b.getHeight() + 10); // Stack vertically with spacing
+                      return b;
+                    })
+                .toList();
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(state.panel());
+              m.panel().add(state.tickLabel());
+              buttons.forEach(m.panel()::add);
+              m.panel().add(bReturn);
+              m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
+              m.panel().addKeyListener(keys);
+            },
+            () -> {
+              buttons.forEach(m.panel()::remove);
+              m.panel().remove(bReturn);
+              m.panel().remove(state.tickLabel());
+              m.panel().remove(state.panel());
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+            });
       }),
 
   ABOUT(
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int padX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int padY = scale(h, AppConstants.TITLE_PAD_SCALE);
 
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        // About page text (team + description)
+        List<String> aboutText =
+            List.of(
+                "Chip or Treat!",
+                "",
+                "A creative reimagining of Chip’s Challenge.",
+                "explore mazes, collect treasures,",
+                "and solve puzzles to reach the exit before time runs out!",
+                "",
+                "Developed by:",
+                "Domain - Daniel",
+                "App - Piper",
+                "Renderer - Laurie",
+                "Persistency - Dave",
+                "Recorder - Nick",
+                "Fuzz - Anjola",
+                "",
+                "Victoria University of Wellington — SWEN225, 2025");
+
+        // Slightly smaller font than Help
+        final Font aboutFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.04));
+        final AppComponent aboutPaint =
+            g -> {
+              g.setFont(aboutFont);
+              g.setColor(Color.WHITE);
+              AtomicInteger y = new AtomicInteger(0);
+              aboutText.forEach(
+                  line -> {
+                    g.drawString(line, 0, y.get() + g.getFontMetrics().getAscent() + padY);
+                    y.addAndGet(g.getFontMetrics().getHeight());
+                  });
+            };
+
+        // Compute text height
+        int totalTextHeight =
+            aboutText.stream()
+                .mapToInt(
+                    line ->
+                        (int)
+                            aboutFont
+                                .getLineMetrics(line, new FontRenderContext(null, true, true))
+                                .getHeight())
+                .sum();
+
+        Dimension dm = new Dimension(w - 2 * padX, totalTextHeight);
+        final JComponent aboutComp =
+            aboutPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(aboutComp);
+              m.panel().add(bReturn);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+            },
+            () -> {
+              m.panel().remove(aboutComp);
+              m.panel().remove(bReturn);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+            });
       }),
 
   HELP(
@@ -244,7 +494,8 @@ public enum AppStates {
                 "CTRL-R: Resume saved game",
                 "CTRL-1: Start new game at level 1",
                 "CTRL-2: Start new game at level 2",
-                "CTRL-X: Exit game without saving");
+                "CTRL-X: Exit game without saving",
+                "CTRL-H: Return to the main menu");
 
         final Font helpFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.05));
         final AppComponent helpPaint =
@@ -258,8 +509,31 @@ public enum AppStates {
                     y.addAndGet(g.getFontMetrics().getHeight());
                   });
             };
-        Dimension dm = new Dimension(w - 2 * padX, h - 2 * padY);
-        final JComponent helpComp = helpPaint.get(dm, padX, padY);
+        // Compute total text height (convert float → int)
+        int totalTextHeight =
+            helpText.stream()
+                .mapToInt(
+                    line ->
+                        (int)
+                            helpFont
+                                .getLineMetrics(line, new FontRenderContext(null, true, true))
+                                .getHeight())
+                .sum();
+
+        // Set component height to total height, and position it with vertical offset
+        Dimension dm = new Dimension(w - 2 * padX, totalTextHeight);
+        final JComponent helpComp =
+            helpPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         KeyStrokes keys =
             new KeyStrokes() {
@@ -271,12 +545,14 @@ public enum AppStates {
         return m.enter(
             () -> {
               m.panel().add(helpComp);
+              m.panel().add(bReturn);
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
               m.panel().remove(helpComp);
+              m.panel().remove(bReturn);
               m.panel().remove(bg);
               m.panel().removeKeyListener(keys);
             });
@@ -292,12 +568,12 @@ public enum AppStates {
         final int bPadY = scale(h, AppConstants.MAIN_BUTTON_PAD_SCALE);
         final int bW = scale(w, AppConstants.MAIN_BUTTON_WIDTH_SCALE);
 
-        m.controller(null);
+        m.state(null);
 
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        final String titleText = "Chap's Challenge";
+        final String titleText = "Chip or Treat!";
         final Font titleFont =
             Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.MAIN_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
@@ -318,7 +594,7 @@ public enum AppStates {
                 new ButtonInfo(Icons.START, Icons.START_HOVER, m::toLevel1),
                 new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, m::toLoad),
                 new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, m::toOptions),
-                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toReplay),
+                new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toExtras),
                 new ButtonInfo(Icons.ABOUT, Icons.ABOUT_HOVER, m::toAbout),
                 new ButtonInfo(Icons.HELP, Icons.HELP_HOVER, m::toHelp),
                 new ButtonInfo(Icons.QUIT, Icons.QUIT_HOVER, m.panel()::dispose));
@@ -379,5 +655,136 @@ public enum AppStates {
     int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
     int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
     return new Dimension(w, h);
+  }
+
+  /** Creates a visually styled key assignment panel. */
+  private static JPanel createStyledKeyAssignPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridBagLayout());
+    panel.setOpaque(false);
+
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(10, 10, 10, 10);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
+    gbc.anchor = GridBagConstraints.CENTER;
+
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(24);
+    Font fieldFont = new Font("Arial", Font.BOLD, 24);
+
+    int row = 0;
+    for (Direction dir : Direction.values()) {
+      if (dir == Direction.NONE) continue;
+
+      // Label
+      JLabel label =
+          new JLabel(
+              "Move "
+                  + dir.name().substring(0, 1).toUpperCase()
+                  + dir.name().substring(1).toLowerCase()
+                  + ": ");
+      label.setFont(labelFont);
+      label.setForeground(Color.WHITE);
+      gbc.gridx = 0;
+      gbc.gridy = row;
+      panel.add(label, gbc);
+
+      // Input field
+      Integer code = movementKeys.get(dir);
+      JTextField field = new JTextField(code != null ? KeyEvent.getKeyText(code) : "", 5);
+      field.setFont(fieldFont);
+      field.setHorizontalAlignment(JTextField.CENTER);
+      field.setEditable(false);
+      field.setPreferredSize(new Dimension(120, 40));
+
+      field.addKeyListener(
+          new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+              int k = e.getKeyCode();
+              if (!movementKeys.containsValue(k)) {
+                movementKeys.put(dir, k);
+                field.setText(KeyEvent.getKeyText(k));
+              }
+            }
+          });
+
+      gbc.gridx = 1;
+      gbc.gridy = row;
+      panel.add(field, gbc);
+
+      row++;
+    }
+
+    return panel;
+  }
+
+  /**
+   * Creates a panel showing current movement keys (read-only) for pause menu, larger and stable
+   * size.
+   */
+  private static JPanel createPauseKeyDisplayPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridBagLayout());
+    panel.setOpaque(false);
+
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(25, 25, 25, 25); // more breathing room
+    gbc.anchor = GridBagConstraints.WEST; // left-align text
+    gbc.fill = GridBagConstraints.NONE; // respect preferred size
+    gbc.weightx = 0;
+    gbc.weighty = 0;
+
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(36); // bigger labels
+    Font keyFont = new Font("Arial", Font.BOLD, 36); // bigger keys
+
+    int row = 0;
+    for (Direction dir : Direction.values()) {
+      if (dir == Direction.NONE) continue;
+
+      // Label
+      JLabel label =
+          new JLabel(
+              "Move "
+                  + dir.name().substring(0, 1).toUpperCase()
+                  + dir.name().substring(1).toLowerCase()
+                  + ": ");
+      label.setFont(labelFont);
+      label.setForeground(Color.WHITE);
+      gbc.gridx = 0;
+      gbc.gridy = row;
+      panel.add(label, gbc);
+
+      // Key display (read-only)
+      String keyName =
+          movementKeys.containsKey(dir) ? KeyEvent.getKeyText(movementKeys.get(dir)) : "";
+      JTextField field = new JTextField(keyName, 5);
+      field.setFont(keyFont);
+      field.setHorizontalAlignment(JTextField.CENTER);
+      field.setEditable(false);
+      field.setBackground(new Color(0, 0, 0, 0)); // transparent
+      field.setForeground(Color.WHITE);
+      field.setBorder(BorderFactory.createLineBorder(Color.WHITE, 3)); // thicker border
+      field.setPreferredSize(new Dimension(200, 70));
+      field.setMaximumSize(field.getPreferredSize()); // prevent shrinking
+      field.setMinimumSize(field.getPreferredSize()); // prevent shrinking
+
+      gbc.gridx = 1;
+      gbc.gridy = row;
+      panel.add(field, gbc);
+
+      row++;
+    }
+
+    // Compute preferred size for centering the panel
+    int panelWidth = 0;
+    int panelHeight = 0;
+    for (Component c : panel.getComponents()) {
+      Dimension d = c.getPreferredSize();
+      panelWidth = Math.max(panelWidth, d.width);
+      panelHeight += d.height + gbc.insets.top + gbc.insets.bottom;
+    }
+    panel.setPreferredSize(new Dimension(450, panelHeight + 20)); // extra width & height
+
+    return panel;
   }
 }

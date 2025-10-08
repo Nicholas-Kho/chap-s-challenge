@@ -1,23 +1,41 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.awt.Color;
 import java.awt.Point;
-import java.lang.reflect.Type;
 import java.util.List;
-import javax.swing.*;
 import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
-import nz.ac.wgtn.swen225.lc.recorder.*;
-import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class AppController {
 
-  private GameModel model;
+  private final GameModel model;
   private GameState state;
-  private final RendererPanel panel;
-  private final Recorder<Move> recorder;
-  private final JLabel timerLabel;
-  private final AppTimer timer;
+
+  /** Track if an instant move has been used in this tick */
+  private boolean instantUsedThisTick = false;
+
+  public AppController(final String level) {
+    final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
+
+    model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
+    state = model.startState();
+  }
+
+  public void move(Direction dir) {
+    model.setDirection(dir);
+
+    // Only allow one instant move per tick
+    if (!instantUsedThisTick && dir != state.direction() && dir != Direction.NONE) {
+      model.instant(true);
+      state = model.nextState(state, false);
+      instantUsedThisTick = true;
+    }
+  }
+
+  public void tick() {
+    state = model.nextState(state, true);
+    model.instant(false);
+    instantUsedThisTick = false;
+  }
 
   public GameModel model() {
     return model;
@@ -25,86 +43,5 @@ public class AppController {
 
   public GameState state() {
     return state;
-  }
-
-  public RendererPanel panel() {
-    return panel;
-  }
-
-  public Recorder recorder() {
-    return recorder;
-  }
-
-  public JLabel timerLabel() {
-    return timerLabel;
-  }
-
-  public AppTimer timer() {
-    return timer;
-  }
-
-  public AppController(final AppStateManager manager, final String level) {
-    final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
-
-    /* Initialize the Recorder */
-    RuntimeTypeAdapterFactory<Tile> tileAdapter =
-        RuntimeTypeAdapterFactory.of(Tile.class, "type")
-            .registerSubtype(TreasureTile.class, "TreasureTile")
-            .registerSubtype(WallTile.class, "WallTile")
-            .registerSubtype(EmptyTile.class, "EmptyTile")
-            .registerSubtype(ExitLockTile.class, "ExitLockTile")
-            .registerSubtype(InfoTile.class, "InfoTile")
-            .registerSubtype(KeyTile.class, "KeyTile")
-            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
-            .registerSubtype(ExitTile.class, "ExitTile");
-
-    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
-    Type moveListType = new com.google.gson.reflect.TypeToken<List<Move>>() {}.getType();
-    recorder = new Recorder<>(1, new TimerMock(), serializer, moveListType);
-
-    model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
-    state = model.startState();
-
-    panel = new RendererPanel(state);
-    panel.setSize(800, 800);
-
-    timerLabel = new JLabel("60s");
-    timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));
-    timerLabel.setForeground(Color.WHITE);
-    timerLabel.setBounds(AppPanel.SIZE.width - 120, 20, 300, 100);
-
-    timer =
-        new AppTimer(
-            60,
-            e -> {
-              AppTimer t = (AppTimer) e.getSource();
-              timerLabel.setText(t.remaining() + "s");
-            },
-            manager::toGameOver);
-  }
-
-  public void tick() {
-    state = model.nextState(state);
-    panel.refresh(state);
-    recorder.recordMove(new Move(state.getChap(), state.maze(), 0));
-  }
-
-  public void loadState(int tick) {
-    // Note: just loads the latest move from the chosen history for development purposes (1.json).
-    System.out.println("AppController.java: Attempted to load state (recorder)");
-    Move latest = recorder.fetchMove(tick);
-    GameState tempState =
-        new GameState(
-            latest.maze(), state.actors(), state.keys(), state.direction(), state.treasures());
-    // state = tempState;
-    model = new GameModel(latest.maze(), List.of(latest.chap()));
-    state = tempState;
-    SwingUtilities.invokeLater(
-        () -> {
-          panel.refresh(state);
-          panel.repaint();
-        });
-    // state = model.nextState(tempState);
-    // panel.refresh(state);
   }
 }
