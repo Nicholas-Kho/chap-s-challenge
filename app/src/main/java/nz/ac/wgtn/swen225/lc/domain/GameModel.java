@@ -104,12 +104,6 @@ public class GameModel {
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
     Tile nextTile = nextTile(maze, nextPos, chap.position());
 
-    // 🔥 Lava collision check
-    if (nextTile instanceof LavaTile) {
-      System.out.println("You stepped on lava! Game Over!");
-      throw new IllegalStateException("Game Over: Chap stepped on lava");
-    }
-
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
     if (effect.keyCollected() != null) keys.add(effect.keyCollected());
@@ -126,11 +120,6 @@ public class GameModel {
         updatedActors.stream()
             .filter(a -> a instanceof Spider)
             .anyMatch(s -> ((Spider) s).position().equals(finalPos));
-
-    if (spiderCollision) {
-      System.out.println("A spider got you! Game Over!");
-      throw new IllegalStateException("Game Over: Chap collided with spider");
-    }
 
     return new GameState(updatedMaze, updatedActors, keys, dir, validDir, treasures);
   }
