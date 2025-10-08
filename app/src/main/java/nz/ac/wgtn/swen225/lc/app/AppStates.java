@@ -712,19 +712,24 @@ public enum AppStates {
     return panel;
   }
 
-  /** Creates a panel showing current movement keys (read-only) for pause menu. */
+  /**
+   * Creates a panel showing current movement keys (read-only) for pause menu, larger and stable
+   * size.
+   */
   private static JPanel createPauseKeyDisplayPanel(Map<Direction, Integer> movementKeys) {
     JPanel panel = new JPanel();
     panel.setLayout(new GridBagLayout());
     panel.setOpaque(false);
 
     GridBagConstraints gbc = new GridBagConstraints();
-    gbc.insets = new Insets(10, 10, 10, 10);
-    gbc.fill = GridBagConstraints.HORIZONTAL;
-    gbc.anchor = GridBagConstraints.WEST; // left-align text within grid
+    gbc.insets = new Insets(25, 25, 25, 25); // more breathing room
+    gbc.anchor = GridBagConstraints.WEST; // left-align text
+    gbc.fill = GridBagConstraints.NONE; // respect preferred size
+    gbc.weightx = 0;
+    gbc.weighty = 0;
 
-    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(24);
-    Font keyFont = new Font("Arial", Font.BOLD, 24);
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(36); // bigger labels
+    Font keyFont = new Font("Arial", Font.BOLD, 36); // bigger keys
 
     int row = 0;
     for (Direction dir : Direction.values()) {
@@ -752,8 +757,10 @@ public enum AppStates {
       field.setEditable(false);
       field.setBackground(new Color(0, 0, 0, 0)); // transparent
       field.setForeground(Color.WHITE);
-      field.setBorder(BorderFactory.createLineBorder(Color.WHITE, 2));
-      field.setPreferredSize(new Dimension(120, 40));
+      field.setBorder(BorderFactory.createLineBorder(Color.WHITE, 3)); // thicker border
+      field.setPreferredSize(new Dimension(200, 70));
+      field.setMaximumSize(field.getPreferredSize()); // prevent shrinking
+      field.setMinimumSize(field.getPreferredSize()); // prevent shrinking
 
       gbc.gridx = 1;
       gbc.gridy = row;
@@ -770,7 +777,7 @@ public enum AppStates {
       panelWidth = Math.max(panelWidth, d.width);
       panelHeight += d.height + gbc.insets.top + gbc.insets.bottom;
     }
-    panel.setPreferredSize(new Dimension(300, panelHeight));
+    panel.setPreferredSize(new Dimension(450, panelHeight + 20)); // extra width & height
 
     return panel;
   }
