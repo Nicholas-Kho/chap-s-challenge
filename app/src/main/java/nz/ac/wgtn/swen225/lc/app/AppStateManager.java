@@ -1,17 +1,14 @@
 package nz.ac.wgtn.swen225.lc.app;
 
+import java.awt.event.KeyEvent;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.SwingUtilities;
+import nz.ac.wgtn.swen225.lc.domain.Direction;
 
 /**
  * Manages the current state of the application, providing methods to transition between states and
  * handling setup and cleanup logic for each state.
- *
- * <p>This class maintains a reference to the owning {@link AppPanel} and a {@link Runnable} that is
- * used to clean up the previous state when switching states.
- *
- * <p>All state transitions should be performed on the Event Dispatch Thread.
- *
- * @author Piper Inns Hall
  */
 public class AppStateManager {
 
@@ -29,6 +26,17 @@ public class AppStateManager {
 
   /** The file to replay in the recorder */
   private String replayFilePath;
+
+  /** Map of custom key bindings for movement */
+  private final Map<Direction, Integer> movementKeys =
+      new HashMap<>() {
+        {
+          put(Direction.UP, KeyEvent.VK_UP);
+          put(Direction.DOWN, KeyEvent.VK_DOWN);
+          put(Direction.LEFT, KeyEvent.VK_LEFT);
+          put(Direction.RIGHT, KeyEvent.VK_RIGHT);
+        }
+      };
 
   /**
    * Constructs an AppStateManager for the given panel.
@@ -102,6 +110,11 @@ public class AppStateManager {
   /** Set the file to replay */
   public void replayFilePath(String path) {
     this.replayFilePath = path;
+  }
+
+  /** Return the movement key map */
+  public Map<Direction, Integer> movementKeys() {
+    return movementKeys;
   }
 
   /**

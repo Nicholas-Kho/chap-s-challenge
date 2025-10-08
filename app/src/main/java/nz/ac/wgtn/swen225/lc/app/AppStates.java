@@ -1,13 +1,17 @@
 package nz.ac.wgtn.swen225.lc.app;
 
+import java.awt.*;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.*;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -34,14 +38,19 @@ public enum AppStates {
         Timer tickTimer = new Timer(130, _ -> state.tick());
 
         Runnable none = () -> state.controller().model().setDirection(Direction.NONE);
+
+        // Use movement keys from manager
         KeyStrokes keys =
             new KeyStrokes() {
               {
+                setAction(m.movementKeys().get(Direction.UP), () -> state.move(Direction.UP), none);
+                setAction(
+                    m.movementKeys().get(Direction.DOWN), () -> state.move(Direction.DOWN), none);
+                setAction(
+                    m.movementKeys().get(Direction.LEFT), () -> state.move(Direction.LEFT), none);
+                setAction(
+                    m.movementKeys().get(Direction.RIGHT), () -> state.move(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
-                setAction(KeyEvent.VK_LEFT, () -> state.move(Direction.LEFT), none);
-                setAction(KeyEvent.VK_RIGHT, () -> state.move(Direction.RIGHT), none);
-                setAction(KeyEvent.VK_UP, () -> state.move(Direction.UP), none);
-                setAction(KeyEvent.VK_DOWN, () -> state.move(Direction.DOWN), none);
               }
             };
 
@@ -213,25 +222,31 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        int bPadX = 20;
-        int bPadY = 20;
+        // Get movement keys from manager
+        Map<Direction, Integer> movementKeys = m.movementKeys();
 
-        Color bC = Color.WHITE;
-        Color bHovC = Color.RED;
-        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        // Key assignment panel
+        JPanel keyPanel = createKeyAssignPanel(movementKeys);
+        keyPanel.setBounds(100, 100, 400, 200); // adjust size/position
 
-        // Return button at bottom-left with consistent padding
         final int returnPadX = 30;
         final int returnPadY = 40;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
         AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
         bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         return m.enter(
             () -> {
+              m.panel().add(keyPanel);
               m.panel().add(bReturn);
               m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
             },
             () -> {
+              m.panel().remove(keyPanel);
               m.panel().remove(bReturn);
               m.panel().remove(bg);
             });
@@ -618,5 +633,38 @@ public enum AppStates {
     int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
     int h = (int) Math.ceil(font.getLineMetrics(text, frc).getHeight());
     return new Dimension(w, h);
+  }
+
+  /** Helper: create key assignment panel for movement keys */
+  private static JPanel createKeyAssignPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
+    panel.setOpaque(false);
+
+    for (Direction dir : Direction.values()) {
+      if (dir == Direction.NONE) continue;
+      Integer code = movementKeys.get(dir);
+
+      JTextField field = new JTextField(code != null ? KeyEvent.getKeyText(code) : "", 1);
+      field.setEditable(false);
+      field.setHorizontalAlignment(JTextField.CENTER);
+      field.setFont(new Font("Arial", Font.BOLD, 20));
+
+      field.addKeyListener(
+          new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+              int k = e.getKeyCode();
+              if (!movementKeys.containsValue(k)) {
+                movementKeys.put(dir, k);
+                field.setText(KeyEvent.getKeyText(k));
+              }
+            }
+          });
+
+      panel.add(new JLabel(dir.name(), JLabel.CENTER));
+      panel.add(field);
+    }
+
+    return panel;
   }
 }
