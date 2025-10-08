@@ -19,7 +19,7 @@ public class MusicManager {
 
       try (AudioInputStream audioIn = AudioSystem.getAudioInputStream(url)) {
         musicClip = AudioSystem.getClip();
-        musicClip.open();
+        musicClip.open(audioIn);
 
         if (musicClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
           FloatControl volume = (FloatControl) musicClip.getControl(FloatControl.Type.MASTER_GAIN);

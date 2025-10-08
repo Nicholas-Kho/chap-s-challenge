@@ -50,6 +50,13 @@ public class RendererPanel extends JPanel {
     setDoubleBuffered(true);
     soundEventDetector = new SoundEventDetector(this::onDoorUnlocked);
     renderTiles();
+    MusicManager.start("test_music.wav");
+  }
+
+  @Override
+  public void removeNotify() {
+    super.removeNotify();
+    MusicManager.stop();
   }
 
   /**
