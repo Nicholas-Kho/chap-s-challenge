@@ -42,6 +42,11 @@ Each tested commit includes: commit ID, functionality tested, testing method, ou
 
 | Commit ID | Functionality | Testing Method | Outcome | Issues(s) |
 |------------|---------------|----------------|----------|------------|
+| 06c26ee7 | Created Music Manager | Tested play/stop methods | Music starts and stops correctly | Opened #36 |
+| f6ce6970 | Added start/stop methods | In-game test | Start/stop works in-game | Updated #36 |
+| eda0ef89 | Integrated MusicManager into renderer panel | Ran game | Music starts at level load and stops on exit | Updated #36 |
+| 35928be8 | Replaced test music with in-game track | In-game observation | Correct track plays | None |
+| 3642d748 | Unified music playback | Checked loop stability | Music loop stable; no overlap | Closed #36 |
 
 ---
 
