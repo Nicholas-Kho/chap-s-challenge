@@ -15,7 +15,7 @@ public class ReplayState {
   private final Recorder<Move<ChapData>> recorder;
   private final RendererPanel panel;
   private final JLabel tickLabel;
-  private int currentTick = 0;
+  private int currentTick = 1;
 
   /**
    * @param manager
@@ -56,6 +56,7 @@ public class ReplayState {
     Move<ChapData> move = recorder.fetchMove(currentTick);
 
     System.out.println(move);
+    System.out.println(currentTick);
 
     if (move != null) {
       Direction dir = move.move().direction();
