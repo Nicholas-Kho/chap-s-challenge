@@ -225,9 +225,15 @@ public enum AppStates {
         // Get movement keys from manager
         Map<Direction, Integer> movementKeys = m.movementKeys();
 
-        // Key assignment panel
-        JPanel keyPanel = createKeyAssignPanel(movementKeys);
-        keyPanel.setBounds(100, 100, 400, 200); // adjust size/position
+        // Key assignment panel (styled)
+        JPanel keyPanel = createStyledKeyAssignPanel(movementKeys);
+        keyPanel.setOpaque(false);
+
+        // Center the key panel
+        int panelWidth = 400;
+        int panelHeight = 300;
+        keyPanel.setBounds(
+            w / 2 - panelWidth / 2, h / 2 - panelHeight / 2, panelWidth, panelHeight);
 
         final int returnPadX = 30;
         final int returnPadY = 40;
@@ -635,19 +641,44 @@ public enum AppStates {
     return new Dimension(w, h);
   }
 
-  /** Helper: create key assignment panel for movement keys */
-  private static JPanel createKeyAssignPanel(Map<Direction, Integer> movementKeys) {
-    JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
+  /** Creates a visually styled key assignment panel. */
+  private static JPanel createStyledKeyAssignPanel(Map<Direction, Integer> movementKeys) {
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridBagLayout());
     panel.setOpaque(false);
 
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(10, 10, 10, 10);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
+    gbc.anchor = GridBagConstraints.CENTER;
+
+    Font labelFont = Fonts.FONDAMENTO_REGULAR.sized(24);
+    Font fieldFont = new Font("Arial", Font.BOLD, 24);
+
+    int row = 0;
     for (Direction dir : Direction.values()) {
       if (dir == Direction.NONE) continue;
-      Integer code = movementKeys.get(dir);
 
-      JTextField field = new JTextField(code != null ? KeyEvent.getKeyText(code) : "", 1);
-      field.setEditable(false);
+      // Label
+      JLabel label =
+          new JLabel(
+              "Move "
+                  + dir.name().substring(0, 1).toUpperCase()
+                  + dir.name().substring(1).toLowerCase()
+                  + ": ");
+      label.setFont(labelFont);
+      label.setForeground(Color.WHITE);
+      gbc.gridx = 0;
+      gbc.gridy = row;
+      panel.add(label, gbc);
+
+      // Input field
+      Integer code = movementKeys.get(dir);
+      JTextField field = new JTextField(code != null ? KeyEvent.getKeyText(code) : "", 5);
+      field.setFont(fieldFont);
       field.setHorizontalAlignment(JTextField.CENTER);
-      field.setFont(new Font("Arial", Font.BOLD, 20));
+      field.setEditable(false);
+      field.setPreferredSize(new Dimension(120, 40));
 
       field.addKeyListener(
           new KeyAdapter() {
@@ -661,8 +692,11 @@ public enum AppStates {
             }
           });
 
-      panel.add(new JLabel(dir.name(), JLabel.CENTER));
-      panel.add(field);
+      gbc.gridx = 1;
+      gbc.gridy = row;
+      panel.add(field, gbc);
+
+      row++;
     }
 
     return panel;
