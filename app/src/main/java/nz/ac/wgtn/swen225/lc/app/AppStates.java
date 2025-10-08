@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
+import java.io.File;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JComponent;
@@ -27,17 +28,10 @@ public enum AppStates {
         if (m.state() == null) m.state(new GameplayState(m, m.level()));
 
         GameplayState state = m.state();
-        // GameModel model = controller.model();
         state.panel().setSize(panelW, panelW);
         state.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
 
-        Timer tickTimer =
-            new Timer(
-                130,
-                _ -> {
-                  // Toolkit.getDefaultToolkit().sync();
-                  state.tick();
-                });
+        Timer tickTimer = new Timer(130, _ -> state.tick());
 
         Runnable none = () -> state.controller().model().setDirection(Direction.NONE);
         KeyStrokes keys =
@@ -48,7 +42,6 @@ public enum AppStates {
                 setAction(KeyEvent.VK_RIGHT, () -> state.move(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_UP, () -> state.move(Direction.UP), none);
                 setAction(KeyEvent.VK_DOWN, () -> state.move(Direction.DOWN), none);
-                // setAction(KeyEvent.VK_1, controller.recorder()::writeCurrentMoveHistory, none);
               }
             };
 
@@ -224,7 +217,7 @@ public enum AppStates {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
-        final JFileChooser fc = new JFileChooser();
+        final JFileChooser fc = new JFileChooser(new File("replays"));
         fc.setBounds(0, 0, w, h);
         fc.addActionListener(
             e -> {
@@ -232,7 +225,8 @@ public enum AppStates {
               if (JFileChooser.APPROVE_SELECTION.equals(command)) {
                 var file = fc.getSelectedFile();
                 if (file != null) {
-                  System.out.println("File chosen: " + file.getAbsolutePath());
+                  System.out.println("Replay file chosen: " + file.getAbsolutePath());
+                  m.replayFilePath(file.getAbsolutePath()); // Store the path
                   m.toReplay();
                 }
               } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
@@ -254,19 +248,23 @@ public enum AppStates {
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int panelW = 800;
 
-        final JLabel bg = new JLabel(Icons.LOAD_BACKGROUND.scaled(w, h));
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
+
         bg.setBounds(0, 0, w, h);
+
+        String replayFilePath = m.replayFilePath();
+        String level = m.level();
 
         return m.enter(
             () -> {
               m.panel().add(bg);
             },
             () -> {
-              m.panel().removeAll();
+              m.panel().remove(bg);
             });
       }),
-
   ABOUT(
       m -> {
         final int w = AppPanel.SIZE.width;

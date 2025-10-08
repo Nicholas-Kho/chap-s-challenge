@@ -2,12 +2,7 @@ package nz.ac.wgtn.swen225.lc.app;
 
 import java.awt.Point;
 import java.util.List;
-import nz.ac.wgtn.swen225.lc.domain.Chap;
-import nz.ac.wgtn.swen225.lc.domain.Direction;
-import nz.ac.wgtn.swen225.lc.domain.GameModel;
-import nz.ac.wgtn.swen225.lc.domain.GameState;
-import nz.ac.wgtn.swen225.lc.domain.Maze;
-import nz.ac.wgtn.swen225.lc.domain.Tile;
+import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
 
 public class AppController {
@@ -36,7 +31,6 @@ public class AppController {
 
   public void tick() {
     state = model.nextState(state, true);
-    // recorder.recordMove(state.maze(), 0, state.getChap());
     model.instant(false);
   }
 
@@ -47,9 +41,4 @@ public class AppController {
   public GameState state() {
     return state;
   }
-
-  // public Recorder recorder() {
-  //   return recorder;
-  // }
-
 }

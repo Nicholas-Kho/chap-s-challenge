@@ -27,6 +27,9 @@ public class AppStateManager {
   /** The game state */
   private GameplayState state;
 
+  /** The file to replay */
+  private String replayFilePath;
+
   /**
    * Constructs an AppStateManager for the given panel.
    *
@@ -54,6 +57,16 @@ public class AppStateManager {
   /** Set the game state */
   public void state(GameplayState state) {
     this.state = state;
+  }
+
+  /** Return the file to replay */
+  public String replayFilePath() {
+    return replayFilePath;
+  }
+
+  /** Set the file to replay */
+  public void replayFilePath(String path) {
+    this.replayFilePath = path;
   }
 
   /**
@@ -108,7 +121,7 @@ public class AppStateManager {
    * @see AppStates#EXTRAS
    */
   public void toExtras() {
-    changeState(AppStates.REPLAY);
+    changeState(AppStates.EXTRAS);
   }
 
   /**
