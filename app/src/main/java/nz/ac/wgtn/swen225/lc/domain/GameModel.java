@@ -8,11 +8,14 @@ public class GameModel {
   private final GameState startState;
   private Direction dir = Direction.NONE;
 
-  /* used for drawing only */
+  /** used for drawing only */
   private Direction validDir = Direction.DOWN;
 
-  /* Flag to check if chap has moved instantly this tick */
-  private boolean instant = true;
+  /** Flag to check if chap has moved instantly this tick */
+  private boolean instant = false;
+
+  /** Store the instant move across ticks */
+  private Direction instantDir = Direction.NONE;
 
   public GameModel(Maze maze, List<Actor> actors) {
     startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
@@ -37,6 +40,7 @@ public class GameModel {
 
     // Only move Chap if NOT an instant move
     if (tick && instant) {
+      dir = instantDir;
       // Instant move: Chap doesn't move this tick
       chapState = old;
       chapTargetPos = old.getChap().position();
@@ -52,6 +56,7 @@ public class GameModel {
       movedActors = moveActors(chapState.actors(), chapTargetPos);
     } else {
       // Non-tick instant move: only move Chap
+      instantDir = dir;
       movedActors = moveActors(List.of(chapState.getChap()), chapTargetPos);
     }
 

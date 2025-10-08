@@ -63,14 +63,6 @@ public class GameplayState {
 
   public void move(Direction dir) {
     controller.move(dir);
-
-    int id = nextId();
-
-    recorder.recordMove(
-        id,
-        new Move<ChapData>(
-            id, new ChapData(controller.state().getChap(), id, controller.state().direction())));
-
     panel.refresh(controller.state());
   }
 
@@ -80,8 +72,15 @@ public class GameplayState {
 
   public void tick() {
     controller.tick();
+    record(controller.state().direction());
     panel.refresh(controller.state());
     checkLevelCompletion();
+  }
+
+  public void record(Direction dir) {
+    int id = nextId();
+    recorder.recordMove(
+        id, new Move<ChapData>(id, new ChapData(controller.state().getChap(), id, dir)));
   }
 
   /**

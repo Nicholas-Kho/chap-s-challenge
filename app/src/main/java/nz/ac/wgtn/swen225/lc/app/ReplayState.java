@@ -60,7 +60,7 @@ public class ReplayState {
 
     if (move != null) {
       Direction dir = move.move().direction();
-      controller.move(dir);
+      controller.model().setDirection(dir);
     }
 
     controller.tick();
