@@ -26,7 +26,7 @@ import java.util.Scanner;
  *
  * @author Nick Kho 300664178
  */
-public class Recorder<T> {
+public class Recorder<T extends Move> {
 
   private int cursor;
   private final List<T> moveHistory = new ArrayList<>();
@@ -168,10 +168,9 @@ public class Recorder<T> {
       List<T> loaded = serializer.fromJson(reader, listType);
       if (loaded != null) {
         moveHistory.addAll(loaded);
+
         for (T move : loaded) {
-          if (move instanceof Move<?> move1) {
-            moveMap.put(move1.tick(), (T) move1.move());
-          }
+          moveMap.put(move.tick(), move);
         }
       }
     } catch (IOException e) {
