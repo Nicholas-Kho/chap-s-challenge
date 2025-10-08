@@ -254,30 +254,67 @@ public enum AppStates {
         bg.setBounds(0, 0, w, h);
 
         String replayFilePath = m.replayFilePath();
-        String level = m.level();
 
-        ReplayState state = new ReplayState(m, replayFilePath, level);
+        ReplayState state = new ReplayState(m, replayFilePath);
         state.panel().setSize(panelW, panelW);
         state.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
 
-        Timer replayTimer = new Timer(130, _ -> state.playNextFrame());
+        // Button layout
+        int bPadX = 20;
+        int bPadY = 20;
+        int x = bPadX;
+        int y = bPadY;
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        record ButtonInfo(String s, Runnable run) {}
+
+        List<ButtonInfo> bInfo =
+            List.of(
+                new ButtonInfo("PREV", state::playPrevFrame),
+                new ButtonInfo("NEXT", state::playNextFrame),
+                new ButtonInfo("AUTO", () -> {}),
+                new ButtonInfo("STOP", () -> {}));
+
+        AtomicInteger bY = new AtomicInteger(y);
+        List<AppButton> buttons =
+            bInfo.stream()
+                .map(
+                    i -> {
+                      AppButton b = new AppButton(i.s, bF, bC, bHovC, x, bY.get(), i.run);
+                      bY.addAndGet(b.getHeight() + 10); // Stack vertically with spacing
+                      return b;
+                    })
+                .toList();
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toLevel1, () -> {});
+              }
+            };
 
         return m.enter(
             () -> {
-              m.panel().add(state.tickLabel());
               m.panel().add(state.panel());
+              m.panel().add(state.tickLabel());
+              buttons.forEach(m.panel()::add);
               m.panel().add(bg);
-              replayTimer.start();
               m.panel().setFocusable(true);
               m.panel().requestFocusInWindow();
+              m.panel().addKeyListener(keys);
             },
             () -> {
+              buttons.forEach(m.panel()::remove);
               m.panel().remove(state.tickLabel());
               m.panel().remove(state.panel());
               m.panel().remove(bg);
-              replayTimer.stop();
+              m.panel().removeKeyListener(keys);
             });
       }),
+
   ABOUT(
       m -> {
         final int w = AppPanel.SIZE.width;

@@ -11,7 +11,7 @@ import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
 public class ReplayState {
   private final AppStateManager manager;
-  private final AppController controller;
+  private AppController controller;
   private final Recorder<Move<ChapData>> recorder;
   private final RendererPanel panel;
   private final JLabel tickLabel;
@@ -21,9 +21,9 @@ public class ReplayState {
    * @param manager
    * @param replayFilePath path to the replay JSON file
    */
-  public ReplayState(
-      final AppStateManager manager, final String replayFilePath, final String level) {
+  public ReplayState(final AppStateManager manager, final String replayFilePath) {
     this.manager = manager;
+
     controller = new AppController("level1");
 
     // Initialize recorder with type adapters
@@ -46,21 +46,19 @@ public class ReplayState {
     recorder.readJsonHistory(replayFile.getName());
 
     panel = new RendererPanel(controller.state());
+
     tickLabel = new JLabel("Tick: 0");
     tickLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(40));
     tickLabel.setForeground(Color.WHITE);
-    tickLabel.setBounds(20, 20, 300, 100);
+    tickLabel.setBounds(AppPanel.SIZE.width - 140, 20, 300, 100);
   }
 
+  /** Plays the next frame of the replay. */
   public void playNextFrame() {
     Move<ChapData> move = recorder.fetchMove(currentTick);
 
-    System.out.println(move);
-    System.out.println(currentTick);
-
     if (move != null) {
-      Direction dir = move.move().direction();
-      controller.model().setDirection(dir);
+      controller.model().setDirection(move.move().direction());
     }
 
     controller.tick();
@@ -71,6 +69,33 @@ public class ReplayState {
     checkReplayEnd();
   }
 
+  public void playPrevFrame() {
+    if (currentTick <= 1) return; // Already at the start
+
+    // Step back one tick
+    currentTick--;
+
+    // Reset the controller to the initial state
+    controller = new AppController("level1");
+
+    // Replay all moves up to the current tick
+    for (int tick = 1; tick <= currentTick; tick++) {
+      Move<ChapData> move = recorder.fetchMove(tick);
+      if (move != null) {
+        controller.model().setDirection(move.move().direction());
+      }
+      controller.tick(); // Advance state for this move
+    }
+
+    // Refresh visuals and update tick label
+    panel.refresh(controller.state());
+    tickLabel.setText("Tick: " + currentTick);
+    tickLabel.repaint(); // force label repaint
+    panel.revalidate(); // ensure layout updates
+    panel.repaint(); // repaint the whole panel
+  }
+
+  /** Check if the replay has reached the end (Chap on ExitTile). */
   private void checkReplayEnd() {
     List<List<Tile>> grid = controller.state().maze().tiles();
     Chap chap = controller.state().getChap();

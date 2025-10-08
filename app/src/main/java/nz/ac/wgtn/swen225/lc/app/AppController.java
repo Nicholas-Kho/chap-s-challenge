@@ -10,10 +10,9 @@ public class AppController {
   private final GameModel model;
   private GameState state;
 
-  /**
-   * @param manager
-   * @param level
-   */
+  /** Track if an instant move has been used in this tick */
+  private boolean instantUsedThisTick = false;
+
   public AppController(final String level) {
     final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
 
@@ -23,15 +22,19 @@ public class AppController {
 
   public void move(Direction dir) {
     model.setDirection(dir);
-    if (dir != state.direction() && dir != Direction.NONE) {
+
+    // Only allow one instant move per tick
+    if (!instantUsedThisTick && dir != state.direction() && dir != Direction.NONE) {
       model.instant(true);
       state = model.nextState(state, false);
+      instantUsedThisTick = true;
     }
   }
 
   public void tick() {
     state = model.nextState(state, true);
     model.instant(false);
+    instantUsedThisTick = false;
   }
 
   public GameModel model() {
