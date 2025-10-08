@@ -54,5 +54,12 @@ Each tested commit includes: commit ID, functionality tested, testing method, ou
 
 | Commit ID | Functionality | Testing Method | Outcome | Issues(s) |
 |------------|---------------|----------------|----------|------------|
+| 19947506 | Created Fade Animation class | Triggered fade manually | Fade works correctly | Opened #31 |
+| d269ef83 | Added fade animation methods | Adjusted timing | Methods functional | None |
+| 86589ce8 | Created Animation Manager class | Tested fade update via manager | Manager updates animation correctly | None |
+| 526e5d0d | Implemented methods for Animation Manager | Observed manager behavior | Management stable | None |
+| b37b6aeb | Integrated Animation Manager into renderer panel | Triggered fade in-game | Animation integrated successfully | None |
+| 62410c54 | Fixed fade transparency issue | Observed fade visual | Transparency fixed | Updated #31 |
+| 76cf649e | Smoothed fade animation | Final visual check | Fade animation smooth | Closed #31 |
 
 ---
