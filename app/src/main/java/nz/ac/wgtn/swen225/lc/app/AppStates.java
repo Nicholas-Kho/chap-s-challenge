@@ -344,7 +344,8 @@ public enum AppStates {
                 "CTRL-R: Resume saved game",
                 "CTRL-1: Start new game at level 1",
                 "CTRL-2: Start new game at level 2",
-                "CTRL-X: Exit game without saving");
+                "CTRL-X: Exit game without saving",
+                "CTRL-H: Return to the main menu");
 
         final Font helpFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.05));
         final AppComponent helpPaint =
@@ -358,8 +359,21 @@ public enum AppStates {
                     y.addAndGet(g.getFontMetrics().getHeight());
                   });
             };
-        Dimension dm = new Dimension(w - 2 * padX, h - 2 * padY);
-        final JComponent helpComp = helpPaint.get(dm, padX, padY);
+        // Compute total text height (convert float → int)
+        int totalTextHeight =
+            helpText.stream()
+                .mapToInt(
+                    line ->
+                        (int)
+                            helpFont
+                                .getLineMetrics(line, new FontRenderContext(null, true, true))
+                                .getHeight())
+                .sum();
+
+        // Set component height to total height, and position it with vertical offset
+        Dimension dm = new Dimension(w - 2 * padX, totalTextHeight);
+        final JComponent helpComp =
+            helpPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
 
         KeyStrokes keys =
             new KeyStrokes() {
