@@ -4,12 +4,41 @@ import java.io.IOException;
 import java.net.URL;
 import javax.sound.sampled.*;
 
+/**
+ * Utility class responsible for managing background music playback during gameplay.
+ *
+ * <p>The {@code MusicManager} supports starting and stopping looping background audio from
+ * predefined sound files located in the {@code renderer/sounds/} directory. Audio files must be in
+ * a format compatible with {@link AudioSystem}, such as WAV.
+ *
+ * <p>Example usage:
+ *
+ * <pre>{@code
+ * MusicManager.start("music.wav");
+ * ...
+ * MusicManager.stop();
+ * }</pre>
+ *
+ * <p>This class ensures that only one music clip plays at a time and automatically stops any
+ * previously running track before starting a new one.
+ */
 public class MusicManager {
 
+  /** The currently playing background music clip. */
   private static Clip musicClip;
 
+  /**
+   * Starts playing a background music track.
+   *
+   * <p>If another track is currently playing, it will be stopped first. The track loops
+   * continuously until {@link #stop()} is called or the panel is disposed.
+   *
+   * @param fileName The name of the music file (e.g., {@code "music.wav"} located in {@code
+   *     renderer/sounds/}.
+   * @throws IllegalArgumentException If the specified file cannot be found in the resources.
+   */
   public static void start(String fileName) {
-    stop();
+    stop(); // Stop any existing music before starting a new track.
     try {
       String path = "renderer/sounds/" + fileName;
       URL url = MusicManager.class.getClassLoader().getResource(path);
@@ -21,6 +50,7 @@ public class MusicManager {
         musicClip = AudioSystem.getClip();
         musicClip.open(audioIn);
 
+        // Adjust volume (if supported)
         if (musicClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
           FloatControl volume = (FloatControl) musicClip.getControl(FloatControl.Type.MASTER_GAIN);
           volume.setValue(-12.0f);
@@ -34,6 +64,12 @@ public class MusicManager {
     }
   }
 
+  /**
+   * Stops any currently playing background music.
+   *
+   * <p>This method closes and releases the audio clip to free system resources. It is safe to call
+   * this method even if no music is playing.
+   */
   public static void stop() {
     if (musicClip != null) {
       musicClip.stop();

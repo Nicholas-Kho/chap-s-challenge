@@ -40,7 +40,8 @@ public class RendererPanel extends JPanel {
    * Constructs a new {@code RendererPanel} for a given {@link GameState}
    *
    * <p>The panel is initially populated with the tile icons and a viewport centered on Chap's
-   * starting position.
+   * starting position. It also starts background music and prepares animation and sound handling
+   * utilities.
    *
    * @param state A record representing the current levels state.
    */
@@ -53,6 +54,10 @@ public class RendererPanel extends JPanel {
     MusicManager.start("music.wav");
   }
 
+  /**
+   * Called when the panel is removed from the Swing hierarchy (e.g., when closing the window).
+   * Stops the background music to free system audio resources.
+   */
   @Override
   public void removeNotify() {
     super.removeNotify();
