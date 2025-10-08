@@ -319,11 +319,79 @@ public enum AppStates {
       m -> {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
+        final int padX = scale(w, AppConstants.TITLE_PAD_SCALE);
+        final int padY = scale(h, AppConstants.TITLE_PAD_SCALE);
 
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        // About page text (team + description)
+        List<String> aboutText =
+            List.of(
+                "Chip or Treat!",
+                "",
+                "A creative reimagining of Chip’s Challenge.",
+                "explore mazes, collect treasures,",
+                "and solve puzzles to reach the exit before time runs out!",
+                "",
+                "Developed by:",
+                "Domain - Daniel",
+                "App - Piper",
+                "Renderer - Laurie",
+                "Persistency - Dave",
+                "Recorder - Nick",
+                "Fuzz - Anjola",
+                "",
+                "Victoria University of Wellington — SWEN225, 2025");
+
+        // Slightly smaller font than Help
+        final Font aboutFont = Fonts.FONDAMENTO_REGULAR.sized(scale(h, 0.04));
+        final AppComponent aboutPaint =
+            g -> {
+              g.setFont(aboutFont);
+              g.setColor(Color.WHITE);
+              AtomicInteger y = new AtomicInteger(0);
+              aboutText.forEach(
+                  line -> {
+                    g.drawString(line, 0, y.get() + g.getFontMetrics().getAscent() + padY);
+                    y.addAndGet(g.getFontMetrics().getHeight());
+                  });
+            };
+
+        // Compute text height
+        int totalTextHeight =
+            aboutText.stream()
+                .mapToInt(
+                    line ->
+                        (int)
+                            aboutFont
+                                .getLineMetrics(line, new FontRenderContext(null, true, true))
+                                .getHeight())
+                .sum();
+
+        Dimension dm = new Dimension(w - 2 * padX, totalTextHeight);
+        final JComponent aboutComp =
+            aboutPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
+
+        KeyStrokes keys =
+            new KeyStrokes() {
+              {
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
+              }
+            };
+
+        return m.enter(
+            () -> {
+              m.panel().add(aboutComp);
+              m.panel().add(bg);
+              m.panel().addKeyListener(keys);
+              SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
+            },
+            () -> {
+              m.panel().remove(aboutComp);
+              m.panel().remove(bg);
+              m.panel().removeKeyListener(keys);
+            });
       }),
 
   HELP(
@@ -411,7 +479,7 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MAIN_MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        final String titleText = "Chap's Challenge";
+        final String titleText = "Chip or Treat!";
         final Font titleFont =
             Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.MAIN_TITLE_FONT_SCALE));
         final AppComponent titlePaint =
