@@ -48,6 +48,8 @@ public enum AppStates {
         return m.enter(
             () -> {
               m.panel().add(state.timerLabel());
+              m.panel().add(state.treasuresCollectedLabel());
+              m.panel().add(state.treasuresLeftLabel());
               m.panel().add(state.panel());
               m.panel().add(bg);
               state.timer().start();
@@ -58,6 +60,8 @@ public enum AppStates {
             },
             () -> {
               m.panel().remove(state.timerLabel());
+              m.panel().remove(state.treasuresCollectedLabel());
+              m.panel().remove(state.treasuresLeftLabel());
               m.panel().remove(state.panel());
               m.panel().remove(bg);
               state.timer().stop();
@@ -120,10 +124,11 @@ public enum AppStates {
                     })
                 .toList();
 
-        String brT = "Return";
-        Dimension dm = textDimension(brT, bF);
-        int brH = h - bPadY - dm.height;
-        AppButton bReturn = new AppButton(brT, bF, bC, bHovC, x, brH, m::toLevel1);
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         KeyStrokes keys =
             new KeyStrokes() {
@@ -147,7 +152,6 @@ public enum AppStates {
               m.panel().remove(bReturn);
               m.panel().remove(title);
               m.panel().remove(bg);
-              m.panel().removeKeyListener(keys);
               m.panel().removeKeyListener(keys);
             });
       }),
@@ -209,7 +213,28 @@ public enum AppStates {
         final JLabel bg = new JLabel(Icons.MENU_BACKGROUND.scaled(w, h));
         bg.setBounds(0, 0, w, h);
 
-        return m.enter(() -> m.panel().add(bg), () -> m.panel().removeAll());
+        int bPadX = 20;
+        int bPadY = 20;
+
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
+        return m.enter(
+            () -> {
+              m.panel().add(bReturn);
+              m.panel().add(bg);
+            },
+            () -> {
+              m.panel().remove(bReturn);
+              m.panel().remove(bg);
+            });
       }),
 
   EXTRAS(
@@ -289,10 +314,16 @@ public enum AppStates {
                     })
                 .toList();
 
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
         KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_ESCAPE, m::toLevel1, () -> {});
+                setAction(KeyEvent.VK_ESCAPE, m::toMenu, () -> {});
               }
             };
 
@@ -301,6 +332,7 @@ public enum AppStates {
               m.panel().add(state.panel());
               m.panel().add(state.tickLabel());
               buttons.forEach(m.panel()::add);
+              m.panel().add(bReturn);
               m.panel().add(bg);
               m.panel().setFocusable(true);
               m.panel().requestFocusInWindow();
@@ -308,6 +340,7 @@ public enum AppStates {
             },
             () -> {
               buttons.forEach(m.panel()::remove);
+              m.panel().remove(bReturn);
               m.panel().remove(state.tickLabel());
               m.panel().remove(state.panel());
               m.panel().remove(bg);
@@ -373,6 +406,16 @@ public enum AppStates {
         final JComponent aboutComp =
             aboutPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
 
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
         KeyStrokes keys =
             new KeyStrokes() {
               {
@@ -383,12 +426,14 @@ public enum AppStates {
         return m.enter(
             () -> {
               m.panel().add(aboutComp);
+              m.panel().add(bReturn);
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
               m.panel().remove(aboutComp);
+              m.panel().remove(bReturn);
               m.panel().remove(bg);
               m.panel().removeKeyListener(keys);
             });
@@ -443,6 +488,16 @@ public enum AppStates {
         final JComponent helpComp =
             helpPaint.get(dm, padX, padY + (h - 2 * padY - totalTextHeight) / 2);
 
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+
+        // Return button at bottom-left with consistent padding
+        final int returnPadX = 30;
+        final int returnPadY = 40;
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+        bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
+
         KeyStrokes keys =
             new KeyStrokes() {
               {
@@ -453,12 +508,14 @@ public enum AppStates {
         return m.enter(
             () -> {
               m.panel().add(helpComp);
+              m.panel().add(bReturn);
               m.panel().add(bg);
               m.panel().addKeyListener(keys);
               SwingUtilities.invokeLater(m.panel()::requestFocusInWindow);
             },
             () -> {
               m.panel().remove(helpComp);
+              m.panel().remove(bReturn);
               m.panel().remove(bg);
               m.panel().removeKeyListener(keys);
             });
