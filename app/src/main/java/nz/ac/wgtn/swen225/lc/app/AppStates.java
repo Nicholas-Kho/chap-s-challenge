@@ -251,18 +251,31 @@ public enum AppStates {
         final int panelW = 800;
 
         final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
-
         bg.setBounds(0, 0, w, h);
 
         String replayFilePath = m.replayFilePath();
         String level = m.level();
 
+        ReplayState state = new ReplayState(m, replayFilePath, level);
+        state.panel().setSize(panelW, panelW);
+        state.panel().setLocation(w / 2 - panelW / 2, h / 2 - panelW / 2);
+
+        Timer replayTimer = new Timer(130, _ -> state.playNextFrame());
+
         return m.enter(
             () -> {
+              m.panel().add(state.tickLabel());
+              m.panel().add(state.panel());
               m.panel().add(bg);
+              replayTimer.start();
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
             },
             () -> {
+              m.panel().remove(state.tickLabel());
+              m.panel().remove(state.panel());
               m.panel().remove(bg);
+              replayTimer.stop();
             });
       }),
   ABOUT(
