@@ -98,7 +98,7 @@ public class GameplayState {
     treasuresCollectedLabel.setText("Collected: " + controller.state().treasures());
 
     // Update treasures left
-    int treasuresLeft =
+    int treasuresAmount =
         controller.state().maze().tiles().stream()
             .flatMap(List::stream)
             .filter(t -> t instanceof ExitLockTile)
@@ -106,7 +106,7 @@ public class GameplayState {
             .findFirst()
             .map(ExitLockTile::treasureAmount)
             .orElse(0);
-    treasuresLeftLabel.setText("Left: " + treasuresLeft);
+    treasuresLeftLabel.setText("Left: " + (treasuresAmount - controller.state().treasures()));
 
     checkLevelCompletion();
   }
