@@ -117,4 +117,24 @@ public class ReplayState {
   public int currentTick() {
     return currentTick;
   }
+
+  public void startAuto() {
+    recorder.start((a) -> playNextFrame());
+  }
+
+  public void stopAuto() {
+    recorder.stop();
+  }
+
+  public void startAutoReverse() {
+    recorder.start((a) -> playPrevFrame());
+  }
+
+  public void increaseSpeed() {
+    recorder.speedUp();
+  }
+
+  public void decreaseSpeed() {
+    recorder.speedDown();
+  }
 }

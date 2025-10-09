@@ -337,8 +337,11 @@ public enum AppStates {
             List.of(
                 new ButtonInfo("PREV", state::playPrevFrame),
                 new ButtonInfo("NEXT", state::playNextFrame),
-                new ButtonInfo("AUTO", () -> {}),
-                new ButtonInfo("STOP", () -> {}));
+                new ButtonInfo("AUTO", state::startAuto),
+                new ButtonInfo("STOP", state::stopAuto),
+                new ButtonInfo("REVERSE", state::startAutoReverse),
+                new ButtonInfo("SPEED", state::increaseSpeed),
+                new ButtonInfo("SLOW", state::decreaseSpeed));
 
         AtomicInteger bY = new AtomicInteger(y);
         List<AppButton> buttons =
