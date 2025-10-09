@@ -58,6 +58,10 @@ public class IconsManager {
     return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + ".png");
   }
 
+  public static ImageIcon getSpiderIcon() {
+    return loadIcon("renderer/icons/spider.png");
+  }
+
   /**
    * Get the icon corresponding to a given {@link Tile}.
    *
@@ -78,8 +82,8 @@ public class IconsManager {
       case ExitTile _ -> loadIcon("renderer/icons/exit.png");
       case InfoTile _ -> loadIcon("renderer/icons/info.png");
       case ExitLockTile _ -> loadIcon("renderer/icons/exit_lock.png");
+      case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
-      case LavaTile l -> loadIcon("renderer/icons/exit_lock.png");
       case LockedDoorTile l ->
           loadIcon("renderer/icons/doorlock_" + l.key().name().toLowerCase() + ".png");
     };
