@@ -61,6 +61,11 @@ public class RendererPanel extends JPanel {
     MusicManager.start("music.wav");
   }
 
+  /**
+   * Called when the panel is added to the Swing component hierarchy.
+   *
+   * <p>Resumes background music playback when the game window becomes active again.
+   */
   @Override
   public void addNotify() {
     super.addNotify();
@@ -68,8 +73,9 @@ public class RendererPanel extends JPanel {
   }
 
   /**
-   * Called when the panel is removed from the Swing hierarchy (e.g., when closing the window).
-   * Stops the background music to free system audio resources.
+   * Called when the panel is removed from the Swing hierarchy.
+   *
+   * <p>Pauses background music to free audio resources.
    */
   @Override
   public void removeNotify() {

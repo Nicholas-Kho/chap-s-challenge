@@ -7,9 +7,9 @@ import javax.sound.sampled.*;
 /**
  * Utility class responsible for managing background music playback during gameplay.
  *
- * <p>The {@code MusicManager} supports starting and stopping looping background audio from
- * predefined sound files located in the {@code renderer/sounds/} directory. Audio files must be in
- * a format compatible with {@link AudioSystem}, such as WAV.
+ * <p>The {@code MusicManager} supports starting, pausing, resuming, and stopping looping background
+ * audio from predefined sound files located in the {@code renderer/sounds/} directory. Audio files
+ * must be in a format compatible with {@link AudioSystem}, such as WAV.
  *
  * <p>Example usage:
  *
@@ -19,8 +19,8 @@ import javax.sound.sampled.*;
  * MusicManager.stop();
  * }</pre>
  *
- * <p>This class ensures that only one music clip plays at a time and automatically stops any
- * previously running track before starting a new one.
+ * <p>This class ensures that only one music clip plays at a time and handles pause/resume state
+ * restoration across the panel lifecycle events.
  *
  * @author Laurie Rolfe
  */
@@ -29,8 +29,10 @@ public class MusicManager {
   /** The currently playing background music clip. */
   private static Clip musicClip;
 
+  /** The last playback position (in microseconds) when music was paused. */
   private static long pausePosition = 0;
 
+  /** The currently loaded music file name. */
   private static String currentFile;
 
   /**
@@ -72,6 +74,12 @@ public class MusicManager {
     }
   }
 
+  /**
+   * Pauses playback of the current music clip.
+   *
+   * <p>The playback position is remembered so that {@link #resume()} can continue from the same
+   * point later.
+   */
   public static void pause() {
     if (musicClip != null && musicClip.isRunning()) {
       pausePosition = musicClip.getMicrosecondPosition();
@@ -79,6 +87,11 @@ public class MusicManager {
     }
   }
 
+  /**
+   * Resumes playback from the last paused position.
+   *
+   * <p>If the clip was closed or missing, it will reload the last played file.
+   */
   public static void resume() {
     if (musicClip != null && !musicClip.isRunning()) {
       musicClip.setMicrosecondPosition(pausePosition);
