@@ -134,6 +134,15 @@ public class RendererPanel extends JPanel {
                   g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
 
+                for (Actor actor : state.actors()) {
+                  if (actor instanceof Spider spider) {
+                    if (spider.position().x == col && spider.position().y == row) {
+                      ImageIcon spiderIcon = IconsManager.getSpiderIcon();
+                      g.drawImage(spiderIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                    }
+                  }
+                }
+
                 g2.dispose();
               }
             };
