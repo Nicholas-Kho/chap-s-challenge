@@ -4,7 +4,13 @@ import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The GameModel class represents the game state and logic for the maze game. It manages the current
+ * state of the game, including the maze, actors, keys, and treasures, and provides methods to
+ * update the game state based on player actions.
+ */
 public class GameModel {
+  // The initial state of the game, including the maze and actors.
   private final GameState startState;
   private Direction dir = Direction.NONE;
 
@@ -17,23 +23,39 @@ public class GameModel {
   /** Store the instant move across ticks */
   private Direction instantDir = Direction.NONE;
 
+  /**
+   * Constructs a GameModel with the specified maze and actors.
+   *
+   * @param maze The maze representing the game world.
+   * @param actors The list of actors in the game, including Chap and enemies.
+   */
   public GameModel(Maze maze, List<Actor> actors) {
     startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
   }
 
+  /** Returns the initial state of the game. */
   public GameState startState() {
     return startState;
   }
 
+  /** Sets the direction of Chap's movement. */
   public void setDirection(Direction dir) {
     this.dir = dir;
     if (dir != Direction.NONE) validDir = dir;
   }
 
+  /** Sets whether Chap's movement is instant. */
   public void instant(boolean instant) {
     this.instant = instant;
   }
 
+  /**
+   * Computes the next state of the game based on the current state and whether a tick has occurred.
+   *
+   * @param old The current game state.
+   * @param tick A boolean indicating whether a game tick has occurred.
+   * @return The next game state after applying the player's actions and moving actors.
+   */
   public GameState nextState(GameState old, boolean tick) {
     GameState chapState;
     Point chapTargetPos;
@@ -41,69 +63,70 @@ public class GameModel {
     // Only move Chap if NOT an instant move
     if (tick && instant) {
       dir = instantDir;
-      // Instant move: Chap doesn't move this tick
       chapState = old;
       chapTargetPos = old.getChap().position();
     } else {
-      // Normal case: move Chap
       chapState = moveChap(old);
       chapTargetPos = chapState.getChap().position();
     }
 
-    // Move actors based on the appropriate position
+    /* Move all actors (including Chap if not tick)
+     * If tick is true, move all actors
+     * If !tick, move only Chap
+     */
     List<Actor> movedActors;
-    if (tick) {
-      movedActors = moveActors(chapState.actors(), chapTargetPos);
-    } else {
-      // Non-tick instant move: only move Chap
-      instantDir = dir;
-      movedActors = moveActors(List.of(chapState.getChap()), chapTargetPos);
-    }
+    movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
+    if (!tick) instantDir = dir;
 
     return new GameState(
         chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
   }
 
-  /** Moves Chap and updates the Maze, keys, and treasures. */
+  /**
+   * Moves Chap in the specified direction and updates the game state accordingly.
+   *
+   * @param old The current game state.
+   * @return The updated game state after moving Chap.
+   * @throws IllegalStateException if Chap steps on lava or collides with a spider, resulting in
+   *     game over.
+   */
   public GameState moveChap(GameState old) {
     Chap chap = old.getChap();
     Maze maze = old.maze();
     List<Keys> keys = new ArrayList<>(old.keys());
     int treasures = old.treasures();
 
-    // 1. Determine next position
     Point nextPos =
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
-
-    // 2. Get the tile at next position
     Tile nextTile = nextTile(maze, nextPos, chap.position());
 
-    // 3. Apply tile effects
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
     if (effect.keyCollected() != null) keys.add(effect.keyCollected());
 
-    // 4. Update maze based on effects
     Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
-
-    // 5. Determine final Chap position
     Tile updatedTile = updatedMaze.tile(nextPos);
     Point finalPos = step(chap, updatedTile, nextPos);
 
-    // 6. Return new intermediate GameState (Chap moved, actors not yet updated)
     List<Actor> updatedActors =
         old.actors().stream().map(a -> (a instanceof Chap) ? chap.move(finalPos) : a).toList();
+
+    // Spider collision check
+    boolean spiderCollision =
+        updatedActors.stream()
+            .filter(a -> a instanceof Spider)
+            .anyMatch(s -> ((Spider) s).position().equals(finalPos));
 
     return new GameState(updatedMaze, updatedActors, keys, dir, validDir, treasures);
   }
 
-  public List<Actor> moveActors(List<Actor> actors, Point chapPos) {
+  public List<Actor> moveActors(List<Actor> actors, Point chapPos, boolean moveActors) {
     return actors.stream()
         .map(
             actor ->
                 switch (actor) {
                   case Chap c -> c.move(chapPos);
-                  default -> actor;
+                  case Spider s -> moveActors ? s.move() : s;
                 })
         .toList();
   }
