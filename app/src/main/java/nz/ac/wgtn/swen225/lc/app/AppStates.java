@@ -335,8 +335,18 @@ public enum AppStates {
 
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo("PREV", state::playPrevFrame),
-                new ButtonInfo("NEXT", state::playNextFrame),
+                new ButtonInfo(
+                    "PREV",
+                    () -> {
+                      state.stopAuto();
+                      state.playPrevFrame();
+                    }),
+                new ButtonInfo(
+                    "NEXT",
+                    () -> {
+                      state.stopAuto();
+                      state.playNextFrame();
+                    }),
                 new ButtonInfo("START", state::startAuto),
                 new ButtonInfo("STOP", state::stopAuto),
                 new ButtonInfo("REVERSE", state::startAutoReverse),

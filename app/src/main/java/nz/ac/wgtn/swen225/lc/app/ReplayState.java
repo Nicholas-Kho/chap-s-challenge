@@ -119,6 +119,7 @@ public class ReplayState {
   }
 
   public void startAuto() {
+    recorder.stop();
     recorder.start((a) -> playNextFrame());
   }
 
@@ -127,6 +128,7 @@ public class ReplayState {
   }
 
   public void startAutoReverse() {
+    recorder.stop();
     recorder.start((a) -> playPrevFrame());
   }
 
