@@ -14,7 +14,7 @@ public class RecorderTests {
 
   private Recorder<Move<TestMoveData>> createTestRecorder() {
     SerializationStrategy serializer = new GsonSerializationStrategy();
-    Type listType = new TypeToken<List<TestMoveData>>() {}.getType();
+    Type listType = new TypeToken<List<Move<TestMoveData>>>() {}.getType();
     return new Recorder<Move<TestMoveData>>(serializer, listType);
   }
 
