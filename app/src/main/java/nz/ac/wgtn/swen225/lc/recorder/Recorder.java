@@ -92,6 +92,18 @@ public class Recorder<T extends Move> {
     }
   }
 
+  public Timer timer() {
+    return timer;
+  }
+
+  public List<Double> getSpeedValues() {
+    return speedValues;
+  }
+
+  public Integer getSpeedIndex() {
+    return speedValueIndex;
+  }
+
   /**
    * Checks identifier.txt for the next unique identifier that may be used. If the file does not
    * exist, create it and start at 1.
