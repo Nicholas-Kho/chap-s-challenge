@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
+import javax.swing.*;
 
 /**
  * Recorder class that allows for storing and loading gameStates.
@@ -28,11 +29,10 @@ import java.util.Scanner;
  */
 public class Recorder<T extends Move> {
 
-  private int cursor;
   private final List<T> moveHistory = new ArrayList<>();
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
-  private final TimerMock timer;
+  private final Timer timer;
   private final SerializationStrategy serializer;
   private final Type listType;
 
@@ -41,18 +41,11 @@ public class Recorder<T extends Move> {
    *
    * <p>The recorder object must be initialized with an identifier for the replay and a reference to
    * the timer.
-   *
-   * @param identifier
-   * @param timer
    */
-  public Recorder(
-      int identifier, TimerMock timer, SerializationStrategy serializer, Type listType) {
+  public Recorder(SerializationStrategy serializer, Type listType) {
     this.identifier = generateIdentifier();
-    this.timer = timer;
     this.serializer = serializer;
     this.listType = listType;
-
-    assert timer != null;
   }
 
   /**
@@ -91,11 +84,6 @@ public class Recorder<T extends Move> {
     return number;
   }
 
-  /** Fetch the total number of moves currently in the replay. */
-  public int totalMoves() {
-    return moveHistory.size();
-  }
-
   /**
    * Records the state of the maze along with a tick timestamp into the replay.
    *
@@ -113,8 +101,6 @@ public class Recorder<T extends Move> {
    * @return
    */
   public T fetchMove(int tick) {
-    // System.out.println(moveHistory.size() - (tick + 1) + " out of " + moveHistory.size());
-    // return moveHistory.get(moveHistory.size() - (tick + 1));
     return moveMap.get(tick);
   }
 

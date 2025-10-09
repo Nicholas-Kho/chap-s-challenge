@@ -42,7 +42,7 @@ public class GameplayState {
     java.lang.reflect.Type moveListType =
         new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
 
-    recorder = new Recorder<>(1, new TimerMock(), serializer, moveListType);
+    recorder = new Recorder<>(serializer, moveListType);
 
     // Panel
     panel = new RendererPanel(controller.state());
