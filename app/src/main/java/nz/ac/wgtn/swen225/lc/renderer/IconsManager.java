@@ -58,6 +58,11 @@ public class IconsManager {
     return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + ".png");
   }
 
+  /**
+   * Retrieves the icon for the spider enemy.
+   *
+   * @return an {@link ImageIcon} for the spider}
+   */
   public static ImageIcon getSpiderIcon() {
     return loadIcon("renderer/icons/spider.png");
   }
@@ -66,7 +71,7 @@ public class IconsManager {
    * Get the icon corresponding to a given {@link Tile}.
    *
    * <p>Supports different types of tiles including walls, empty spaces, treasures, exit doors, info
-   * tiles, exit locks, keys, and locked doors. Color-specific tiles (keys and locked doors)
+   * tiles, exit locks, lava, keys, and locked doors. Color-specific tiles (keys and locked doors)
    * automatically select the correct color variant icon.
    *
    * @param tile the tile to fetch an icon for

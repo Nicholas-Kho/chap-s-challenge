@@ -6,16 +6,17 @@ import javax.swing.*;
 import nz.ac.wgtn.swen225.lc.domain.*;
 
 /**
- * A Swing panel responsible for rendering a 2D grid of {@link Tile} objects along with Chap (the
- * player character).
+ * A Swing panel responsible for rendering the 2D view of the game's maze, centered on Chap.
  *
- * <p>This panel displays a fixed-size viewport centered on chap and updates whenever the game state
- * changes. It also integrates sound detection through {@link SoundEventDetector} to trigger sound
- * effects for game actions.
+ * <p>This class handles the visual display of the current {@link GameState}, including the tiles,
+ * Chap, and any actors such as spiders. It also manages sound detection for in-game events and
+ * visual animations such as door unlocking
  *
- * <p>Each visible tile is represented by a {@link JLabel} with a scaled image provided by {@link
- * IconsManager}. Chap's icon is drawn on top of the tile he occupies. The {@link AnimationManager}
- * provides fade and transition effects (such as when doors unlock).
+ * <p>Rendering is done via a {@link GridLayout} of {@link JLabel}s, each display a scaled image of
+ * a {@link Tile} and, if applicable, any entity (Chap or an actor) occupying that tile.
+ *
+ * <p>When the game updates (e.g., Chap moves, an item is collected, {@link #refresh(GameState)} is
+ * called to re-render the viewport and update animations or sound effects accordingly.
  *
  * @author Laurie Rolfe
  */
@@ -36,8 +37,10 @@ public class RendererPanel extends JPanel {
   /** Half the viewport size, used for centering on Chap. */
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
+  /** The message currently displayed when Chap stands on an InfoTile, if any. */
   private String infoMessage = null;
 
+  /** Whether Chap is currently standing on an info tile (prevents message flicker). */
   private boolean onInfoTile = false;
 
   /**
@@ -82,13 +85,11 @@ public class RendererPanel extends JPanel {
   }
 
   /**
-   * Renders the tiles and Chap onto the panel.
+   * Renders all visible tiles and actors within the viewport centered on Chap.
    *
-   * <p>This method calculates a viewport of size {@link #VIEW_SIZE}x{@link #VIEW_SIZE} centered on
-   * Chap's current position, creates a {@link JLabel} for each visible tile, and draws the
-   * corresponding the tile icon. If Chap is on a tile, his icon is drawn on top of the tile icon.
-   *
-   * <p>Existing components are removed before re-rendering.
+   * <p>This method clears the panel and repopulates it with {@link JLabel}s representing each tile
+   * in the visible area. The icons for tiles, Chap, and other actors (e.g. spiders) are drawn in
+   * layers to ensure proper visual overlap,
    */
   private void renderTiles() {
     removeAll();
@@ -129,15 +130,18 @@ public class RendererPanel extends JPanel {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
 
+                // Draw tile (with animation fade effects)
                 animationManager.paintTile(
                     g2, row, col, finalTileIcon, getWidth(), getHeight(), this);
 
+                // Draw chap if he occupies this tile
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
                   ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection());
                   g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
 
+                // Draw spiders (or other actors)
                 for (Actor actor : state.actors()) {
                   if (actor instanceof Spider spider) {
                     if (spider.position().x == col && spider.position().y == row) {
@@ -175,6 +179,12 @@ public class RendererPanel extends JPanel {
     updateInfoMessage();
   }
 
+  /**
+   * Updates the information message shown when Chap steps on an {@link InfoTile}
+   *
+   * <p>The message is displayed as a semi-transparent overlay at the bottom of the panel. If Chap
+   * leaves the InfoTile, the message disappears.
+   */
   private void updateInfoMessage() {
     Chap chap = state.getChap();
     List<List<Tile>> tiles = state.maze().tiles();
@@ -193,6 +203,14 @@ public class RendererPanel extends JPanel {
     repaint();
   }
 
+  /**
+   * Paints all children components and overlays the info message if applicable.
+   *
+   * <p>The overlay is a translucent rectangle with centered red text displayed near the bottom of
+   * the panel.
+   *
+   * @param g the {@link Graphics} context used for rendering
+   */
   @Override
   protected void paintChildren(Graphics g) {
     super.paintChildren(g);

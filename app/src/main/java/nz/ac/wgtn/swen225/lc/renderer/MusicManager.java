@@ -21,6 +21,8 @@ import javax.sound.sampled.*;
  *
  * <p>This class ensures that only one music clip plays at a time and automatically stops any
  * previously running track before starting a new one.
+ *
+ * @author Laurie Rolfe
  */
 public class MusicManager {
 
