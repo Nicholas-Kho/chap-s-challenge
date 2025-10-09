@@ -75,12 +75,8 @@ public class GameModel {
      * If !tick, move only Chap
      */
     List<Actor> movedActors;
-    if (tick) {
-      movedActors = moveActors(chapState.actors(), chapTargetPos);
-    } else {
-      instantDir = dir;
-      movedActors = moveActors(List.of(chapState.getChap()), chapTargetPos);
-    }
+    movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
+    if (!tick) instantDir = dir;
 
     return new GameState(
         chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
@@ -124,13 +120,13 @@ public class GameModel {
     return new GameState(updatedMaze, updatedActors, keys, dir, validDir, treasures);
   }
 
-  public List<Actor> moveActors(List<Actor> actors, Point chapPos) {
+  public List<Actor> moveActors(List<Actor> actors, Point chapPos, boolean moveActors) {
     return actors.stream()
         .map(
             actor ->
                 switch (actor) {
                   case Chap c -> c.move(chapPos);
-                  case Spider s -> s.move();
+                  case Spider s -> moveActors ? s.move() : s;
                 })
         .toList();
   }
