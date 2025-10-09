@@ -61,6 +61,12 @@ public class RendererPanel extends JPanel {
     MusicManager.start("music.wav");
   }
 
+  @Override
+  public void addNotify() {
+    super.addNotify();
+    MusicManager.resume();
+  }
+
   /**
    * Called when the panel is removed from the Swing hierarchy (e.g., when closing the window).
    * Stops the background music to free system audio resources.
@@ -68,7 +74,7 @@ public class RendererPanel extends JPanel {
   @Override
   public void removeNotify() {
     super.removeNotify();
-    MusicManager.stop();
+    MusicManager.pause();
   }
 
   /**

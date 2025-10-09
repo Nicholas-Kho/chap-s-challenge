@@ -29,6 +29,10 @@ public class MusicManager {
   /** The currently playing background music clip. */
   private static Clip musicClip;
 
+  private static long pausePosition = 0;
+
+  private static String currentFile;
+
   /**
    * Starts playing a background music track.
    *
@@ -41,6 +45,7 @@ public class MusicManager {
    */
   public static void start(String fileName) {
     stop(); // Stop any existing music before starting a new track.
+    currentFile = fileName;
     try {
       String path = "renderer/sounds/" + fileName;
       URL url = MusicManager.class.getClassLoader().getResource(path);
@@ -60,9 +65,30 @@ public class MusicManager {
 
         musicClip.loop(Clip.LOOP_CONTINUOUSLY);
         musicClip.start();
+        pausePosition = 0;
       }
     } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
       System.err.println("[MusicManager] Failed to start music: " + e.getMessage());
+    }
+  }
+
+  public static void pause() {
+    if (musicClip != null && musicClip.isRunning()) {
+      pausePosition = musicClip.getMicrosecondPosition();
+      musicClip.stop();
+    }
+  }
+
+  public static void resume() {
+    if (musicClip != null && !musicClip.isRunning()) {
+      musicClip.setMicrosecondPosition(pausePosition);
+      musicClip.start();
+    } else if (musicClip == null && currentFile != null) {
+      start(currentFile);
+      if (musicClip != null) {
+        musicClip.setMicrosecondPosition(pausePosition);
+        musicClip.start();
+      }
     }
   }
 
