@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
 import javax.swing.*;
+import nz.ac.wgtn.swen225.lc.renderer.Observer;
 
 /**
  * Recorder class that allows for storing and loading gameStates.
@@ -32,12 +33,15 @@ public class Recorder<T extends Move> {
   private final List<T> moveHistory = new ArrayList<>();
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
-  private final Timer timer;
-  private final int tickDelay = 1000;
+  private Timer timer;
+  private final int tickDelay = 100;
   private int currentTick;
   private final SerializationStrategy serializer;
   private final Type listType;
-  private Runnable onUpdate;
+  private Observer<Integer> onUpdate;
+  private final ArrayList<Double> speedValues =
+      (ArrayList<Double>) List.of(0.25, 0.5, 1.0, 2.0, 4.0);
+  private int speedValueIndex = 1;
 
   /**
    * Constructor for Recorder
@@ -50,17 +54,38 @@ public class Recorder<T extends Move> {
     this.serializer = serializer;
     this.listType = listType;
     this.currentTick = 0;
-    this.timer = new Timer(tickDelay, e -> tick());
+    this.timer = new Timer(tickDelay, a -> tick());
   }
 
   public void tick() {
     currentTick++;
-    onUpdate();
+    onUpdate.update(currentTick);
   }
 
-  public void start(Runnable onUpdate) {
+  public void start(Observer<Integer> onUpdate) {
     this.onUpdate = onUpdate;
     timer.start();
+  }
+
+  public void updateTimerSpeed() {
+    double multiplier = speedValues.get(speedValueIndex);
+    int newDelay = (int) Math.max(1, tickDelay / multiplier);
+    timer.setDelay(newDelay);
+    timer.setInitialDelay(newDelay);
+  }
+
+  public void speedUp() {
+    if (speedValueIndex < speedValues.size() - 1) {
+      speedValueIndex++;
+      updateTimerSpeed();
+    }
+  }
+
+  public void speedDown() {
+    if (speedValueIndex > 0) {
+      speedValueIndex--;
+      updateTimerSpeed();
+    }
   }
 
   /**
