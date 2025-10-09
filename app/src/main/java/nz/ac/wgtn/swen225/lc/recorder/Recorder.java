@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
+import javax.swing.*;
+import nz.ac.wgtn.swen225.lc.renderer.Observer;
 
 /**
  * Recorder class that allows for storing and loading gameStates.
@@ -28,31 +30,66 @@ import java.util.Scanner;
  */
 public class Recorder<T extends Move> {
 
-  private int cursor;
   private final List<T> moveHistory = new ArrayList<>();
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
-  private final TimerMock timer;
+  private Timer timer;
+  private final int tickDelay = 150;
+  private int currentTick;
   private final SerializationStrategy serializer;
   private final Type listType;
+  private Observer<Integer> onUpdate;
+  private final List<Double> speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66);
+  private int speedValueIndex = 1;
 
   /**
    * Constructor for Recorder
    *
    * <p>The recorder object must be initialized with an identifier for the replay and a reference to
    * the timer.
-   *
-   * @param identifier
-   * @param timer
    */
-  public Recorder(
-      int identifier, TimerMock timer, SerializationStrategy serializer, Type listType) {
+  public Recorder(SerializationStrategy serializer, Type listType) {
     this.identifier = generateIdentifier();
-    this.timer = timer;
     this.serializer = serializer;
     this.listType = listType;
+    this.currentTick = 0;
+    this.timer = new Timer(tickDelay, a -> tick());
+  }
 
-    assert timer != null;
+  public void tick() {
+    currentTick++;
+    onUpdate.update(currentTick);
+  }
+
+  public void start(Observer<Integer> onUpdate) {
+    this.onUpdate = onUpdate;
+    timer.start();
+  }
+
+  public void stop() {
+    timer.stop();
+  }
+
+  public void updateTimerSpeed() {
+    double multiplier = speedValues.get(speedValueIndex);
+    int newDelay = (int) Math.max(1, tickDelay / multiplier);
+    timer.setDelay(newDelay);
+    timer.setInitialDelay(newDelay);
+    System.out.println(newDelay);
+  }
+
+  public void speedUp() {
+    if (speedValueIndex < speedValues.size() - 1) {
+      speedValueIndex++;
+      updateTimerSpeed();
+    }
+  }
+
+  public void speedDown() {
+    if (speedValueIndex > 0) {
+      speedValueIndex--;
+      updateTimerSpeed();
+    }
   }
 
   /**
@@ -91,11 +128,6 @@ public class Recorder<T extends Move> {
     return number;
   }
 
-  /** Fetch the total number of moves currently in the replay. */
-  public int totalMoves() {
-    return moveHistory.size();
-  }
-
   /**
    * Records the state of the maze along with a tick timestamp into the replay.
    *
@@ -113,8 +145,6 @@ public class Recorder<T extends Move> {
    * @return
    */
   public T fetchMove(int tick) {
-    // System.out.println(moveHistory.size() - (tick + 1) + " out of " + moveHistory.size());
-    // return moveHistory.get(moveHistory.size() - (tick + 1));
     return moveMap.get(tick);
   }
 
