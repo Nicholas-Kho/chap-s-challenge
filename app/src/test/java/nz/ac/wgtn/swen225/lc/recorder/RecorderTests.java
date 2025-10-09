@@ -40,6 +40,16 @@ public class RecorderTests {
     Recorder<Move<TestMoveData>> testRecorder = createTestRecorder();
     int oldDelay = testRecorder.timer().getDelay();
     testRecorder.speedUp();
+    testRecorder.speedUp();
+    int newDelay = testRecorder.timer().getDelay();
+    assert (newDelay < oldDelay) : newDelay + ", " + oldDelay;
+  }
+
+  @Test
+  void testSpeedUpIncreasesDelay() {
+    Recorder<Move<TestMoveData>> testRecorder = createTestRecorder();
+    int oldDelay = testRecorder.timer().getDelay();
+    testRecorder.speedDown();
     int newDelay = testRecorder.timer().getDelay();
     assert (newDelay > oldDelay);
   }
