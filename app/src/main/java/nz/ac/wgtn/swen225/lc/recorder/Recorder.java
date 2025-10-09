@@ -34,12 +34,12 @@ public class Recorder<T extends Move> {
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
   private Timer timer;
-  private final int tickDelay = 1000;
+  private final int tickDelay = 150;
   private int currentTick;
   private final SerializationStrategy serializer;
   private final Type listType;
   private Observer<Integer> onUpdate;
-  private final List<Double> speedValues = List.of(0.25, 0.5, 1.0, 2.0, 4.0);
+  private final List<Double> speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66);
   private int speedValueIndex = 1;
 
   /**
@@ -75,6 +75,7 @@ public class Recorder<T extends Move> {
     int newDelay = (int) Math.max(1, tickDelay / multiplier);
     timer.setDelay(newDelay);
     timer.setInitialDelay(newDelay);
+    System.out.println(newDelay);
   }
 
   public void speedUp() {
