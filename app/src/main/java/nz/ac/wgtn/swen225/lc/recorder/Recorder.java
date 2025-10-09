@@ -33,8 +33,11 @@ public class Recorder<T extends Move> {
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
   private final Timer timer;
+  private final int tickDelay = 1000;
+  private int currentTick;
   private final SerializationStrategy serializer;
   private final Type listType;
+  private Runnable onUpdate;
 
   /**
    * Constructor for Recorder
@@ -46,6 +49,18 @@ public class Recorder<T extends Move> {
     this.identifier = generateIdentifier();
     this.serializer = serializer;
     this.listType = listType;
+    this.currentTick = 0;
+    this.timer = new Timer(tickDelay, e -> tick());
+  }
+
+  public void tick() {
+    currentTick++;
+    onUpdate();
+  }
+
+  public void start(Runnable onUpdate) {
+    this.onUpdate = onUpdate;
+    timer.start();
   }
 
   /**
