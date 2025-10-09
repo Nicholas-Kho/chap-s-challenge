@@ -75,7 +75,6 @@ public class Recorder<T extends Move> {
     int newDelay = (int) Math.max(1, tickDelay / multiplier);
     timer.setDelay(newDelay);
     timer.setInitialDelay(newDelay);
-    System.out.println(newDelay);
   }
 
   public void speedUp() {
@@ -90,6 +89,18 @@ public class Recorder<T extends Move> {
       speedValueIndex--;
       updateTimerSpeed();
     }
+  }
+
+  public Timer timer() {
+    return timer;
+  }
+
+  public List<Double> getSpeedValues() {
+    return speedValues;
+  }
+
+  public Integer getSpeedIndex() {
+    return speedValueIndex;
   }
 
   /**
