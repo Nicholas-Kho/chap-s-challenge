@@ -75,7 +75,6 @@ public class Recorder<T extends Move> {
     int newDelay = (int) Math.max(1, tickDelay / multiplier);
     timer.setDelay(newDelay);
     timer.setInitialDelay(newDelay);
-    System.out.println(newDelay);
   }
 
   public void speedUp() {
