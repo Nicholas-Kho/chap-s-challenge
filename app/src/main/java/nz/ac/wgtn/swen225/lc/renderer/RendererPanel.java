@@ -36,6 +36,10 @@ public class RendererPanel extends JPanel {
   /** Half the viewport size, used for centering on Chap. */
   private static final int HALF_VIEW = VIEW_SIZE / 2;
 
+  private String infoMessage = null;
+
+  private boolean onInfoTile = false;
+
   /**
    * Constructs a new {@code RendererPanel} for a given {@link GameState}
    *
@@ -168,5 +172,47 @@ public class RendererPanel extends JPanel {
     soundEventDetector.detect(this.state, newState);
     this.state = newState;
     renderTiles();
+    updateInfoMessage();
+  }
+
+  private void updateInfoMessage() {
+    Chap chap = state.getChap();
+    List<List<Tile>> tiles = state.maze().tiles();
+
+    Tile currentTile = tiles.get(chap.position().y).get(chap.position().x);
+
+    if (currentTile instanceof InfoTile infoTile) {
+      if (!onInfoTile) {
+        onInfoTile = true;
+        infoMessage = infoTile.info();
+      }
+    } else {
+      onInfoTile = false;
+      infoMessage = null;
+    }
+    repaint();
+  }
+
+  @Override
+  protected void paintChildren(Graphics g) {
+    super.paintChildren(g);
+
+    if (infoMessage != null) {
+      Graphics g2 = (Graphics2D) g.create();
+
+      int panelWidth = getWidth();
+      int panelHeight = getHeight();
+
+      g2.setColor(new Color(0, 0, 0, 150));
+      g2.fillRoundRect(20, panelHeight - 80, panelWidth - 40, 60, 20, 20);
+
+      g2.setColor(Color.RED);
+      g2.setFont(getFont().deriveFont(Font.BOLD, 20f));
+      FontMetrics fm = g2.getFontMetrics();
+      int textWidth = fm.stringWidth(infoMessage);
+      g2.drawString(infoMessage, (panelWidth - textWidth) / 2, panelHeight - 40);
+
+      g2.dispose();
+    }
   }
 }
