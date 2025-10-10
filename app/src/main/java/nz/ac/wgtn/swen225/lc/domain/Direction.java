@@ -33,4 +33,22 @@ public enum Direction {
   public Point getPos() {
     return new Point(p);
   }
+
+  /**
+   * Converts a string representation to a Direction enum.
+   *
+   * @param directionStr the direction as a string ("UP", "DOWN", "LEFT", "RIGHT", "NONE")
+   * @return the corresponding Direction enum value
+   * @throws IllegalArgumentException if the string doesn't match any direction
+   */
+  public static Direction fromString(String directionStr) {
+    return switch (directionStr.toUpperCase()) {
+      case "UP" -> UP;
+      case "DOWN" -> DOWN;
+      case "LEFT" -> LEFT;
+      case "RIGHT" -> RIGHT;
+      case "NONE" -> NONE;
+      default -> throw new IllegalArgumentException("Unknown direction: " + directionStr);
+    };
+  }
 }

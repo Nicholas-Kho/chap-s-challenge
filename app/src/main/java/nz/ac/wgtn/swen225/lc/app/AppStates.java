@@ -18,6 +18,7 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
+import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
 
 public enum AppStates {
   GAME(
@@ -51,6 +52,15 @@ public enum AppStates {
                 setAction(
                     m.movementKeys().get(Direction.RIGHT), () -> state.move(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
+                setAction(
+                    KeyEvent.VK_S,
+                    KeyEvent.CTRL_DOWN_MASK,
+                    () -> {
+                      GsonMazeLoader.saveGame(
+                          state.controller().state(), state.timeRemaining(), m.level());
+                      m.panel().dispose();
+                    },
+                    () -> {});
               }
             };
 
@@ -156,8 +166,7 @@ public enum AppStates {
         KeyStrokes keys =
             new KeyStrokes() {
               {
-                setAction(KeyEvent.VK_ESCAPE, m::toLevel1, () -> {});
-                setAction(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK, m.panel()::dispose, () -> {});
+                setAction(KeyEvent.VK_ESCAPE, () -> m.toLevel("level1"), () -> {});
               }
             };
 
@@ -204,7 +213,7 @@ public enum AppStates {
         final int w = AppPanel.SIZE.width;
         final int h = AppPanel.SIZE.height;
 
-        final JFileChooser fc = new JFileChooser();
+        final JFileChooser fc = new JFileChooser(new File("saves"));
         fc.setBounds(0, 0, w, h);
         fc.addActionListener(
             e -> {
@@ -213,7 +222,32 @@ public enum AppStates {
                 var file = fc.getSelectedFile();
                 if (file != null) {
                   System.out.println("File chosen: " + file.getAbsolutePath());
-                  m.toLevel1();
+
+                  // Load the saved game
+                  try {
+                    GsonMazeLoader.LoadValues loadedData =
+                        GsonMazeLoader.loadSavedGame(file.getName());
+
+                    // Create a new GameplayState with the loaded data
+                    GameplayState loadedState =
+                        new GameplayState(
+                            m,
+                            loadedData.g(), // loaded GameState
+                            loadedData.time(), // remaining time
+                            loadedData.LevelId() // level ID
+                            );
+
+                    // Set the state in the manager
+                    m.state(loadedState);
+
+                    // Transition to the GAME state
+                    m.toLevel(loadedData.LevelId());
+
+                  } catch (Exception ex) {
+                    System.err.println("Error loading saved game: " + ex.getMessage());
+                    ex.printStackTrace();
+                    m.toMenu();
+                  }
                 }
               } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
                 System.out.println("User canceled file selection");
@@ -611,7 +645,7 @@ public enum AppStates {
         record ButtonInfo(Icons icon, Icons hover, Runnable run) {}
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo(Icons.START, Icons.START_HOVER, m::toLevel1),
+                new ButtonInfo(Icons.START, Icons.START_HOVER, () -> m.toLevel("level1")),
                 new ButtonInfo(Icons.LOAD, Icons.LOAD_HOVER, m::toLoad),
                 new ButtonInfo(Icons.OPTIONS, Icons.OPTIONS_HOVER, m::toOptions),
                 new ButtonInfo(Icons.EXTRAS, Icons.EXTRAS_HOVER, m::toExtras),

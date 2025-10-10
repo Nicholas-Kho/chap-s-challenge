@@ -54,17 +54,15 @@ public class AppPanel extends JPanel {
   private void setBinds(AppStateManager stateManager) {
     int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
     int keyX = KeyEvent.VK_X;
-    int keyS = KeyEvent.VK_S;
     int keyR = KeyEvent.VK_R;
     int keyH = KeyEvent.VK_H;
     int key1 = KeyEvent.VK_1;
     int key2 = KeyEvent.VK_2;
     bind(this, keyX, keyCtrl, "Exit Game", this::dispose);
-    bind(this, keyS, keyCtrl, "Save Game", this::dispose);
     bind(this, keyR, keyCtrl, "Resume Game", stateManager::toLoad);
     bind(this, keyH, keyCtrl, "Menu", stateManager::toMenu);
-    bind(this, key1, keyCtrl, "L1", stateManager::toLevel1);
-    bind(this, key2, keyCtrl, "L2", stateManager::toLevel1);
+    bind(this, key1, keyCtrl, "L1", () -> stateManager.toLevel("level1"));
+    bind(this, key2, keyCtrl, "L2", () -> stateManager.toLevel("level2"));
   }
 
   /**
