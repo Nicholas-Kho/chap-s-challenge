@@ -48,7 +48,7 @@ public class GameplayState {
     panel = new RendererPanel(controller.state());
 
     // Timer label
-    timerLabel = new JLabel("60s");
+    timerLabel = new JLabel("120s");
     timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));
     timerLabel.setForeground(Color.WHITE);
     timerLabel.setBounds(20, 0, 200, 50);
@@ -75,7 +75,7 @@ public class GameplayState {
     // Timer
     timer =
         new AppTimer(
-            60,
+            120,
             e -> timerLabel.setText(((AppTimer) e.getSource()).remaining() + "s"),
             manager::toGameOver);
   }

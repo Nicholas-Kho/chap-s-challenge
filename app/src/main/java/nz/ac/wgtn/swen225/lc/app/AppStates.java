@@ -192,19 +192,95 @@ public enum AppStates {
 
   VICTORY(
       m -> {
-        return m.enter(() -> {}, () -> {});
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        final String winText = "YOU WIN!";
+        final Font winFont =
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.PAUSE_TITLE_FONT_SCALE));
+        final AppComponent winPaint =
+            g -> {
+              g.setFont(winFont);
+              g.setColor(Color.GREEN);
+              g.drawString(winText, 0, g.getFontMetrics().getAscent());
+            };
+        final Dimension winDm = textDimension(winText, winFont);
+        final int winX = w / 2 - winDm.width / 2;
+        final int winY = h / 3;
+        final JComponent winComp = winPaint.get(winDm, winX, winY);
+
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        Color bC = Color.WHITE;
+        Color bHovC = Color.GREEN;
+        AppButton bNext = new AppButton("Next", bF, bC, bHovC, 0, 0, () -> m.toLevel("level2"));
+
+        int buttonX = w / 2 - bNext.getWidth() / 2;
+        int buttonY = winY + winDm.height + scale(h, 0.02);
+        bNext.setLocation(buttonX, buttonY);
+
+        return m.enter(
+            () -> {
+              m.panel().add(winComp);
+              m.panel().add(bNext);
+              m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
+            },
+            () -> {
+              m.panel().remove(winComp);
+              m.panel().remove(bNext);
+              m.panel().remove(bg);
+            });
       }),
 
   GAME_OVER(
       m -> {
-        Font f = Fonts.FONDAMENTO_REGULAR.sized(50);
-        AppButton failure = new AppButton("Fail :(", f, Color.BLACK, Color.RED, 0, 0, m::toMenu);
+        final int w = AppPanel.SIZE.width;
+        final int h = AppPanel.SIZE.height;
+
+        final JLabel bg = new JLabel(Icons.PLAIN_BACKGROUND.scaled(w, h));
+        bg.setBounds(0, 0, w, h);
+
+        final String failText = "YOU FAILED";
+        final Font failFont =
+            Fonts.FONDAMENTO_REGULAR.sized(scale(h, AppConstants.PAUSE_TITLE_FONT_SCALE));
+        final AppComponent failPaint =
+            g -> {
+              g.setFont(failFont);
+              g.setColor(Color.RED);
+              g.drawString(failText, 0, g.getFontMetrics().getAscent());
+            };
+        final Dimension failDm = textDimension(failText, failFont);
+
+        final int failX = w / 2 - failDm.width / 2;
+        final int failY = h / 3;
+
+        final JComponent failComp = failPaint.get(failDm, failX, failY);
+
+        Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
+        Color bC = Color.WHITE;
+        Color bHovC = Color.RED;
+        AppButton bMenu = new AppButton("Menu", bF, bC, bHovC, 0, 0, m::toMenu);
+
+        int buttonX = w / 2 - bMenu.getWidth() / 2;
+        int buttonY = failY + failDm.height + scale(h, 0.02);
+        bMenu.setLocation(buttonX, buttonY);
+
         return m.enter(
             () -> {
-              m.panel().add(failure);
+              m.panel().add(failComp);
+              m.panel().add(bMenu);
+              m.panel().add(bg);
+              m.panel().setFocusable(true);
+              m.panel().requestFocusInWindow();
             },
             () -> {
-              m.panel().remove(failure);
+              m.panel().remove(failComp);
+              m.panel().remove(bMenu);
+              m.panel().remove(bg);
             });
       }),
 
