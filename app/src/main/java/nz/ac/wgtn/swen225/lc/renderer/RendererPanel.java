@@ -43,8 +43,10 @@ public class RendererPanel extends JPanel {
   /** Whether Chap is currently standing on an info tile (prevents message flicker). */
   private boolean onInfoTile = false;
 
+  /** Current animation frame index for Chap (used for walking animation). */
   private int chapFrame = 1;
 
+  /** Current animation frame index for spiders (used for movement animation). */
   private int spiderFrame = 1;
 
   /**

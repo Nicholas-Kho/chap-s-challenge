@@ -26,16 +26,25 @@ public class SoundEventDetector {
   /** Tracks whether the exit sound has already been played to avoid repeats. */
   private boolean exitSoundPlayed = false;
 
+  /** Prevents spider repetition. */
   private boolean spiderSoundPlayed = false;
 
+  /** Prevents lava sound repetition. */
   private boolean lavaSoundPlayed = false;
 
+  /** Prevents teleport sound detection. */
   private boolean teleportSoundPlayed = false;
 
+  /** Constructs a detector with no listener (for basic sound events). */
   public SoundEventDetector() {
     this(null);
   }
 
+  /**
+   * Constructs a detector with a custom listener for door unlock events
+   *
+   * @param listener A callback listener for door unlock animation.
+   */
   public SoundEventDetector(DoorUnlockListener listener) {
     this.listener = listener;
   }
@@ -108,6 +117,7 @@ public class SoundEventDetector {
       }
     }
 
+    // Spider sound (play once)
     boolean onSpider =
         newState.actors().stream()
             .anyMatch(
@@ -126,6 +136,7 @@ public class SoundEventDetector {
       exitSoundPlayed = true;
     }
 
+    // Lava sound (play once)
     if (chapTile instanceof LavaTile && !lavaSoundPlayed) {
       SoundManager.play("lava.wav");
       lavaSoundPlayed = true;
@@ -133,6 +144,7 @@ public class SoundEventDetector {
       lavaSoundPlayed = false;
     }
 
+    // Teleport sound (play once)
     if (chapTile instanceof TeleportTile && !teleportSoundPlayed) {
       SoundManager.play("teleport.wav");
       teleportSoundPlayed = true;

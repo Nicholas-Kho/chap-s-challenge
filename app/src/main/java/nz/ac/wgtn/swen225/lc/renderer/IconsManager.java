@@ -51,6 +51,7 @@ public class IconsManager {
    * Get the icon for the player character (Chap) facing a specific {@link Direction}.
    *
    * @param dir the direction Chap is facing
+   * @param frame The animation frame index (e.g., 1 or 2).
    * @return an {@link ImageIcon} representing Chap in the specified direction
    * @throws IllegalArgumentException if {@code dir} is null or the corresponding icon is missing
    */
@@ -58,6 +59,12 @@ public class IconsManager {
     return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + "_" + frame + ".png");
   }
 
+  /**
+   * Returns Chap's static icon (frame 1) for a given direction.
+   *
+   * @param dir The direction Chap is facing.
+   * @return The {@link ImageIcon} representing Chap.
+   */
   public ImageIcon getChapIcon(Direction dir) {
     return getChapIcon(dir, 1);
   }
@@ -65,12 +72,20 @@ public class IconsManager {
   /**
    * Retrieves the icon for the spider enemy.
    *
-   * @return an {@link ImageIcon} for the spider}
+   * @param dir The direction the spider is facing.
+   * @param frame The animation frame index.
+   * @return The {@link ImageIcon} for the spider}
    */
   public static ImageIcon getSpiderIcon(Direction dir, int frame) {
     return loadIcon("renderer/icons/spider_" + dir.name().toLowerCase() + "_" + frame + ".png");
   }
 
+  /**
+   * Returns the default spider icon (frame 1) for a given direction.
+   *
+   * @param dir The direction the spider is facing.
+   * @return The {@link ImageIcon} for the spider}
+   */
   public ImageIcon getSpiderIcon(Direction dir) {
     return getSpiderIcon(dir, 1);
   }
