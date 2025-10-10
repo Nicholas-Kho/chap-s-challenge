@@ -215,7 +215,7 @@ public enum AppStates {
         Font bF = Fonts.FONDAMENTO_REGULAR.sized(40);
         Color bC = Color.WHITE;
         Color bHovC = Color.GREEN;
-        AppButton bNext = new AppButton("Next", bF, bC, bHovC, 0, 0, () -> m.toLevel("level2"));
+        AppButton bNext = new AppButton("Next", bF, bC, bHovC, 0, 0, m::toMenu);
 
         int buttonX = w / 2 - bNext.getWidth() / 2;
         int buttonY = winY + winDm.height + scale(h, 0.02);

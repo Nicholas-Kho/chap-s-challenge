@@ -92,6 +92,11 @@ public class AppStateManager {
     return level;
   }
 
+  /** Set the current level */
+  public void level(String level) {
+    this.level = level;
+  }
+
   /** Return the game model */
   public GameplayState state() {
     return state;
@@ -132,6 +137,7 @@ public class AppStateManager {
    * @see AppStates#GAME
    */
   public void toLevel(String level) {
+    cleanup.run();
     this.level = level;
     changeState(AppStates.GAME);
   }

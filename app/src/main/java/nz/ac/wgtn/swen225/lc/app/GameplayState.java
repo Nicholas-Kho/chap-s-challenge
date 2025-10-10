@@ -186,15 +186,34 @@ public class GameplayState {
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
     if (chapTile instanceof ExitTile) {
-      recorder.writeCurrentMoveHistory();
-      manager.toVictory();
-      return;
-    }
+      int treasuresAmount =
+          grid.stream()
+              .flatMap(List::stream)
+              .filter(t -> t instanceof ExitLockTile)
+              .map(t -> (ExitLockTile) t)
+              .findFirst()
+              .map(ExitLockTile::treasureAmount)
+              .orElse(0);
 
-    // Check for spider or lava collision
-    if (controller.model().chapCollided(state)) {
-      recorder.writeCurrentMoveHistory();
-      manager.toGameOver();
+      if (state.treasures() >= treasuresAmount) {
+        recorder.writeCurrentMoveHistory();
+
+        switch (manager.level()) {
+          case "level1" -> {
+            manager.state(null);
+            manager.toLevel("level2");
+            return;
+          }
+          case "level2" -> {
+            manager.toVictory();
+            return;
+          }
+          default -> {
+            manager.toVictory();
+            return;
+          }
+        }
+      }
     }
   }
 
