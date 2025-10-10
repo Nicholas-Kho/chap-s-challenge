@@ -23,6 +23,8 @@ Each tested commit includes: commit ID, functionality tested, testing method, ou
 | 80efc1c7 | Implemented focus area for Chap | Moved Chap across maze | Viewport tracks Chap correctly | Updated #29 |
 | 78120acf | Adjusted focus area and Chap position | Observed alignment | Alignment fixed | Closed #29 |
 | 1194be66 | Fixed Chap direction bug | Movement test | Facing direction updates correctly | None |
+| f4514262 | Implemented small display for info message | Triggered info messages | Info messages display correctly at near bottom | Opened #27 |
+| f18473ea | Implemented spider actor to renderer panel | Observed spider movement in game | Spider renders and animates correctly | Updated #27 |
 
 ---
 

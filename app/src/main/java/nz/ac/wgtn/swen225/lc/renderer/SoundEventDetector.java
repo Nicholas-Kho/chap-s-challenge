@@ -11,6 +11,8 @@ import nz.ac.wgtn.swen225.lc.domain.*;
  * collecting treasures, unlocking doors, or moving Chap.
  *
  * <p>It delegates sound playback to {@link SoundManager}.
+ *
+ * @author Laurie Rolfe
  */
 public class SoundEventDetector {
 
