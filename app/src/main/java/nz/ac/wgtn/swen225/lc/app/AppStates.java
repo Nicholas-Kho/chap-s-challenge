@@ -222,7 +222,32 @@ public enum AppStates {
                 var file = fc.getSelectedFile();
                 if (file != null) {
                   System.out.println("File chosen: " + file.getAbsolutePath());
-                  m.toLevel("level1");
+
+                  // Load the saved game
+                  try {
+                    GsonMazeLoader.LoadValues loadedData =
+                        GsonMazeLoader.loadSavedGame(file.getName());
+
+                    // Create a new GameplayState with the loaded data
+                    GameplayState loadedState =
+                        new GameplayState(
+                            m,
+                            loadedData.g(), // loaded GameState
+                            loadedData.time(), // remaining time
+                            loadedData.LevelId() // level ID
+                            );
+
+                    // Set the state in the manager
+                    m.state(loadedState);
+
+                    // Transition to the GAME state
+                    m.toLevel(loadedData.LevelId());
+
+                  } catch (Exception ex) {
+                    System.err.println("Error loading saved game: " + ex.getMessage());
+                    ex.printStackTrace();
+                    m.toMenu();
+                  }
                 }
               } else if (JFileChooser.CANCEL_SELECTION.equals(command)) {
                 System.out.println("User canceled file selection");

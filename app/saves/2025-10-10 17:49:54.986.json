@@ -1,0 +1,65 @@
+{
+  "levelId": "level1",
+  "timeRemaining": 47,
+  "unlockedDoors": [
+    {
+      "row": 7,
+      "col": 7
+    }
+  ],
+  "treasuresCollected": [
+    {
+      "row": 8,
+      "col": 5
+    },
+    {
+      "row": 9,
+      "col": 8
+    },
+    {
+      "row": 9,
+      "col": 12
+    },
+    {
+      "row": 11,
+      "col": 10
+    }
+  ],
+  "collectedKeyPositions": [
+    {
+      "row": 7,
+      "col": 5
+    },
+    {
+      "row": 8,
+      "col": 8
+    },
+    {
+      "row": 8,
+      "col": 12
+    },
+    {
+      "row": 10,
+      "col": 8
+    },
+    {
+      "row": 10,
+      "col": 12
+    }
+  ],
+  "chap": {
+    "position": {
+      "x": 5,
+      "y": 8
+    },
+    "inventory": [
+      "KEY_RED",
+      "KEY_RED",
+      "KEY_BLUE",
+      "KEY_YELLOW"
+    ],
+    "treasures": 4
+  },
+  "direction": "NONE",
+  "validDirection": "DOWN"
+}

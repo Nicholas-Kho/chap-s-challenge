@@ -80,6 +80,69 @@ public class GameplayState {
             manager::toGameOver);
   }
 
+  /** Constructor for loading a saved game */
+  public GameplayState(
+      final AppStateManager manager, GameState loadedState, int timeRemaining, String levelId) {
+    this.manager = manager;
+
+    // Use the loaded state instead of creating a new one
+    controller = new AppController(loadedState);
+
+    // Recorder setup (same as before)
+    RuntimeTypeAdapterFactory<Tile> tileAdapter =
+        RuntimeTypeAdapterFactory.of(Tile.class, "type")
+            .registerSubtype(TreasureTile.class, "TreasureTile")
+            .registerSubtype(WallTile.class, "WallTile")
+            .registerSubtype(EmptyTile.class, "EmptyTile")
+            .registerSubtype(ExitLockTile.class, "ExitLockTile")
+            .registerSubtype(InfoTile.class, "InfoTile")
+            .registerSubtype(KeyTile.class, "KeyTile")
+            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+            .registerSubtype(ExitTile.class, "ExitTile");
+
+    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
+    java.lang.reflect.Type moveListType =
+        new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
+
+    recorder = new Recorder<>(serializer, moveListType);
+
+    // Panel
+    panel = new RendererPanel(controller.state());
+
+    // Timer label
+    timerLabel = new JLabel(timeRemaining + "s");
+    timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));
+    timerLabel.setForeground(Color.WHITE);
+    timerLabel.setBounds(20, 0, 200, 50);
+
+    // Treasures labels
+    treasuresCollectedLabel = new JLabel("Collected: " + loadedState.treasures());
+    treasuresCollectedLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
+    treasuresCollectedLabel.setForeground(Color.WHITE);
+    treasuresCollectedLabel.setBounds(20, 50, 200, 30);
+
+    ExitLockTile exitLock =
+        loadedState.maze().tiles().stream()
+            .flatMap(List::stream)
+            .filter(t -> t instanceof ExitLockTile)
+            .map(t -> (ExitLockTile) t)
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException("No ExitLockTile found"));
+
+    treasuresLeftLabel =
+        new JLabel("Left: " + (exitLock.treasureAmount() - loadedState.treasures()));
+    treasuresLeftLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
+    treasuresLeftLabel.setForeground(Color.WHITE);
+    treasuresLeftLabel.setBounds(20, 80, 200, 30);
+
+    // Timer with loaded time
+    timer =
+        new AppTimer(
+            timeRemaining,
+            e -> timerLabel.setText(((AppTimer) e.getSource()).remaining() + "s"),
+            manager::toGameOver);
+  }
+
   public void move(Direction dir) {
     controller.move(dir);
     panel.refresh(controller.state());

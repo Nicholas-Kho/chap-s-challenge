@@ -17,6 +17,14 @@ public class AppController {
     model = new GameModel();
   }
 
+  /** Constructor for loading a saved game state */
+  public AppController(GameState loadedState) {
+    this.state = loadedState;
+    this.model = new GameModel();
+    // Set the model's direction to match the loaded state
+    this.model.setDirection(loadedState.direction());
+  }
+
   public void move(Direction dir) {
     model.setDirection(dir);
 
