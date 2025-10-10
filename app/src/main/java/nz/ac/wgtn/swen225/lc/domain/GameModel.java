@@ -24,6 +24,23 @@ public class GameModel {
   private Direction instantDir = Direction.NONE;
 
   /**
+   * Finds the other teleport tile with the same id as the one Chap stepped on.
+   */
+  private Point findOtherTeleport(Maze maze, TeleportTile current, Point currentPos) {
+    for (int y = 0; y < maze.tiles().size(); y++) {
+      for (int x = 0; x < maze.tiles().get(y).size(); x++) {
+        Tile t = maze.tiles().get(y).get(x);
+        if (t instanceof TeleportTile other && other.id() == current.id()
+          && !(x == currentPos.x && y == currentPos.y)) {
+          return new Point(x, y);
+        }
+      }
+    }
+    return null; // No pair found
+  }
+
+
+  /**
    * Constructs a GameModel with the specified maze and actors.
    *
    * @param maze The maze representing the game world.
@@ -103,6 +120,14 @@ public class GameModel {
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
     if (effect.keyCollected() != null) keys.add(effect.keyCollected());
+
+    if (nextTile instanceof TeleportTile teleport) {
+      Point teleportTarget = findOtherTeleport(maze, teleport, nextPos);
+      if (teleportTarget != null) {
+        nextPos = teleportTarget;
+        nextTile = maze.tile(teleportTarget);
+      }
+    }
 
     Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
     Tile updatedTile = updatedMaze.tile(nextPos);
