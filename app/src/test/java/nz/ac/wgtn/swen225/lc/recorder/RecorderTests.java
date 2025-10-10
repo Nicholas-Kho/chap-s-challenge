@@ -3,6 +3,10 @@ package nz.ac.wgtn.swen225.lc.recorder;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.reflect.TypeToken;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -10,6 +14,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import nz.ac.wgtn.swen225.lc.app.ChapData;
 import nz.ac.wgtn.swen225.lc.domain.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class RecorderTests {
@@ -169,5 +174,139 @@ public class RecorderTests {
     } else {
       assert false;
     }
+  }
+
+  private Gson gson;
+  private RuntimeTypeAdapterFactory<Animal> factory;
+
+  // --- Helper Classes for Testing ---
+  interface Animal {
+    String getName();
+  }
+
+  static class Dog implements Animal {
+    String name;
+    int barkVolume;
+
+    Dog(String name, int barkVolume) {
+      this.name = name;
+      this.barkVolume = barkVolume;
+    }
+
+    @Override
+    public String getName() {
+      return name;
+    }
+  }
+
+  static class Cat implements Animal {
+    String name;
+    int lives;
+
+    Cat(String name, int lives) {
+      this.name = name;
+      this.lives = lives;
+    }
+
+    @Override
+    public String getName() {
+      return name;
+    }
+  }
+
+  @BeforeEach
+  void setup() {
+    factory =
+        RuntimeTypeAdapterFactory.of(Animal.class, "type")
+            .registerSubtype(Dog.class, "Dog")
+            .registerSubtype(Cat.class, "Cat");
+    gson = new GsonBuilder().registerTypeAdapterFactory(factory).create();
+  }
+
+  // --- Tests ---
+
+  @Test
+  void testSerializationIncludesTypeField() {
+    Dog dog = new Dog("Rex", 10);
+    String json = gson.toJson(dog, Animal.class);
+
+    assertTrue(json.contains("\"type\":\"Dog\""));
+    assertTrue(json.contains("\"name\":\"Rex\""));
+    assertTrue(json.contains("\"barkVolume\":10"));
+  }
+
+  @Test
+  void testDeserializationCreatesCorrectSubtype() {
+    String json = "{\"name\":\"Whiskers\",\"lives\":9,\"type\":\"Cat\"}";
+    Animal animal = gson.fromJson(json, Animal.class);
+
+    assertTrue(animal instanceof Cat);
+    assertEquals("Whiskers", animal.getName());
+    assertEquals(9, ((Cat) animal).lives);
+  }
+
+  @Test
+  void testThrowsOnUnknownTypeDuringSerialization() {
+    class Bird implements Animal {
+      public String name = "Kiwi";
+
+      public String getName() {
+        return name;
+      }
+    }
+    Bird bird = new Bird();
+
+    assertThrows(JsonParseException.class, () -> gson.toJson(bird, Animal.class));
+  }
+
+  @Test
+  void testThrowsOnUnknownLabelDuringDeserialization() {
+    String json = "{\"name\":\"Ghost\",\"type\":\"UnknownAnimal\"}";
+    assertThrows(JsonParseException.class, () -> gson.fromJson(json, Animal.class));
+  }
+
+  @Test
+  void testThrowsOnMissingTypeFieldDuringDeserialization() {
+    String json = "{\"name\":\"NoTypeField\"}";
+    assertThrows(JsonParseException.class, () -> gson.fromJson(json, Animal.class));
+  }
+
+  @Test
+  void testRegisterSubtypeRejectsNulls() {
+    assertThrows(
+        NullPointerException.class,
+        () -> RuntimeTypeAdapterFactory.of(Animal.class, "type").registerSubtype(null, "Dog"));
+
+    assertThrows(
+        NullPointerException.class,
+        () -> RuntimeTypeAdapterFactory.of(Animal.class, "type").registerSubtype(Dog.class, null));
+  }
+
+  @Test
+  void testRegisterSubtypeRejectsDuplicates() {
+    RuntimeTypeAdapterFactory<Animal> f =
+        RuntimeTypeAdapterFactory.of(Animal.class, "type").registerSubtype(Dog.class, "Dog");
+
+    // Duplicate class
+    assertThrows(IllegalArgumentException.class, () -> f.registerSubtype(Dog.class, "Dog2"));
+
+    // Duplicate label
+    assertThrows(IllegalArgumentException.class, () -> f.registerSubtype(Cat.class, "Dog"));
+  }
+
+  @Test
+  void testOfRejectsNullArguments() {
+    assertThrows(NullPointerException.class, () -> RuntimeTypeAdapterFactory.of(null, "type"));
+    assertThrows(
+        NullPointerException.class, () -> RuntimeTypeAdapterFactory.of(Animal.class, null));
+  }
+
+  @Test
+  void testCreateReturnsNullForUnrelatedType() {
+    RuntimeTypeAdapterFactory<Animal> factory = RuntimeTypeAdapterFactory.of(Animal.class, "type");
+    Gson gson = new Gson();
+    TypeAdapter<String> adapter =
+        factory.create(gson, new com.google.gson.reflect.TypeToken<String>() {});
+    assertNull(adapter);
   }
 }
