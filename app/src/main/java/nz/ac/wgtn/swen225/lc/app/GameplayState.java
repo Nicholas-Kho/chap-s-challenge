@@ -54,7 +54,7 @@ public class GameplayState {
     timerLabel.setBounds(20, 0, 200, 50);
 
     // Treasures labels
-    treasuresCollectedLabel = new JLabel("Collected: 0");
+    treasuresCollectedLabel = new JLabel("Treasures Collected: 0");
     treasuresCollectedLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
     treasuresCollectedLabel.setForeground(Color.WHITE);
     treasuresCollectedLabel.setBounds(20, 50, 200, 30);
@@ -67,7 +67,7 @@ public class GameplayState {
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No ExitLockTile found"));
 
-    treasuresLeftLabel = new JLabel("Left: " + exitLock.treasureAmount());
+    treasuresLeftLabel = new JLabel("Treasures Left: " + exitLock.treasureAmount());
     treasuresLeftLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
     treasuresLeftLabel.setForeground(Color.WHITE);
     treasuresLeftLabel.setBounds(20, 80, 200, 30);
@@ -185,16 +185,40 @@ public class GameplayState {
     Chap chap = state.getChap();
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
-    if (chapTile instanceof ExitTile) {
-      recorder.writeCurrentMoveHistory();
-      manager.toVictory();
-      return;
-    }
-
-    // Check for spider or lava collision
     if (controller.model().chapCollided(state)) {
       recorder.writeCurrentMoveHistory();
       manager.toGameOver();
+    }
+
+    if (chapTile instanceof ExitTile) {
+      int treasuresAmount =
+          grid.stream()
+              .flatMap(List::stream)
+              .filter(t -> t instanceof ExitLockTile)
+              .map(t -> (ExitLockTile) t)
+              .findFirst()
+              .map(ExitLockTile::treasureAmount)
+              .orElse(0);
+
+      if (state.treasures() >= treasuresAmount) {
+        recorder.writeCurrentMoveHistory();
+
+        switch (manager.level()) {
+          case "level1" -> {
+            manager.state(null);
+            manager.toLevel("level2");
+            return;
+          }
+          case "level2" -> {
+            manager.toVictory();
+            return;
+          }
+          default -> {
+            manager.toVictory();
+            return;
+          }
+        }
+      }
     }
   }
 

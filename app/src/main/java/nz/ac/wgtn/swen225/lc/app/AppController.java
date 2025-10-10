@@ -39,6 +39,9 @@ public class AppController {
   public void tick() {
     state = model.nextState(state, true);
     model.instant(false);
+    if (instantUsedThisTick) {
+      model.setDirection(Direction.NONE);
+    }
     instantUsedThisTick = false;
   }
 

@@ -76,8 +76,6 @@ public class GameModel {
     movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
     if (!tick) {
       instantDir = dir;
-    } else {
-      dir = Direction.NONE;
     }
 
     return new GameState(

@@ -24,8 +24,6 @@ public class ReplayState {
   public ReplayState(final AppStateManager manager, final String replayFilePath) {
     this.manager = manager;
 
-    controller = new AppController("level1");
-
     // Initialize recorder with type adapters
     RuntimeTypeAdapterFactory<Tile> tileAdapter =
         RuntimeTypeAdapterFactory.of(Tile.class, "type")
@@ -40,10 +38,10 @@ public class ReplayState {
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
     recorder = new Recorder<>(serializer, moveListType, manager.level());
-
     // Load replay data
     File replayFile = new File(replayFilePath);
     recorder.readJsonHistory(replayFile.getName());
+    controller = new AppController(recorder.getLevel());
 
     panel = new RendererPanel(controller.state());
 
