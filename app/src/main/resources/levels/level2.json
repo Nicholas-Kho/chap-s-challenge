@@ -46,12 +46,6 @@
     },
     {
       "type": "SPIDER",
-      "position": { "x": 21, "y": 11 },
-      "start": { "x": 21, "y": 11 },
-      "end": { "x": 14, "y": 11 }
-    },
-    {
-      "type": "SPIDER",
       "position": { "x": 7, "y": 5 },
       "start": { "x": 7, "y": 5 },
       "end": { "x": 7, "y": 9 }
