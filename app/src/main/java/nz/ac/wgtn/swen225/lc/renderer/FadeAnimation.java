@@ -9,6 +9,8 @@ import javax.swing.*;
  * <p>This class progressively interpolates between two images over time by adjusting their
  * transparency (alpha) levels. The {@link #step(float)} method advances the animation, and {@link
  * #paint(Graphics2D, int, int, JComponent)} renders the intermediate blended result.
+ *
+ * @author Laurie Rolfe
  */
 public class FadeAnimation {
 

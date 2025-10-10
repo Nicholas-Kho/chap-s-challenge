@@ -59,10 +59,19 @@ public class IconsManager {
   }
 
   /**
+   * Retrieves the icon for the spider enemy.
+   *
+   * @return an {@link ImageIcon} for the spider}
+   */
+  public static ImageIcon getSpiderIcon() {
+    return loadIcon("renderer/icons/spider.png");
+  }
+
+  /**
    * Get the icon corresponding to a given {@link Tile}.
    *
    * <p>Supports different types of tiles including walls, empty spaces, treasures, exit doors, info
-   * tiles, exit locks, keys, and locked doors. Color-specific tiles (keys and locked doors)
+   * tiles, exit locks, lava, keys, and locked doors. Color-specific tiles (keys and locked doors)
    * automatically select the correct color variant icon.
    *
    * @param tile the tile to fetch an icon for
@@ -78,6 +87,7 @@ public class IconsManager {
       case ExitTile _ -> loadIcon("renderer/icons/exit.png");
       case InfoTile _ -> loadIcon("renderer/icons/info.png");
       case ExitLockTile _ -> loadIcon("renderer/icons/exit_lock.png");
+      case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
       case TeleportTile _ -> loadIcon("renderer/icons/teleport.png");
       case LavaTile _ -> loadIcon("renderer/icons/lava.png");

@@ -1,7 +1,5 @@
 package nz.ac.wgtn.swen225.lc.app;
 
-import java.awt.Point;
-import java.util.List;
 import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
 
@@ -14,10 +12,17 @@ public class AppController {
   private boolean instantUsedThisTick = false;
 
   public AppController(final String level) {
-    final List<List<Tile>> grid = GsonMazeLoader.loadMaze(level);
+    var load = GsonMazeLoader.loadLevel(level);
+    state = load.g();
+    model = new GameModel();
+  }
 
-    model = new GameModel(new Maze(grid), List.of(new Chap(new Point(10, 9))));
-    state = model.startState();
+  /** Constructor for loading a saved game state */
+  public AppController(GameState loadedState) {
+    this.state = loadedState;
+    this.model = new GameModel();
+    // Set the model's direction to match the loaded state
+    this.model.setDirection(loadedState.direction());
   }
 
   public void move(Direction dir) {

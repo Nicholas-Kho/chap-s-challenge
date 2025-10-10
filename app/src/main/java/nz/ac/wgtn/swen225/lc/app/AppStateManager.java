@@ -131,8 +131,8 @@ public class AppStateManager {
    *
    * @see AppStates#GAME
    */
-  public void toLevel1() {
-    level = "level1";
+  public void toLevel(String level) {
+    this.level = level;
     changeState(AppStates.GAME);
   }
 

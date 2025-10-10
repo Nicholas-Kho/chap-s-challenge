@@ -10,8 +10,6 @@ import java.util.List;
  * update the game state based on player actions.
  */
 public class GameModel {
-  // The initial state of the game, including the maze and actors.
-  private final GameState startState;
   private Direction dir = Direction.NONE;
 
   /** used for drawing only */
