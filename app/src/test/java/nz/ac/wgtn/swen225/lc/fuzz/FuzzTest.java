@@ -1,41 +1,37 @@
 package nz.ac.wgtn.swen225.lc.fuzz;
 
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import nz.ac.wgtn.swen225.lc.app.*;
+import nz.ac.wgtn.swen225.lc.domain.*;
 import org.junit.jupiter.api.Test;
 
 public class FuzzTest {
+  private RandomGenerator generator = new RandomGenerator();
+  Random random = new Random();
 
   @Test
-  // @Timeout(value = 60, unit = TimeUnit.SECONDS)
-  public void testLevel1() throws Exception {
-    /*AtomicReference<AppPanel> panelRef = new AtomicReference<>();
-    AtomicReference<AppStateManager> managerRef = new AtomicReference<>();
+  public void testLevel1() {
+    AppController controller = new AppController("level1");
+    GameModel model = controller.model();
 
-    // Initialize Swing components on EDT
-    SwingUtilities.invokeAndWait(
-        () -> {
-          AppPanel panel = new AppPanel();
-          AppStateManager manager = new AppStateManager(panel);
-          panelRef.set(panel);
-          managerRef.set(manager);
-
-          manager.toLevel1(); // start Level 1
-        });
-
-    AppStateManager manager = managerRef.get();
-    AppPanel panel = panelRef.get();
-    AppGameState gameState = manager.state();
-
-    Random random = new Random();
     long endTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(60);
-
-    Direction[] directions = Direction.values();
-
+    int testIteration = 0;
     while (System.currentTimeMillis() < endTime) {
-      Direction dir = directions[random.nextInt(directions.length)];
+      Direction[] testDir = generator.generate();
+
+      int strategy = random.nextInt(2);
+
+      switch (strategy) {
+        case 0 -> generator.generate(); // Generate random directions
+        case 1 -> testDir = generator.generate(20, 50);
+        default -> testDir = generator.generate();
+      }
       try {
-        gameState.move(dir);
-        System.out.println("Testing:");
+        for (Direction d : testDir) {
+          model.setDirection(d); // Tests direction randomly
+          controller.tick();
+        }
       } catch (IllegalArgumentException | IllegalStateException e) {
         // ignore expected invalid moves (walking into walls, etc.)
       } catch (NullPointerException | AssertionError e) {
@@ -43,7 +39,40 @@ public class FuzzTest {
         throw e;
       }
 
-      Thread.sleep(20);
-    }*/
+      try {
+        Thread.sleep(20);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    }
+  }
+
+  @Test
+  public void testLevel2() {
+    //    AppController controller = new AppController("level2");
+    //    GameModel model = controller.model();
+    //
+    //    long endTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(10);
+    //
+    //    while (System.currentTimeMillis() < endTime) {
+    //      Direction[] testDir = generator.generate();
+    //      try {
+    //        for (Direction d : testDir) {
+    //          model.setDirection(d);
+    //          controller.tick();
+    //        }
+    //      } catch (IllegalArgumentException | IllegalStateException e) {
+    //        // ignore expected invalid moves
+    //      } catch (NullPointerException | AssertionError e) {
+    //        // unexpected invariant violation -> fail the test
+    //        throw e;
+    //      }
+    //
+    //      try {
+    //        Thread.sleep(20);
+    //      } catch (InterruptedException e) {
+    //        Thread.currentThread().interrupt();
+    //      }
+    //    }
   }
 }
