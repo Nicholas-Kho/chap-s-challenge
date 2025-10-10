@@ -60,6 +60,23 @@ public class Recorder<T extends Move> {
     this.timer = new Timer(tickDelay, a -> tick());
   }
 
+  /**
+   * Recorder constructor for loading an existing replay. Used for games halfway completed (saved
+   * and loaded).
+   *
+   * @param serializer
+   * @param listType
+   * @param identifier
+   */
+  public Recorder(SerializationStrategy serializer, Type listType, int identifier) {
+    this.identifier = identifier;
+    readJsonHistory(identifier + ".json");
+    this.serializer = serializer;
+    this.listType = listType;
+    this.currentTick = 0;
+    this.timer = new Timer(tickDelay, a -> tick());
+  }
+
   /** Calls the observer when the timer has ticked. */
   public void tick() {
     currentTick++;
