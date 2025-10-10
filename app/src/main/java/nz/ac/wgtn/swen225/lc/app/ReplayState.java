@@ -50,7 +50,7 @@ public class ReplayState {
     tickLabel = new JLabel("Tick: 0");
     tickLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(40));
     tickLabel.setForeground(Color.WHITE);
-    tickLabel.setBounds(AppPanel.SIZE.width - 140, 20, 300, 100);
+    tickLabel.setBounds(AppPanel.SIZE.width - 200, 20, 300, 100);
   }
 
   /** Plays the next frame of the replay. */
