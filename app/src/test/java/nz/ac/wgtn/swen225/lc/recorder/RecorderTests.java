@@ -3,10 +3,13 @@ package nz.ac.wgtn.swen225.lc.recorder;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.common.reflect.TypeToken;
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import nz.ac.wgtn.swen225.lc.app.ChapData;
+import nz.ac.wgtn.swen225.lc.domain.*;
 import org.junit.jupiter.api.Test;
 
 public class RecorderTests {
@@ -126,5 +129,45 @@ public class RecorderTests {
     Recorder<Move<TestMoveData>> secondaryRecorder = createTestRecorder();
     secondaryRecorder.readJsonHistory("" + recorderIdentifier + ".json");
     assertEquals(move, secondaryRecorder.fetchMove(10));
+  }
+
+  @Test
+  void testRecorderTimer() {
+    RecorderTimer timer = new RecorderTimer();
+    timer.increment();
+    assertEquals(1, timer.tick());
+  }
+
+  @Test
+  void testTimerMock() {
+    TimerMock m = new TimerMock();
+  }
+
+  @Test
+  void testRuntimeTypeAdapterFactory() {
+    RuntimeTypeAdapterFactory<Tile> tileAdapter =
+        RuntimeTypeAdapterFactory.of(Tile.class, "type")
+            .registerSubtype(TreasureTile.class, "TreasureTile")
+            .registerSubtype(WallTile.class, "WallTile")
+            .registerSubtype(EmptyTile.class, "EmptyTile")
+            .registerSubtype(ExitLockTile.class, "ExitLockTile")
+            .registerSubtype(InfoTile.class, "InfoTile")
+            .registerSubtype(KeyTile.class, "KeyTile")
+            .registerSubtype(LockedDoorTile.class, "LockedDoorTile")
+            .registerSubtype(ExitTile.class, "ExitTile");
+    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
+    Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
+    Recorder<Move<ChapData>> recorder = new Recorder<>(serializer, moveListType);
+  }
+
+  @Test
+  void testIdentifierFileGenerates() {
+    File delete = new File("identifier.txt");
+    if (delete.delete()) {
+      Recorder<Move<TestMoveData>> testRecorder = createTestRecorder();
+      assertEquals(1, testRecorder.identifier());
+    } else {
+      assert false;
+    }
   }
 }
