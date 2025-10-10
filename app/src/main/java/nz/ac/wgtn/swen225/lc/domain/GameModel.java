@@ -74,7 +74,11 @@ public class GameModel {
      */
     List<Actor> movedActors;
     movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
-    if (!tick) instantDir = dir;
+    if (!tick) {
+      instantDir = dir;
+    } else {
+      dir = Direction.NONE;
+    }
 
     return new GameState(
         chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
