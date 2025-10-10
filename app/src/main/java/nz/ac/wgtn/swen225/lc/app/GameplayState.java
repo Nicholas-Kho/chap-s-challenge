@@ -54,7 +54,7 @@ public class GameplayState {
     timerLabel.setBounds(20, 0, 200, 50);
 
     // Treasures labels
-    treasuresCollectedLabel = new JLabel("Collected: 0");
+    treasuresCollectedLabel = new JLabel("Treasures Collected: 0");
     treasuresCollectedLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
     treasuresCollectedLabel.setForeground(Color.WHITE);
     treasuresCollectedLabel.setBounds(20, 50, 200, 30);
@@ -67,7 +67,7 @@ public class GameplayState {
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No ExitLockTile found"));
 
-    treasuresLeftLabel = new JLabel("Left: " + exitLock.treasureAmount());
+    treasuresLeftLabel = new JLabel("Treasures Left: " + exitLock.treasureAmount());
     treasuresLeftLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));
     treasuresLeftLabel.setForeground(Color.WHITE);
     treasuresLeftLabel.setBounds(20, 80, 200, 30);
