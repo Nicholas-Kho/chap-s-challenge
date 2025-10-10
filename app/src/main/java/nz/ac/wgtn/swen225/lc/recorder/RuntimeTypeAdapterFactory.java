@@ -21,6 +21,7 @@ import java.util.Map;
  * <p>Source:
  * https://github.com/google/gson/blob/master/extras/src/main/java/com/google/gson/typeadapters/RuntimeTypeAdapterFactory.java
  *
+ * @param <T> the type parameter
  * @author Nick Kho 300664178
  */
 public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
@@ -37,10 +38,25 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
     this.typeFieldName = typeFieldName;
   }
 
+  /**
+   * Of runtime type adapter factory.
+   *
+   * @param <T> the type parameter
+   * @param baseType the base type
+   * @param typeFieldName the type field name
+   * @return the runtime type adapter factory
+   */
   public static <T> RuntimeTypeAdapterFactory<T> of(Class<T> baseType, String typeFieldName) {
     return new RuntimeTypeAdapterFactory<>(baseType, typeFieldName);
   }
 
+  /**
+   * Register subtype runtime type adapter factory.
+   *
+   * @param type the type
+   * @param label the label
+   * @return the runtime type adapter factory
+   */
   public RuntimeTypeAdapterFactory<T> registerSubtype(Class<? extends T> type, String label) {
     if (type == null || label == null) {
       throw new NullPointerException();

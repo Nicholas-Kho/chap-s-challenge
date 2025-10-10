@@ -26,6 +26,7 @@ import nz.ac.wgtn.swen225.lc.renderer.Observer;
  * starts from the `replay` directory, so only the replay identifier needs to be inputted to be
  * retrieved.
  *
+ * @param <T> the type parameter
  * @author Nick Kho 300664178
  */
 public class Recorder<T extends Move> {
@@ -47,6 +48,9 @@ public class Recorder<T extends Move> {
    *
    * <p>The recorder object must be initialized with an identifier for the replay and a reference to
    * the timer.
+   *
+   * @param serializer the serializer
+   * @param listType the list type
    */
   public Recorder(SerializationStrategy serializer, Type listType) {
     this.identifier = generateIdentifier();
@@ -56,20 +60,32 @@ public class Recorder<T extends Move> {
     this.timer = new Timer(tickDelay, a -> tick());
   }
 
+  /** Calls the observer when the timer has ticked. */
   public void tick() {
     currentTick++;
     onUpdate.update(currentTick);
   }
 
+  /**
+   * Start the timer. Takes in an observer that takes in an integer. The observer will be updated
+   * whenever the timer has ticked.
+   *
+   * @param onUpdate the on update
+   */
   public void start(Observer<Integer> onUpdate) {
     this.onUpdate = onUpdate;
     timer.start();
   }
 
+  /** Stop the Swing Recorder timer. */
   public void stop() {
     timer.stop();
   }
 
+  /**
+   * Increment the recorder speed timer. Uses the speedValues list to pick a new speed. If the speed
+   * index exceeds the speedValues list, it will not change.
+   */
   public void updateTimerSpeed() {
     double multiplier = speedValues.get(speedValueIndex);
     int newDelay = (int) Math.max(1, tickDelay / multiplier);
@@ -77,6 +93,7 @@ public class Recorder<T extends Move> {
     timer.setInitialDelay(newDelay);
   }
 
+  /** Increase the speed of the recorder timer. */
   public void speedUp() {
     if (speedValueIndex < speedValues.size() - 1) {
       speedValueIndex++;
@@ -84,6 +101,7 @@ public class Recorder<T extends Move> {
     }
   }
 
+  /** Decrease the speed of the Recorder timer. */
   public void speedDown() {
     if (speedValueIndex > 0) {
       speedValueIndex--;
@@ -91,14 +109,29 @@ public class Recorder<T extends Move> {
     }
   }
 
+  /**
+   * Fetch the Swing Recorder timer.
+   *
+   * @return timer
+   */
   public Timer timer() {
     return timer;
   }
 
+  /**
+   * Retrieve the list of speed values.
+   *
+   * @return speed values
+   */
   public List<Double> getSpeedValues() {
     return speedValues;
   }
 
+  /**
+   * Get the current speed index.
+   *
+   * @return speed index
+   */
   public Integer getSpeedIndex() {
     return speedValueIndex;
   }
@@ -143,6 +176,9 @@ public class Recorder<T extends Move> {
    * Records the state of the maze along with a tick timestamp into the replay.
    *
    * <p>To be called from the App module whenever a move is made to be saved under the replay.
+   *
+   * @param tick the tick
+   * @param move the move
    */
   public void recordMove(int tick, T move) {
     moveHistory.add(move);
@@ -152,17 +188,17 @@ public class Recorder<T extends Move> {
   /**
    * Given a tick, fetch the corresponding move.
    *
-   * @param tick
-   * @return
+   * @param tick the tick
+   * @return t
    */
   public T fetchMove(int tick) {
     return moveMap.get(tick);
   }
 
   /**
-   * Getter for the recorder's identifier
+   * Getter for the recorder's identifier.
    *
-   * @return
+   * @return int
    */
   public int identifier() {
     return identifier;
@@ -200,7 +236,7 @@ public class Recorder<T extends Move> {
    * <p>To be called from the App module to load a past replay into the recorder. Looks under the
    * `replay` directory for the path name.
    *
-   * @param path
+   * @param path the path
    */
   public void readJsonHistory(String path) {
     moveHistory.clear();
