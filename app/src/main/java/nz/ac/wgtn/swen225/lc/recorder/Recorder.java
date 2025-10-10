@@ -35,12 +35,12 @@ public class Recorder<T extends Move> {
   private final HashMap<Integer, T> moveMap = new HashMap<Integer, T>();
   private final int identifier;
   private Timer timer;
-  private final int tickDelay = 150;
+  private final int tickDelay = 130;
   private int currentTick;
   private final SerializationStrategy serializer;
   private final Type listType;
   private Observer<Integer> onUpdate;
-  private final List<Double> speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66);
+  private final List<Double> speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66, 2.0);
   private int speedValueIndex = 1;
 
   /**
