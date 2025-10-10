@@ -198,4 +198,27 @@ public class GameModel {
   private Point step(Chap chap, Tile nextTile, Point nextPos) {
     return nextTile.isWalkable() ? nextPos : chap.position();
   }
+
+  /**
+   * Checks if Chap has collided with a Spider or stepped on a LavaTile.
+   *
+   * @param state the current game state
+   * @return true if Chap is on a LavaTile or a Spider's position, false otherwise
+   */
+  public boolean chapCollided(GameState state) {
+    Chap chap = state.getChap();
+    Point chapPos = chap.position();
+
+    // Check Spider collision
+    boolean hitSpider =
+        state.actors().stream()
+            .filter(a -> a instanceof Spider)
+            .anyMatch(s -> ((Spider) s).position().equals(chapPos));
+
+    // Check LavaTile collision
+    Tile chapTile = state.maze().tile(chapPos);
+    boolean onLava = chapTile instanceof LavaTile;
+
+    return hitSpider || onLava;
+  }
 }
