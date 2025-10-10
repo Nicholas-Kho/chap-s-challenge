@@ -18,6 +18,11 @@ import java.lang.reflect.Type;
 public class GsonSerializationStrategy implements SerializationStrategy {
   private final Gson gson;
 
+  /**
+   * Instantiates a new Gson serialization strategy.
+   *
+   * @param typeAdapterFactories the type adapter factories
+   */
   public GsonSerializationStrategy(Object... typeAdapterFactories) {
     GsonBuilder builder = new GsonBuilder();
     if (typeAdapterFactories != null) {
@@ -28,6 +33,11 @@ public class GsonSerializationStrategy implements SerializationStrategy {
     this.gson = builder.create();
   }
 
+  /**
+   * Instantiates a new Gson serialization strategy.
+   *
+   * @param gson the gson
+   */
   public GsonSerializationStrategy(Gson gson) {
     this.gson = gson;
   }

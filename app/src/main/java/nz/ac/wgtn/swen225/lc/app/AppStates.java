@@ -335,10 +335,23 @@ public enum AppStates {
 
         List<ButtonInfo> bInfo =
             List.of(
-                new ButtonInfo("PREV", state::playPrevFrame),
-                new ButtonInfo("NEXT", state::playNextFrame),
-                new ButtonInfo("AUTO", () -> {}),
-                new ButtonInfo("STOP", () -> {}));
+                new ButtonInfo(
+                    "PREV",
+                    () -> {
+                      state.stopAuto();
+                      state.playPrevFrame();
+                    }),
+                new ButtonInfo(
+                    "NEXT",
+                    () -> {
+                      state.stopAuto();
+                      state.playNextFrame();
+                    }),
+                new ButtonInfo("START", state::startAuto),
+                new ButtonInfo("STOP", state::stopAuto),
+                new ButtonInfo("REVERSE", state::startAutoReverse),
+                new ButtonInfo("SPEED UP", state::increaseSpeed),
+                new ButtonInfo("SLOW DOWN", state::decreaseSpeed));
 
         AtomicInteger bY = new AtomicInteger(y);
         List<AppButton> buttons =
@@ -354,7 +367,14 @@ public enum AppStates {
         // Return button at bottom-left with consistent padding
         final int returnPadX = 30;
         final int returnPadY = 40;
-        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+
+        Runnable r =
+            () -> {
+              state.stopAuto();
+              m.toMenu();
+            };
+
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, r);
         bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         KeyStrokes keys =

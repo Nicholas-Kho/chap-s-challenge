@@ -39,7 +39,7 @@ public class ReplayState {
             .registerSubtype(ExitTile.class, "ExitTile");
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
-    recorder = new Recorder<>(1, new TimerMock(), serializer, moveListType);
+    recorder = new Recorder<>(serializer, moveListType);
 
     // Load replay data
     File replayFile = new File(replayFilePath);
@@ -116,5 +116,27 @@ public class ReplayState {
 
   public int currentTick() {
     return currentTick;
+  }
+
+  public void startAuto() {
+    recorder.stop();
+    recorder.start((a) -> playNextFrame());
+  }
+
+  public void stopAuto() {
+    recorder.stop();
+  }
+
+  public void startAutoReverse() {
+    recorder.stop();
+    recorder.start((a) -> playPrevFrame());
+  }
+
+  public void increaseSpeed() {
+    recorder.speedUp();
+  }
+
+  public void decreaseSpeed() {
+    recorder.speedDown();
   }
 }
