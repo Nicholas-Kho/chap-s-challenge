@@ -24,8 +24,6 @@ public class ReplayState {
   public ReplayState(final AppStateManager manager, final String replayFilePath) {
     this.manager = manager;
 
-    controller = new AppController("level1");
-
     // Initialize recorder with type adapters
     RuntimeTypeAdapterFactory<Tile> tileAdapter =
         RuntimeTypeAdapterFactory.of(Tile.class, "type")
@@ -46,6 +44,8 @@ public class ReplayState {
     recorder.readJsonHistory(replayFile.getName());
 
     panel = new RendererPanel(controller.state());
+
+    controller = new AppController(recorder.getLevel());
 
     tickLabel = new JLabel("Tick: 0");
     tickLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(40));
