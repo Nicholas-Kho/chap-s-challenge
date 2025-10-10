@@ -48,7 +48,7 @@ public class GameplayState {
     panel = new RendererPanel(controller.state());
 
     // Timer label
-    timerLabel = new JLabel("60s");
+    timerLabel = new JLabel("120s");
     timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));
     timerLabel.setForeground(Color.WHITE);
     timerLabel.setBounds(20, 0, 200, 50);
@@ -75,7 +75,7 @@ public class GameplayState {
     // Timer
     timer =
         new AppTimer(
-            60,
+            120,
             e -> timerLabel.setText(((AppTimer) e.getSource()).remaining() + "s"),
             manager::toGameOver);
   }
@@ -171,7 +171,7 @@ public class GameplayState {
             .orElse(0);
     treasuresLeftLabel.setText("Left: " + (treasuresAmount - controller.state().treasures()));
 
-    checkLevelCompletion();
+    checkLevelState();
   }
 
   public void record(Direction dir) {
@@ -179,14 +179,22 @@ public class GameplayState {
     recorder.recordMove(id, new Move<>(id, new ChapData(controller.state().getChap(), id, dir)));
   }
 
-  private void checkLevelCompletion() {
-    List<List<Tile>> grid = controller.state().maze().tiles();
-    Chap chap = controller.state().getChap();
+  private void checkLevelState() {
+    GameState state = controller.state();
+    List<List<Tile>> grid = state.maze().tiles();
+    Chap chap = state.getChap();
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
     if (chapTile instanceof ExitTile) {
       recorder.writeCurrentMoveHistory();
       manager.toVictory();
+      return;
+    }
+
+    // Check for spider or lava collision
+    if (controller.model().chapCollided(state)) {
+      recorder.writeCurrentMoveHistory();
+      manager.toGameOver();
     }
   }
 
