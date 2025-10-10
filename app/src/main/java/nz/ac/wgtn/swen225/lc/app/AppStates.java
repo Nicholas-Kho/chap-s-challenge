@@ -367,7 +367,14 @@ public enum AppStates {
         // Return button at bottom-left with consistent padding
         final int returnPadX = 30;
         final int returnPadY = 40;
-        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, m::toMenu);
+
+        Runnable r =
+            () -> {
+              state.stopAuto();
+              m.toMenu();
+            };
+
+        AppButton bReturn = new AppButton("Return", bF, bC, bHovC, 0, 0, r);
         bReturn.setLocation(returnPadX, h - returnPadY - bReturn.getHeight());
 
         KeyStrokes keys =
