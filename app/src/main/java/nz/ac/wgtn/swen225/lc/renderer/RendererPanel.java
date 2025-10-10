@@ -43,6 +43,8 @@ public class RendererPanel extends JPanel {
   /** Whether Chap is currently standing on an info tile (prevents message flicker). */
   private boolean onInfoTile = false;
 
+  private int chapFrame = 1;
+
   /**
    * Constructs a new {@code RendererPanel} for a given {@link GameState}
    *
@@ -149,7 +151,7 @@ public class RendererPanel extends JPanel {
                 // Draw chap if he occupies this tile
                 Chap currentChap = state.getChap();
                 if (currentChap.position().x == col && currentChap.position().y == row) {
-                  ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection());
+                  ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection(), chapFrame);
                   g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
 
@@ -186,6 +188,14 @@ public class RendererPanel extends JPanel {
    */
   public void refresh(GameState newState) {
     soundEventDetector.detect(this.state, newState);
+
+    Point oldPos = (state != null) ? state.getChap().position() : null;
+    Point newPos = newState.getChap().position();
+
+    if (oldPos != null && !oldPos.equals(newPos)) {
+      chapFrame = (chapFrame == 1) ? 2 : 1;
+    }
+
     this.state = newState;
     renderTiles();
     updateInfoMessage();

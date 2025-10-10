@@ -39,7 +39,7 @@ public class ReplayState {
             .registerSubtype(ExitTile.class, "ExitTile");
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
-    recorder = new Recorder<>(serializer, moveListType);
+    recorder = new Recorder<>(serializer, moveListType, manager.level());
 
     // Load replay data
     File replayFile = new File(replayFilePath);

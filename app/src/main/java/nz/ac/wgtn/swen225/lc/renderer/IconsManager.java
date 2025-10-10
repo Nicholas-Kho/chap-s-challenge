@@ -54,8 +54,12 @@ public class IconsManager {
    * @return an {@link ImageIcon} representing Chap in the specified direction
    * @throws IllegalArgumnentException if {@code dir} is null or the corresponding icon is missing
    */
-  public static ImageIcon getChapIcon(Direction dir) {
-    return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + ".png");
+  public static ImageIcon getChapIcon(Direction dir, int frame) {
+    return loadIcon("renderer/icons/chap_" + dir.name().toLowerCase() + "_" + frame + ".png");
+  }
+
+  public ImageIcon getChapIcon(Direction dir) {
+    return getChapIcon(dir, 1);
   }
 
   /**
@@ -89,6 +93,7 @@ public class IconsManager {
       case ExitLockTile _ -> loadIcon("renderer/icons/exit_lock.png");
       case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
+      case TeleportTile _ -> loadIcon("renderer/icons/teleport.png");
       case LockedDoorTile l ->
           loadIcon("renderer/icons/doorlock_" + l.key().name().toLowerCase() + ".png");
     };

@@ -32,6 +32,21 @@ public class GameModel {
     this.instant = instant;
   }
 
+  /** Finds the other teleport tile with the same id as the one Chap stepped on. */
+  private Point findOtherTeleport(Maze maze, TeleportTile current, Point currentPos) {
+    for (int y = 0; y < maze.tiles().size(); y++) {
+      for (int x = 0; x < maze.tiles().get(y).size(); x++) {
+        Tile t = maze.tiles().get(y).get(x);
+        if (t instanceof TeleportTile other
+            && other.id() == current.id()
+            && !(x == currentPos.x && y == currentPos.y)) {
+          return new Point(x, y);
+        }
+      }
+    }
+    return null; // No pair found
+  }
+
   /**
    * Computes the next state of the game based on the current state and whether a tick has occurred.
    *
@@ -59,7 +74,11 @@ public class GameModel {
      */
     List<Actor> movedActors;
     movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
-    if (!tick) instantDir = dir;
+    if (!tick) {
+      instantDir = dir;
+    } else {
+      dir = Direction.NONE;
+    }
 
     return new GameState(
         chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());
@@ -82,6 +101,35 @@ public class GameModel {
     Point nextPos =
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
     Tile nextTile = nextTile(maze, nextPos, chap.position());
+
+    if (nextTile instanceof TeleportTile teleport) {
+      Point teleportTarget = findOtherTeleport(maze, teleport, nextPos);
+      if (teleportTarget != null) {
+        // Move one tile in the same direction after teleport
+        Point exitPos =
+            new Point(teleportTarget.x + dir.getPos().x, teleportTarget.y + dir.getPos().y);
+
+        // Prevent out-of-bounds teleporting
+        if (exitPos.y >= 0
+            && exitPos.y < maze.tiles().size()
+            && exitPos.x >= 0
+            && exitPos.x < maze.tiles().get(exitPos.y).size()) {
+          Tile exitTile = maze.tile(exitPos);
+          if (exitTile.isWalkable()) {
+            nextPos = exitPos;
+            nextTile = exitTile;
+          } else {
+            // If the exit tile is blocked, stay on the teleport destination
+            nextPos = teleportTarget;
+            nextTile = maze.tile(teleportTarget);
+          }
+        } else {
+          // If exiting would go outside maze bounds, stay on the teleport destination
+          nextPos = teleportTarget;
+          nextTile = maze.tile(teleportTarget);
+        }
+      }
+    }
 
     TileEffect effect = nextTile.stepOn(keys, treasures);
     treasures += effect.treasuresIncrement();
@@ -149,5 +197,28 @@ public class GameModel {
 
   private Point step(Chap chap, Tile nextTile, Point nextPos) {
     return nextTile.isWalkable() ? nextPos : chap.position();
+  }
+
+  /**
+   * Checks if Chap has collided with a Spider or stepped on a LavaTile.
+   *
+   * @param state the current game state
+   * @return true if Chap is on a LavaTile or a Spider's position, false otherwise
+   */
+  public boolean chapCollided(GameState state) {
+    Chap chap = state.getChap();
+    Point chapPos = chap.position();
+
+    // Check Spider collision
+    boolean hitSpider =
+        state.actors().stream()
+            .filter(a -> a instanceof Spider)
+            .anyMatch(s -> ((Spider) s).position().equals(chapPos));
+
+    // Check LavaTile collision
+    Tile chapTile = state.maze().tile(chapPos);
+    boolean onLava = chapTile instanceof LavaTile;
+
+    return hitSpider || onLava;
   }
 }

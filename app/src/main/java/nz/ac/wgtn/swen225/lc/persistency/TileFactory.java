@@ -16,6 +16,10 @@ public class TileFactory {
     tileMap.put("X", ExitTile::new);
     tileMap.put("L", ExitLockTile::new);
     tileMap.put("I", () -> new InfoTile("Info"));
+    tileMap.put("~", LavaTile::new);
+
+    tileMap.put("A", () -> new TeleportTile(1));
+    tileMap.put("C", () -> new TeleportTile(2));
 
     // Keys
     tileMap.put("1", () -> new KeyTile(Keys.RED));
