@@ -1,0 +1,277 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > RuntimeTypeAdapterFactory</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.recorder</a>
+</div>
+
+<h1>Coverage Summary for Class: RuntimeTypeAdapterFactory (nz.ac.wgtn.swen225.lc.recorder)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RuntimeTypeAdapterFactory</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/24)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RuntimeTypeAdapterFactory$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.recorder;
+&nbsp;
+&nbsp;import com.google.gson.Gson;
+&nbsp;import com.google.gson.JsonElement;
+&nbsp;import com.google.gson.JsonObject;
+&nbsp;import com.google.gson.JsonParseException;
+&nbsp;import com.google.gson.TypeAdapter;
+&nbsp;import com.google.gson.TypeAdapterFactory;
+&nbsp;import com.google.gson.reflect.TypeToken;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.LinkedHashMap;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;/**
+&nbsp; * A factory for handling polymorphic types in Gson by injecting a &quot;type&quot; field into the JSON that
+&nbsp; * stores the concrete subtype name.
+&nbsp; *
+&nbsp; * &lt;p&gt;Example: RuntimeTypeAdapterFactory.of(Tile.class, &quot;type&quot;) .registerSubtype(FloorTile.class,
+&nbsp; * &quot;FloorTile&quot;) .registerSubtype(WallTile.class, &quot;WallTile&quot;);
+&nbsp; *
+&nbsp; * &lt;p&gt;Source:
+&nbsp; * https://github.com/google/gson/blob/master/extras/src/main/java/com/google/gson/typeadapters/RuntimeTypeAdapterFactory.java
+&nbsp; *
+&nbsp; * @param &lt;T&gt; the type parameter
+&nbsp; * @author Nick Kho 300664178
+&nbsp; */
+&nbsp;public final class RuntimeTypeAdapterFactory&lt;T&gt; implements TypeAdapterFactory {
+&nbsp;  private final Class&lt;?&gt; baseType;
+&nbsp;  private final String typeFieldName;
+<b class="nc">&nbsp;  private final Map&lt;String, Class&lt;?&gt;&gt; labelToSubtype = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;  private final Map&lt;Class&lt;?&gt;, String&gt; subtypeToLabel = new LinkedHashMap&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;  private RuntimeTypeAdapterFactory(Class&lt;?&gt; baseType, String typeFieldName) {</b>
+<b class="nc">&nbsp;    if (typeFieldName == null || baseType == null) {</b>
+<b class="nc">&nbsp;      throw new NullPointerException();</b>
+&nbsp;    }
+<b class="nc">&nbsp;    this.baseType = baseType;</b>
+<b class="nc">&nbsp;    this.typeFieldName = typeFieldName;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Of runtime type adapter factory.
+&nbsp;   *
+&nbsp;   * @param &lt;T&gt; the type parameter
+&nbsp;   * @param baseType the base type
+&nbsp;   * @param typeFieldName the type field name
+&nbsp;   * @return the runtime type adapter factory
+&nbsp;   */
+&nbsp;  public static &lt;T&gt; RuntimeTypeAdapterFactory&lt;T&gt; of(Class&lt;T&gt; baseType, String typeFieldName) {
+<b class="nc">&nbsp;    return new RuntimeTypeAdapterFactory&lt;&gt;(baseType, typeFieldName);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Register subtype runtime type adapter factory.
+&nbsp;   *
+&nbsp;   * @param type the type
+&nbsp;   * @param label the label
+&nbsp;   * @return the runtime type adapter factory
+&nbsp;   */
+&nbsp;  public RuntimeTypeAdapterFactory&lt;T&gt; registerSubtype(Class&lt;? extends T&gt; type, String label) {
+<b class="nc">&nbsp;    if (type == null || label == null) {</b>
+<b class="nc">&nbsp;      throw new NullPointerException();</b>
+&nbsp;    }
+<b class="nc">&nbsp;    if (subtypeToLabel.containsKey(type) || labelToSubtype.containsKey(label)) {</b>
+<b class="nc">&nbsp;      throw new IllegalArgumentException(&quot;types and labels must be unique&quot;);</b>
+&nbsp;    }
+<b class="nc">&nbsp;    labelToSubtype.put(label, type);</b>
+<b class="nc">&nbsp;    subtypeToLabel.put(type, label);</b>
+<b class="nc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  @Override
+&nbsp;  @SuppressWarnings(&quot;unchecked&quot;)
+&nbsp;  public &lt;R&gt; TypeAdapter&lt;R&gt; create(Gson gson, TypeToken&lt;R&gt; type) {
+<b class="nc">&nbsp;    if (!baseType.isAssignableFrom(type.getRawType())) {</b>
+<b class="nc">&nbsp;      return null;</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    final Map&lt;String, TypeAdapter&lt;?&gt;&gt; labelToDelegate = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;    final Map&lt;Class&lt;?&gt;, TypeAdapter&lt;?&gt;&gt; subtypeToDelegate = new LinkedHashMap&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;    for (Map.Entry&lt;String, Class&lt;?&gt;&gt; entry : labelToSubtype.entrySet()) {</b>
+<b class="nc">&nbsp;      TypeAdapter&lt;?&gt; delegate = gson.getDelegateAdapter(this, TypeToken.get(entry.getValue()));</b>
+<b class="nc">&nbsp;      labelToDelegate.put(entry.getKey(), delegate);</b>
+<b class="nc">&nbsp;      subtypeToDelegate.put(entry.getValue(), delegate);</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    return new TypeAdapter&lt;R&gt;() {</b>
+&nbsp;      @Override
+&nbsp;      public void write(com.google.gson.stream.JsonWriter out, R value) throws IOException {
+<b class="nc">&nbsp;        Class&lt;?&gt; srcType = value.getClass();</b>
+<b class="nc">&nbsp;        String label = subtypeToLabel.get(srcType);</b>
+<b class="nc">&nbsp;        if (label == null) {</b>
+<b class="nc">&nbsp;          throw new JsonParseException(&quot;Unknown type: &quot; + srcType.getName());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        TypeAdapter&lt;R&gt; delegate = (TypeAdapter&lt;R&gt;) subtypeToDelegate.get(srcType);</b>
+<b class="nc">&nbsp;        JsonObject jsonObject = delegate.toJsonTree(value).getAsJsonObject();</b>
+<b class="nc">&nbsp;        jsonObject.addProperty(typeFieldName, label);</b>
+<b class="nc">&nbsp;        gson.toJson(jsonObject, out);</b>
+&nbsp;      }
+&nbsp;
+&nbsp;      @Override
+&nbsp;      public R read(com.google.gson.stream.JsonReader in) throws IOException {
+<b class="nc">&nbsp;        JsonObject jsonObject = gson.fromJson(in, JsonObject.class);</b>
+<b class="nc">&nbsp;        JsonElement labelJson = jsonObject.remove(typeFieldName);</b>
+<b class="nc">&nbsp;        if (labelJson == null) {</b>
+<b class="nc">&nbsp;          throw new JsonParseException(&quot;Missing type field &#39;&quot; + typeFieldName + &quot;&#39;&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        String label = labelJson.getAsString();</b>
+&nbsp;        @SuppressWarnings(&quot;unchecked&quot;)
+<b class="nc">&nbsp;        TypeAdapter&lt;R&gt; delegate = (TypeAdapter&lt;R&gt;) labelToDelegate.get(label);</b>
+<b class="nc">&nbsp;        if (delegate == null) {</b>
+<b class="nc">&nbsp;          throw new JsonParseException(&quot;Unknown label: &quot; + label);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return delegate.fromJsonTree(jsonObject);</b>
+&nbsp;      }
+&nbsp;    };
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

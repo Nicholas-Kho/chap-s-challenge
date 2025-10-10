@@ -1,0 +1,289 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > SoundEventDetector</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.renderer</a>
+</div>
+
+<h1>Coverage Summary for Class: SoundEventDetector (nz.ac.wgtn.swen225.lc.renderer)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">SoundEventDetector</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/68)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/65)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SoundEventDetector$DoorUnlockListener</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/68)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/65)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.renderer;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import javax.swing.ImageIcon;
+&nbsp;import nz.ac.wgtn.swen225.lc.domain.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Detects sound-related event between two {@link GameState} instances.
+&nbsp; *
+&nbsp; * &lt;p&gt;This class compares the old and new states to determine when to play sound effects - such as
+&nbsp; * collecting treasures, unlocking doors, or moving Chap.
+&nbsp; *
+&nbsp; * &lt;p&gt;It delegates sound playback to {@link SoundManager}.
+&nbsp; *
+&nbsp; * @author Laurie Rolfe
+&nbsp; */
+&nbsp;public class SoundEventDetector {
+&nbsp;
+&nbsp;  @FunctionalInterface
+&nbsp;  public interface DoorUnlockListener {
+&nbsp;    void onDoorUnlocked(int row, int col, ImageIcon fromIcon, ImageIcon toIcon);
+&nbsp;  }
+&nbsp;
+&nbsp;  private final DoorUnlockListener listener;
+&nbsp;
+&nbsp;  /** Tracks whether the exit sound has already been played to avoid repeats. */
+<b class="nc">&nbsp;  private boolean exitSoundPlayed = false;</b>
+&nbsp;
+&nbsp;  /** Prevents spider repetition. */
+<b class="nc">&nbsp;  private boolean spiderSoundPlayed = false;</b>
+&nbsp;
+&nbsp;  /** Prevents lava sound repetition. */
+<b class="nc">&nbsp;  private boolean lavaSoundPlayed = false;</b>
+&nbsp;
+&nbsp;  /** Prevents teleport sound detection. */
+<b class="nc">&nbsp;  private boolean teleportSoundPlayed = false;</b>
+&nbsp;
+&nbsp;  /** Constructs a detector with no listener (for basic sound events). */
+&nbsp;  public SoundEventDetector() {
+<b class="nc">&nbsp;    this(null);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Constructs a detector with a custom listener for door unlock events
+&nbsp;   *
+&nbsp;   * @param listener A callback listener for door unlock animation.
+&nbsp;   */
+<b class="nc">&nbsp;  public SoundEventDetector(DoorUnlockListener listener) {</b>
+<b class="nc">&nbsp;    this.listener = listener;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Compares the old and new game states to detect triggered sound events.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;Handles movement sounds, item pickups, and tile-based state changes.
+&nbsp;   *
+&nbsp;   * @param oldState The previous game state.
+&nbsp;   * @param newState The updated game state.
+&nbsp;   */
+&nbsp;  public void detect(GameState oldState, GameState newState) {
+<b class="nc">&nbsp;    if (oldState == null || newState == null) return;</b>
+&nbsp;
+<b class="nc">&nbsp;    Chap oldChap = oldState.getChap();</b>
+<b class="nc">&nbsp;    Chap newChap = newState.getChap();</b>
+&nbsp;
+&nbsp;    // Movement sound
+<b class="nc">&nbsp;    if (!oldChap.position().equals(newChap.position())) {</b>
+<b class="nc">&nbsp;      SoundManager.play(&quot;move.wav&quot;);</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    List&lt;List&lt;Tile&gt;&gt; oldGrid = oldState.maze().tiles();</b>
+<b class="nc">&nbsp;    List&lt;List&lt;Tile&gt;&gt; newGrid = newState.maze().tiles();</b>
+&nbsp;
+<b class="nc">&nbsp;    int rows = newGrid.size();</b>
+<b class="nc">&nbsp;    int cols = newGrid.get(0).size();</b>
+&nbsp;
+<b class="nc">&nbsp;    for (int r = 0; r &lt; rows; r++) {</b>
+<b class="nc">&nbsp;      for (int c = 0; c &lt; cols; c++) {</b>
+<b class="nc">&nbsp;        Tile oldTile = oldGrid.get(r).get(c);</b>
+<b class="nc">&nbsp;        Tile newTile = newGrid.get(r).get(c);</b>
+&nbsp;
+&nbsp;        // Treasure collected
+<b class="nc">&nbsp;        if (newTile instanceof TreasureTile newTreasure</b>
+<b class="nc">&nbsp;            &amp;&amp; newTreasure.collected()</b>
+<b class="nc">&nbsp;            &amp;&amp; !(oldTile instanceof TreasureTile oldTreasure &amp;&amp; oldTreasure.collected())) {</b>
+<b class="nc">&nbsp;          SoundManager.play(&quot;treasure_collect.wav&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Key picked up
+<b class="nc">&nbsp;        if (newTile instanceof KeyTile newKey</b>
+<b class="nc">&nbsp;            &amp;&amp; newKey.collected()</b>
+<b class="nc">&nbsp;            &amp;&amp; !(oldTile instanceof KeyTile oldKey &amp;&amp; oldKey.collected())) {</b>
+<b class="nc">&nbsp;          SoundManager.play(&quot;key_pickup.wav&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Door unlocked
+<b class="nc">&nbsp;        if (newTile instanceof LockedDoorTile newDoor</b>
+<b class="nc">&nbsp;            &amp;&amp; !newDoor.locked()</b>
+<b class="nc">&nbsp;            &amp;&amp; oldTile instanceof LockedDoorTile oldDoor</b>
+<b class="nc">&nbsp;            &amp;&amp; oldDoor.locked()) {</b>
+<b class="nc">&nbsp;          SoundManager.play(&quot;door_unlock.wav&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;          if (listener != null) {</b>
+<b class="nc">&nbsp;            ImageIcon fromIcon = IconsManager.getIcon(oldTile);</b>
+<b class="nc">&nbsp;            ImageIcon toIcon = IconsManager.getIcon(newTile);</b>
+<b class="nc">&nbsp;            listener.onDoorUnlocked(r, c, fromIcon, toIcon);</b>
+&nbsp;          }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Exit lock opened
+<b class="nc">&nbsp;        if (newTile instanceof ExitLockTile newExit</b>
+<b class="nc">&nbsp;            &amp;&amp; newExit.open()</b>
+<b class="nc">&nbsp;            &amp;&amp; oldTile instanceof ExitLockTile oldExit</b>
+<b class="nc">&nbsp;            &amp;&amp; !oldExit.open()) {</b>
+<b class="nc">&nbsp;          SoundManager.play(&quot;exit_unlock.wav&quot;);</b>
+&nbsp;        }
+&nbsp;      }
+&nbsp;    }
+&nbsp;
+&nbsp;    // Spider sound (play once)
+<b class="nc">&nbsp;    boolean onSpider =</b>
+<b class="nc">&nbsp;        newState.actors().stream()</b>
+<b class="nc">&nbsp;            .anyMatch(</b>
+<b class="nc">&nbsp;                a -&gt; a instanceof Spider &amp;&amp; ((Spider) a).position().equals(newChap.position()));</b>
+<b class="nc">&nbsp;    if (onSpider &amp;&amp; !spiderSoundPlayed) {</b>
+<b class="nc">&nbsp;      SoundManager.play(&quot;spider.wav&quot;);</b>
+<b class="nc">&nbsp;      spiderSoundPlayed = true;</b>
+<b class="nc">&nbsp;    } else if (!onSpider) {</b>
+<b class="nc">&nbsp;      spiderSoundPlayed = false;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Play exit sound when Chap reaches an exit tile (once)
+<b class="nc">&nbsp;    Tile chapTile = newGrid.get(newChap.position().y).get(newChap.position().x);</b>
+<b class="nc">&nbsp;    if (chapTile instanceof ExitTile &amp;&amp; !exitSoundPlayed) {</b>
+<b class="nc">&nbsp;      SoundManager.play(&quot;exit_reached.wav&quot;);</b>
+<b class="nc">&nbsp;      exitSoundPlayed = true;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Lava sound (play once)
+<b class="nc">&nbsp;    if (chapTile instanceof LavaTile &amp;&amp; !lavaSoundPlayed) {</b>
+<b class="nc">&nbsp;      SoundManager.play(&quot;lava.wav&quot;);</b>
+<b class="nc">&nbsp;      lavaSoundPlayed = true;</b>
+<b class="nc">&nbsp;    } else if (!(chapTile instanceof LavaTile)) {</b>
+<b class="nc">&nbsp;      lavaSoundPlayed = false;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Teleport sound (play once)
+<b class="nc">&nbsp;    if (chapTile instanceof TeleportTile &amp;&amp; !teleportSoundPlayed) {</b>
+<b class="nc">&nbsp;      SoundManager.play(&quot;teleport.wav&quot;);</b>
+<b class="nc">&nbsp;      teleportSoundPlayed = true;</b>
+<b class="nc">&nbsp;    } else if (!(chapTile instanceof TeleportTile)) {</b>
+<b class="nc">&nbsp;      teleportSoundPlayed = false;</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

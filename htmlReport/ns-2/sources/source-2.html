@@ -1,0 +1,170 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > Direction</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.domain</a>
+</div>
+
+<h1>Coverage Summary for Class: Direction (nz.ac.wgtn.swen225.lc.domain)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Direction</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (4/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    58.8%
+  </span>
+  <span class="absValue">
+    (10/17)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.domain;
+&nbsp;
+&nbsp;import java.awt.Point;
+&nbsp;
+&nbsp;/**
+&nbsp; * Represents the four cardinal directions and a NONE direction. Each direction is associated with a
+&nbsp; * Point that indicates the change in coordinates.
+&nbsp; */
+<b class="fc">&nbsp;public enum Direction {</b>
+<b class="fc">&nbsp;  UP(new Point(0, -1)),</b>
+<b class="fc">&nbsp;  DOWN(new Point(0, 1)),</b>
+<b class="fc">&nbsp;  LEFT(new Point(-1, 0)),</b>
+<b class="fc">&nbsp;  RIGHT(new Point(1, 0)),</b>
+<b class="fc">&nbsp;  NONE(new Point(0, 0));</b>
+&nbsp;
+&nbsp;  /** The Point associated with the direction. */
+&nbsp;  private final Point p;
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Constructs a Direction with the specified Point.
+&nbsp;   *
+&nbsp;   * @param p the Point representing the direction
+&nbsp;   */
+<b class="fc">&nbsp;  Direction(Point p) {</b>
+<b class="fc">&nbsp;    this.p = p;</b>
+<b class="fc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Returns the Point associated with this direction.
+&nbsp;   *
+&nbsp;   * @return a new Point representing the direction
+&nbsp;   */
+&nbsp;  public Point getPos() {
+<b class="fc">&nbsp;    return new Point(p);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Converts a string representation to a Direction enum.
+&nbsp;   *
+&nbsp;   * @param directionStr the direction as a string (&quot;UP&quot;, &quot;DOWN&quot;, &quot;LEFT&quot;, &quot;RIGHT&quot;, &quot;NONE&quot;)
+&nbsp;   * @return the corresponding Direction enum value
+&nbsp;   * @throws IllegalArgumentException if the string doesn&#39;t match any direction
+&nbsp;   */
+&nbsp;  public static Direction fromString(String directionStr) {
+<b class="nc">&nbsp;    return switch (directionStr.toUpperCase()) {</b>
+<b class="nc">&nbsp;      case &quot;UP&quot; -&gt; UP;</b>
+<b class="nc">&nbsp;      case &quot;DOWN&quot; -&gt; DOWN;</b>
+<b class="nc">&nbsp;      case &quot;LEFT&quot; -&gt; LEFT;</b>
+<b class="nc">&nbsp;      case &quot;RIGHT&quot; -&gt; RIGHT;</b>
+<b class="nc">&nbsp;      case &quot;NONE&quot; -&gt; NONE;</b>
+<b class="nc">&nbsp;      default -&gt; throw new IllegalArgumentException(&quot;Unknown direction: &quot; + directionStr);</b>
+&nbsp;    };
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

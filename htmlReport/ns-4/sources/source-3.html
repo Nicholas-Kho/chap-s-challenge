@@ -1,0 +1,460 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > Recorder</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.recorder</a>
+</div>
+
+<h1>Coverage Summary for Class: Recorder (nz.ac.wgtn.swen225.lc.recorder)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Recorder</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/80)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Recorder$ReplayData</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/21)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/85)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.recorder;
+&nbsp;
+&nbsp;import com.google.gson.reflect.TypeToken;
+&nbsp;import java.io.*;
+&nbsp;import java.lang.reflect.ParameterizedType;
+&nbsp;import java.lang.reflect.Type;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Scanner;
+&nbsp;import javax.swing.*;
+&nbsp;import nz.ac.wgtn.swen225.lc.renderer.Observer;
+&nbsp;
+&nbsp;/**
+&nbsp; * Recorder class that allows for storing and loading gameStates.
+&nbsp; *
+&nbsp; * &lt;p&gt;Must be initialized with a reference to the timer as well as a unique identifier once
+&nbsp; * completed. This allows for the recorder to control the playback speed of replays. The unique
+&nbsp; * identifier is what the replay will be saved under.
+&nbsp; *
+&nbsp; * &lt;p&gt;Moves are able to stored via recordMove(Maze maze, int tick) with a tick number to timestamp
+&nbsp; * when it was made. Uses a tuple class, Move, to store the Maze with the timestamps.
+&nbsp; *
+&nbsp; * &lt;p&gt;Once the game is complete, the moves are able to be stored via writeCurrentMoveHistory().
+&nbsp; * Replays are saved under the `replay` directory.
+&nbsp; *
+&nbsp; * &lt;p&gt;Moves are able to be retrieved from saved replays via readJsonHistory(String path). The path
+&nbsp; * starts from the `replay` directory, so only the replay identifier needs to be inputted to be
+&nbsp; * retrieved.
+&nbsp; *
+&nbsp; * @param &lt;T&gt; the type parameter
+&nbsp; * @author Nick Kho 300664178
+&nbsp; */
+&nbsp;public class Recorder&lt;T extends Move&gt; {
+&nbsp;
+<b class="nc">&nbsp;  private final List&lt;T&gt; moveHistory = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;  private final HashMap&lt;Integer, T&gt; moveMap = new HashMap&lt;Integer, T&gt;();</b>
+&nbsp;  private final int identifier;
+&nbsp;  private Timer timer;
+<b class="nc">&nbsp;  private final int tickDelay = 130;</b>
+&nbsp;  private int currentTick;
+&nbsp;  private final SerializationStrategy serializer;
+&nbsp;  private final Type listType;
+&nbsp;  private Observer&lt;Integer&gt; onUpdate;
+<b class="nc">&nbsp;  private final List&lt;Double&gt; speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66, 2.0);</b>
+<b class="nc">&nbsp;  private int speedValueIndex = 1;</b>
+&nbsp;  private String level;
+&nbsp;  private final Type moveType;
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Constructor for Recorder
+&nbsp;   *
+&nbsp;   * &lt;p&gt;The recorder object must be initialized with an identifier for the replay and a reference to
+&nbsp;   * the timer.
+&nbsp;   *
+&nbsp;   * @param serializer the serializer
+&nbsp;   * @param listType the list type
+&nbsp;   */
+<b class="nc">&nbsp;  public Recorder(SerializationStrategy serializer, Type listType, String level) {</b>
+<b class="nc">&nbsp;    this.identifier = generateIdentifier();</b>
+<b class="nc">&nbsp;    this.serializer = serializer;</b>
+<b class="nc">&nbsp;    this.listType = listType;</b>
+<b class="nc">&nbsp;    this.currentTick = 0;</b>
+<b class="nc">&nbsp;    this.level = level;</b>
+<b class="nc">&nbsp;    this.timer = new Timer(tickDelay, a -&gt; tick());</b>
+<b class="nc">&nbsp;    this.moveType = ((ParameterizedType) listType).getActualTypeArguments()[0];</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Recorder constructor for loading an existing replay. Used for games halfway completed (saved
+&nbsp;   * and loaded).
+&nbsp;   *
+&nbsp;   * @param serializer
+&nbsp;   * @param listType
+&nbsp;   * @param identifier
+&nbsp;   */
+<b class="nc">&nbsp;  public Recorder(SerializationStrategy serializer, Type listType, int identifier, String level) {</b>
+<b class="nc">&nbsp;    this.identifier = identifier;</b>
+<b class="nc">&nbsp;    readJsonHistory(identifier + &quot;.json&quot;);</b>
+<b class="nc">&nbsp;    this.serializer = serializer;</b>
+<b class="nc">&nbsp;    this.listType = listType;</b>
+<b class="nc">&nbsp;    this.currentTick = 0;</b>
+<b class="nc">&nbsp;    this.level = level;</b>
+<b class="nc">&nbsp;    this.timer = new Timer(tickDelay, a -&gt; tick());</b>
+<b class="nc">&nbsp;    this.moveType = ((ParameterizedType) listType).getActualTypeArguments()[0];</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Retrieve the Level of the recorder.
+&nbsp;   *
+&nbsp;   * @return
+&nbsp;   */
+&nbsp;  public String getLevel() {
+<b class="nc">&nbsp;    return level;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Calls the observer when the timer has ticked. */
+&nbsp;  public void tick() {
+<b class="nc">&nbsp;    currentTick++;</b>
+<b class="nc">&nbsp;    onUpdate.update(currentTick);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Start the timer. Takes in an observer that takes in an integer. The observer will be updated
+&nbsp;   * whenever the timer has ticked.
+&nbsp;   *
+&nbsp;   * @param onUpdate the on update
+&nbsp;   */
+&nbsp;  public void start(Observer&lt;Integer&gt; onUpdate) {
+<b class="nc">&nbsp;    this.onUpdate = onUpdate;</b>
+<b class="nc">&nbsp;    timer.start();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Stop the Swing Recorder timer. */
+&nbsp;  public void stop() {
+<b class="nc">&nbsp;    timer.stop();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Increment the recorder speed timer. Uses the speedValues list to pick a new speed. If the speed
+&nbsp;   * index exceeds the speedValues list, it will not change.
+&nbsp;   */
+&nbsp;  public void updateTimerSpeed() {
+<b class="nc">&nbsp;    double multiplier = speedValues.get(speedValueIndex);</b>
+<b class="nc">&nbsp;    int newDelay = (int) Math.max(1, tickDelay / multiplier);</b>
+<b class="nc">&nbsp;    timer.setDelay(newDelay);</b>
+<b class="nc">&nbsp;    timer.setInitialDelay(newDelay);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Increase the speed of the recorder timer. */
+&nbsp;  public void speedUp() {
+<b class="nc">&nbsp;    if (speedValueIndex &lt; speedValues.size() - 1) {</b>
+<b class="nc">&nbsp;      speedValueIndex++;</b>
+<b class="nc">&nbsp;      updateTimerSpeed();</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Decrease the speed of the Recorder timer. */
+&nbsp;  public void speedDown() {
+<b class="nc">&nbsp;    if (speedValueIndex &gt; 0) {</b>
+<b class="nc">&nbsp;      speedValueIndex--;</b>
+<b class="nc">&nbsp;      updateTimerSpeed();</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Fetch the Swing Recorder timer.
+&nbsp;   *
+&nbsp;   * @return timer
+&nbsp;   */
+&nbsp;  public Timer timer() {
+<b class="nc">&nbsp;    return timer;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Retrieve the list of speed values.
+&nbsp;   *
+&nbsp;   * @return speed values
+&nbsp;   */
+&nbsp;  public List&lt;Double&gt; getSpeedValues() {
+<b class="nc">&nbsp;    return speedValues;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Get the current speed index.
+&nbsp;   *
+&nbsp;   * @return speed index
+&nbsp;   */
+&nbsp;  public Integer getSpeedIndex() {
+<b class="nc">&nbsp;    return speedValueIndex;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Checks identifier.txt for the next unique identifier that may be used. If the file does not
+&nbsp;   * exist, create it and start at 1.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;Used in the constructor to generate a unique identifier for this recorder. The filename will
+&nbsp;   * be saved under this identifier.
+&nbsp;   *
+&nbsp;   * @return
+&nbsp;   */
+&nbsp;  private int generateIdentifier() {
+<b class="nc">&nbsp;    File file = new File(&quot;identifier.txt&quot;);</b>
+<b class="nc">&nbsp;    int number = 0;</b>
+&nbsp;
+&nbsp;    try {
+<b class="nc">&nbsp;      if (!file.exists()) {</b>
+<b class="nc">&nbsp;        file.createNewFile();</b>
+<b class="nc">&nbsp;        try (FileWriter writer = new FileWriter(file)) {</b>
+<b class="nc">&nbsp;          writer.write(1);</b>
+&nbsp;        }
+&nbsp;      }
+<b class="nc">&nbsp;      try (Scanner scanner = new Scanner(file)) {</b>
+<b class="nc">&nbsp;        if (scanner.hasNextInt()) {</b>
+<b class="nc">&nbsp;          number = scanner.nextInt();</b>
+&nbsp;        }
+&nbsp;      }
+<b class="nc">&nbsp;      number++;</b>
+<b class="nc">&nbsp;      try (FileWriter writer = new FileWriter(file, false)) {</b>
+<b class="nc">&nbsp;        writer.write(Integer.toString(number));</b>
+&nbsp;      }
+&nbsp;    } catch (IOException e) {
+<b class="nc">&nbsp;      throw new IllegalArgumentException(&quot;Error while getting identifier&quot;);</b>
+&nbsp;    }
+<b class="nc">&nbsp;    System.out.println(&quot;Identifier &quot; + number + &quot; chosen&quot;);</b>
+<b class="nc">&nbsp;    return number;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Records the state of the maze along with a tick timestamp into the replay.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;To be called from the App module whenever a move is made to be saved under the replay.
+&nbsp;   *
+&nbsp;   * @param tick the tick
+&nbsp;   * @param move the move
+&nbsp;   */
+&nbsp;  public void recordMove(int tick, T move) {
+<b class="nc">&nbsp;    moveHistory.add(move);</b>
+<b class="nc">&nbsp;    moveMap.put(tick, move);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Given a tick, fetch the corresponding move.
+&nbsp;   *
+&nbsp;   * @param tick the tick
+&nbsp;   * @return t
+&nbsp;   */
+&nbsp;  public T fetchMove(int tick) {
+<b class="nc">&nbsp;    return moveMap.get(tick);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Getter for the recorder&#39;s identifier.
+&nbsp;   *
+&nbsp;   * @return int
+&nbsp;   */
+&nbsp;  public int identifier() {
+<b class="nc">&nbsp;    return identifier;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  private static class ReplayData&lt;T&gt; {
+&nbsp;    String level;
+&nbsp;    List&lt;T&gt; moves;
+&nbsp;
+<b class="nc">&nbsp;    ReplayData(String level, List&lt;T&gt; moves) {</b>
+<b class="nc">&nbsp;      this.level = level;</b>
+<b class="nc">&nbsp;      this.moves = moves;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String level() {
+<b class="nc">&nbsp;      return level;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;T&gt; moves() {
+<b class="nc">&nbsp;      return moves;</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Saves the current history of moves into a replay.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;To be called from the App module once a level is completed. The replay is saved under the
+&nbsp;   * `replay` directory with the recorder&#39;s unique identifier.
+&nbsp;   */
+&nbsp;  public void writeCurrentMoveHistory() {
+<b class="nc">&nbsp;    File dir = new File(&quot;replays&quot;);</b>
+<b class="nc">&nbsp;    if (!dir.exists() &amp;&amp; !dir.mkdirs()) {</b>
+<b class="nc">&nbsp;      throw new IllegalStateException(&quot;Failed to create directory: &quot; + dir.getAbsolutePath());</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    try (Writer writer = new FileWriter(&quot;replays/&quot; + identifier + &quot;.json&quot;)) {</b>
+<b class="nc">&nbsp;      ReplayData&lt;T&gt; data = new ReplayData&lt;&gt;(level, moveHistory);</b>
+<b class="nc">&nbsp;      Type replayDataType = TypeToken.getParameterized(ReplayData.class, moveType).getType();</b>
+<b class="nc">&nbsp;      serializer.toJson(data, writer, replayDataType);</b>
+&nbsp;    } catch (IOException e) {
+<b class="nc">&nbsp;      throw new IllegalArgumentException(</b>
+&nbsp;          &quot;writeCurrentMoveHistory: Error whilst writing to file&quot;, e);
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    System.out.println(&quot;Successfully written replay &quot; + identifier + &quot; for level &quot; + level);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Loads a past replay.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;To be called from the App module to load a past replay into the recorder. Looks under the
+&nbsp;   * `replay` directory for the path name.
+&nbsp;   *
+&nbsp;   * @param path the path
+&nbsp;   */
+&nbsp;  @SuppressWarnings(&quot;unchecked&quot;)
+&nbsp;  public void readJsonHistory(String path) {
+<b class="nc">&nbsp;    moveHistory.clear();</b>
+<b class="nc">&nbsp;    try (Reader reader = new FileReader(&quot;replays/&quot; + path)) {</b>
+<b class="nc">&nbsp;      Type replayDataType = TypeToken.getParameterized(ReplayData.class, moveType).getType();</b>
+<b class="nc">&nbsp;      ReplayData&lt;T&gt; data = serializer.fromJson(reader, replayDataType);</b>
+<b class="nc">&nbsp;      if (data != null &amp;&amp; data.moves != null) {</b>
+<b class="nc">&nbsp;        this.level = data.level;</b>
+<b class="nc">&nbsp;        moveHistory.addAll(data.moves);</b>
+<b class="nc">&nbsp;        for (T move : data.moves) {</b>
+<b class="nc">&nbsp;          moveMap.put(move.tick(), move);</b>
+&nbsp;        }
+&nbsp;      }
+&nbsp;    } catch (IOException e) {
+<b class="nc">&nbsp;      throw new IllegalArgumentException(&quot;readJsonHistory: error whilst reading from file&quot;, e);</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    System.out.println(&quot;Successfully read replay &quot; + path + &quot; for level &quot; + level);</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > Icons</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: Icons (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Icons</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/23)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import java.awt.Image;
+&nbsp;import java.net.URL;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;import javax.swing.ImageIcon;
+&nbsp;
+<b class="nc">&nbsp;public enum Icons {</b>
+<b class="nc">&nbsp;  START,</b>
+<b class="nc">&nbsp;  START_HOVER,</b>
+<b class="nc">&nbsp;  LOAD,</b>
+<b class="nc">&nbsp;  LOAD_HOVER,</b>
+<b class="nc">&nbsp;  OPTIONS,</b>
+<b class="nc">&nbsp;  OPTIONS_HOVER,</b>
+<b class="nc">&nbsp;  EXTRAS,</b>
+<b class="nc">&nbsp;  EXTRAS_HOVER,</b>
+<b class="nc">&nbsp;  ABOUT,</b>
+<b class="nc">&nbsp;  ABOUT_HOVER,</b>
+<b class="nc">&nbsp;  HELP,</b>
+<b class="nc">&nbsp;  HELP_HOVER,</b>
+<b class="nc">&nbsp;  QUIT,</b>
+<b class="nc">&nbsp;  QUIT_HOVER,</b>
+<b class="nc">&nbsp;  PAUSE_MENU_BACKGROUND,</b>
+<b class="nc">&nbsp;  PLAIN_BACKGROUND,</b>
+<b class="nc">&nbsp;  MENU_BACKGROUND,</b>
+<b class="nc">&nbsp;  LOAD_BACKGROUND,</b>
+<b class="nc">&nbsp;  MAIN_MENU_BACKGROUND;</b>
+&nbsp;
+&nbsp;  public final ImageIcon icon;
+&nbsp;  private final Map&lt;String, ImageIcon&gt; scaledCache = new HashMap&lt;&gt;();
+&nbsp;
+&nbsp;  Icons() {
+&nbsp;    URL url = Icons.class.getClassLoader().getResource(&quot;app/icons/&quot; + this.name() + &quot;.png&quot;);
+&nbsp;    if (url == null) {
+&nbsp;      throw new IllegalStateException(&quot;Resource not found: app/icons/&quot; + this.name() + &quot;.png&quot;);
+&nbsp;    }
+&nbsp;    icon = new ImageIcon(url);
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return a scaled version of this icon (cached) */
+&nbsp;  public ImageIcon scaled(int width, int height) {
+<b class="nc">&nbsp;    String key = width + &quot;x&quot; + height;</b>
+<b class="nc">&nbsp;    return scaledCache.computeIfAbsent(</b>
+&nbsp;        key,
+<b class="nc">&nbsp;        _ -&gt; new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH)));</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

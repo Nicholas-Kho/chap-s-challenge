@@ -1,0 +1,168 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > AppController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: AppController (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AppController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (3/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    47.8%
+  </span>
+  <span class="absValue">
+    (11/23)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import nz.ac.wgtn.swen225.lc.domain.*;
+&nbsp;import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
+&nbsp;
+&nbsp;public class AppController {
+&nbsp;
+&nbsp;  private final GameModel model;
+&nbsp;  private GameState state;
+&nbsp;
+&nbsp;  /** Track if an instant move has been used in this tick */
+<b class="fc">&nbsp;  private boolean instantUsedThisTick = false;</b>
+&nbsp;
+<b class="fc">&nbsp;  public AppController(final String level) {</b>
+<b class="fc">&nbsp;    var load = GsonMazeLoader.loadLevel(level);</b>
+<b class="fc">&nbsp;    state = load.g();</b>
+<b class="fc">&nbsp;    model = new GameModel();</b>
+<b class="fc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  /** Constructor for loading a saved game state */
+<b class="nc">&nbsp;  public AppController(GameState loadedState) {</b>
+<b class="nc">&nbsp;    this.state = loadedState;</b>
+<b class="nc">&nbsp;    this.model = new GameModel();</b>
+&nbsp;    // Set the model&#39;s direction to match the loaded state
+<b class="nc">&nbsp;    this.model.setDirection(loadedState.direction());</b>
+<b class="nc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  public void move(Direction dir) {
+<b class="nc">&nbsp;    model.setDirection(dir);</b>
+&nbsp;
+&nbsp;    // Only allow one instant move per tick
+<b class="nc">&nbsp;    if (!instantUsedThisTick &amp;&amp; dir != state.direction() &amp;&amp; dir != Direction.NONE) {</b>
+<b class="nc">&nbsp;      model.instant(true);</b>
+<b class="nc">&nbsp;      state = model.nextState(state, false);</b>
+<b class="nc">&nbsp;      instantUsedThisTick = true;</b>
+&nbsp;    }
+<b class="nc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  public void tick() {
+<b class="fc">&nbsp;    state = model.nextState(state, true);</b>
+<b class="fc">&nbsp;    model.instant(false);</b>
+<b class="fc">&nbsp;    instantUsedThisTick = false;</b>
+<b class="fc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  public GameModel model() {
+<b class="fc">&nbsp;    return model;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public GameState state() {
+<b class="nc">&nbsp;    return state;</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

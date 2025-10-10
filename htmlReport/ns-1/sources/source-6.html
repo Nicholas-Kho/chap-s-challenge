@@ -1,0 +1,369 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > AppStateManager</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: AppStateManager (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AppStateManager</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/34)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AppStateManager$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/23)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/39)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import java.awt.event.KeyEvent;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;import javax.swing.SwingUtilities;
+&nbsp;import nz.ac.wgtn.swen225.lc.domain.Direction;
+&nbsp;
+&nbsp;/**
+&nbsp; * Manages the current state of the application, providing methods to transition between states and
+&nbsp; * handling setup and cleanup logic for each state.
+&nbsp; */
+<b class="nc">&nbsp;public class AppStateManager {</b>
+&nbsp;
+&nbsp;  /** Runnable used to clean up the previous state when switching states. */
+<b class="nc">&nbsp;  private Runnable cleanup = () -&gt; {};</b>
+&nbsp;
+&nbsp;  /** The panel that owns the state instance. */
+&nbsp;  private final AppPanel panel;
+&nbsp;
+&nbsp;  /** The current level */
+&nbsp;  private String level;
+&nbsp;
+&nbsp;  /** The game state */
+&nbsp;  private GameplayState state;
+&nbsp;
+&nbsp;  /** The file to replay in the recorder */
+&nbsp;  private String replayFilePath;
+&nbsp;
+&nbsp;  /** Map of custom key bindings for movement */
+<b class="nc">&nbsp;  private final Map&lt;Direction, Integer&gt; movementKeys =</b>
+<b class="nc">&nbsp;      new HashMap&lt;&gt;() {</b>
+&nbsp;        {
+<b class="nc">&nbsp;          put(Direction.UP, KeyEvent.VK_UP);</b>
+<b class="nc">&nbsp;          put(Direction.DOWN, KeyEvent.VK_DOWN);</b>
+<b class="nc">&nbsp;          put(Direction.LEFT, KeyEvent.VK_LEFT);</b>
+<b class="nc">&nbsp;          put(Direction.RIGHT, KeyEvent.VK_RIGHT);</b>
+&nbsp;        }
+&nbsp;      };
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Constructs an AppStateManager for the given panel.
+&nbsp;   *
+&nbsp;   * @param panel the {@link AppPanel} that owns this state manager
+&nbsp;   */
+<b class="nc">&nbsp;  public AppStateManager(AppPanel panel) {</b>
+<b class="nc">&nbsp;    this.panel = panel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Cleans up the previous state and changes to a new state.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method runs the {@code cleanup} Runnable to clean up the current active {@link
+&nbsp;   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
+&nbsp;   * new state, and sets the {@code cleanup} Runnable to the cleanup of the new {@link AppState}.
+&nbsp;   *
+&nbsp;   * @param s the {@link AppStates} to change to
+&nbsp;   */
+&nbsp;  private void changeState(final AppStates s) {
+<b class="nc">&nbsp;    assert SwingUtilities.isEventDispatchThread();</b>
+<b class="nc">&nbsp;    assert s != null : &quot;s cannot be null&quot;;</b>
+<b class="nc">&nbsp;    cleanup.run(); // Cleanup previous state</b>
+<b class="nc">&nbsp;    cleanup = s.state.enter(this); // Setup new state</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Runs arbitrary setup code and returns a cleanup {@link Runnable}.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method executes the {@code start} Runnable immediately to set up the state, then stores
+&nbsp;   * {@code stop} as the cleanup logic for later.
+&nbsp;   *
+&nbsp;   * @param start code to run immediately when entering the state
+&nbsp;   * @param stop code to run when cleaning up the state
+&nbsp;   * @return a {@link Runnable} representing the cleanup logic for this state
+&nbsp;   */
+&nbsp;  public Runnable enter(final Runnable start, final Runnable stop) {
+<b class="nc">&nbsp;    assert start != null : &quot;Start Runnable cannot be null&quot;;</b>
+<b class="nc">&nbsp;    assert stop != null : &quot;Stop Runnable cannot be null&quot;;</b>
+<b class="nc">&nbsp;    start.run(); // Run state setup logic immediately</b>
+<b class="nc">&nbsp;    panel.revalidate();</b>
+<b class="nc">&nbsp;    panel.repaint();</b>
+<b class="nc">&nbsp;    return stop; // Store cleanup logic</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return the panel that owns the state instance */
+&nbsp;  public AppPanel panel() {
+<b class="nc">&nbsp;    return panel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return the current level */
+&nbsp;  public String level() {
+<b class="nc">&nbsp;    return level;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return the game model */
+&nbsp;  public GameplayState state() {
+<b class="nc">&nbsp;    return state;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Set the game state */
+&nbsp;  public void state(GameplayState state) {
+<b class="nc">&nbsp;    this.state = state;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return the file to replay */
+&nbsp;  public String replayFilePath() {
+<b class="nc">&nbsp;    return replayFilePath;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Set the file to replay */
+&nbsp;  public void replayFilePath(String path) {
+<b class="nc">&nbsp;    this.replayFilePath = path;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Return the movement key map */
+&nbsp;  public Map&lt;Direction, Integer&gt; movementKeys() {
+<b class="nc">&nbsp;    return movementKeys;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the main menu.
+&nbsp;   *
+&nbsp;   * @see AppStates#MENU
+&nbsp;   */
+&nbsp;  public void toMenu() {
+<b class="nc">&nbsp;    changeState(AppStates.MENU);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the game.
+&nbsp;   *
+&nbsp;   * @see AppStates#GAME
+&nbsp;   */
+&nbsp;  public void toLevel(String level) {
+<b class="nc">&nbsp;    this.level = level;</b>
+<b class="nc">&nbsp;    changeState(AppStates.GAME);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the pause menu.
+&nbsp;   *
+&nbsp;   * @see AppStates#PAUSE
+&nbsp;   */
+&nbsp;  public void toPause() {
+<b class="nc">&nbsp;    changeState(AppStates.PAUSE);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the options menu.
+&nbsp;   *
+&nbsp;   * @see AppStates#OPTIONS
+&nbsp;   */
+&nbsp;  public void toOptions() {
+<b class="nc">&nbsp;    changeState(AppStates.OPTIONS);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the load screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#LOAD
+&nbsp;   */
+&nbsp;  public void toLoad() {
+<b class="nc">&nbsp;    changeState(AppStates.LOAD);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the extras screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#EXTRAS
+&nbsp;   */
+&nbsp;  public void toExtras() {
+<b class="nc">&nbsp;    changeState(AppStates.EXTRAS);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the replay screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#REPLAY
+&nbsp;   */
+&nbsp;  public void toReplay() {
+<b class="nc">&nbsp;    changeState(AppStates.REPLAY);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the about screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#ABOUT
+&nbsp;   */
+&nbsp;  public void toAbout() {
+<b class="nc">&nbsp;    changeState(AppStates.ABOUT);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the help screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#HELP
+&nbsp;   */
+&nbsp;  public void toHelp() {
+<b class="nc">&nbsp;    changeState(AppStates.HELP);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the victory screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#VICTORY
+&nbsp;   */
+&nbsp;  public void toVictory() {
+<b class="nc">&nbsp;    changeState(AppStates.VICTORY);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Switches the app state to the game over screen.
+&nbsp;   *
+&nbsp;   * @see AppStates#GAME_OVER
+&nbsp;   */
+&nbsp;  public void toGameOver() {
+<b class="nc">&nbsp;    changeState(AppStates.GAME_OVER);</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,340 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > GameModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.domain</a>
+</div>
+
+<h1>Coverage Summary for Class: GameModel (nz.ac.wgtn.swen225.lc.domain)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    76.7%
+  </span>
+  <span class="absValue">
+    (23/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    89.4%
+  </span>
+  <span class="absValue">
+    (59/66)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.domain;
+&nbsp;
+&nbsp;import java.awt.Point;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp; * The GameModel class represents the game state and logic for the maze game. It manages the current
+&nbsp; * state of the game, including the maze, actors, keys, and treasures, and provides methods to
+&nbsp; * update the game state based on player actions.
+&nbsp; */
+<b class="fc">&nbsp;public class GameModel {</b>
+<b class="fc">&nbsp;  private Direction dir = Direction.NONE;</b>
+&nbsp;
+&nbsp;  /** used for drawing only */
+<b class="fc">&nbsp;  private Direction validDir = Direction.DOWN;</b>
+&nbsp;
+&nbsp;  /** Flag to check if chap has moved instantly this tick */
+<b class="fc">&nbsp;  private boolean instant = false;</b>
+&nbsp;
+&nbsp;  /** Store the instant move across ticks */
+<b class="fc">&nbsp;  private Direction instantDir = Direction.NONE;</b>
+&nbsp;
+&nbsp;  /** Sets the direction of Chap&#39;s movement. */
+&nbsp;  public void setDirection(Direction dir) {
+<b class="fc">&nbsp;    this.dir = dir;</b>
+<b class="fc">&nbsp;    if (dir != Direction.NONE) validDir = dir;</b>
+<b class="fc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  /** Sets whether Chap&#39;s movement is instant. */
+&nbsp;  public void instant(boolean instant) {
+<b class="fc">&nbsp;    this.instant = instant;</b>
+<b class="fc">&nbsp;  }</b>
+&nbsp;
+&nbsp;  /** Finds the other teleport tile with the same id as the one Chap stepped on. */
+&nbsp;  private Point findOtherTeleport(Maze maze, TeleportTile current, Point currentPos) {
+&nbsp;    for (int y = 0; y &lt; maze.tiles().size(); y++) {
+&nbsp;      for (int x = 0; x &lt; maze.tiles().get(y).size(); x++) {
+&nbsp;        Tile t = maze.tiles().get(y).get(x);
+&nbsp;        if (t instanceof TeleportTile other
+&nbsp;            &amp;&amp; other.id() == current.id()
+&nbsp;            &amp;&amp; !(x == currentPos.x &amp;&amp; y == currentPos.y)) {
+&nbsp;          return new Point(x, y);
+&nbsp;        }
+&nbsp;      }
+&nbsp;    }
+<b class="pc">&nbsp;    return null; // No pair found</b>
+<b class="nc">&nbsp;  }</b>
+<b class="nc">&nbsp;</b>
+<b class="nc">&nbsp;  /**</b>
+&nbsp;   * Computes the next state of the game based on the current state and whether a tick has occurred.
+<b class="fc">&nbsp;   *</b>
+<b class="fc">&nbsp;   * @param old The current game state.</b>
+&nbsp;   * @param tick A boolean indicating whether a game tick has occurred.
+&nbsp;   * @return The next game state after applying the player&#39;s actions and moving actors.
+&nbsp;   */
+&nbsp;  public GameState nextState(GameState old, boolean tick) {
+&nbsp;    GameState chapState;
+&nbsp;    Point chapTargetPos;
+&nbsp;
+<b class="fc">&nbsp;    // Only move Chap if NOT an instant move</b>
+<b class="pc">&nbsp;    if (tick &amp;&amp; instant) {</b>
+&nbsp;      dir = instantDir;
+<b class="fc">&nbsp;      chapState = old;</b>
+<b class="fc">&nbsp;      chapTargetPos = old.getChap().position();</b>
+&nbsp;    } else {
+&nbsp;      chapState = moveChap(old);
+&nbsp;      chapTargetPos = chapState.getChap().position();
+&nbsp;    }
+&nbsp;
+&nbsp;    /* Move all actors (including Chap if not tick)
+&nbsp;     * If tick is true, move all actors
+&nbsp;     * If !tick, move only Chap
+&nbsp;     */
+&nbsp;    List&lt;Actor&gt; movedActors;
+&nbsp;    movedActors = moveActors(chapState.actors(), chapTargetPos, tick);
+<b class="fc">&nbsp;    if (!tick) {</b>
+<b class="fc">&nbsp;      instantDir = dir;</b>
+<b class="fc">&nbsp;    } else {</b>
+<b class="fc">&nbsp;      dir = Direction.NONE;</b>
+&nbsp;    }
+<b class="fc">&nbsp;</b>
+<b class="fc">&nbsp;    return new GameState(</b>
+<b class="fc">&nbsp;        chapState.maze(), movedActors, chapState.keys(), dir, validDir, chapState.treasures());</b>
+&nbsp;  }
+<b class="fc">&nbsp;</b>
+<b class="fc">&nbsp;  /**</b>
+<b class="fc">&nbsp;   * Moves Chap in the specified direction and updates the game state accordingly.</b>
+&nbsp;   *
+<b class="fc">&nbsp;   * @param old The current game state.</b>
+<b class="fc">&nbsp;   * @return The updated game state after moving Chap.</b>
+<b class="fc">&nbsp;   * @throws IllegalStateException if Chap steps on lava or collides with a spider, resulting in</b>
+&nbsp;   *     game over.
+<b class="fc">&nbsp;   */</b>
+<b class="pc">&nbsp;  public GameState moveChap(GameState old) {</b>
+&nbsp;    Chap chap = old.getChap();
+&nbsp;    Maze maze = old.maze();
+<b class="fc">&nbsp;    List&lt;Keys&gt; keys = new ArrayList&lt;&gt;(old.keys());</b>
+<b class="fc">&nbsp;    int treasures = old.treasures();</b>
+<b class="fc">&nbsp;</b>
+<b class="fc">&nbsp;    Point nextPos =</b>
+&nbsp;        new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
+<b class="fc">&nbsp;    Tile nextTile = nextTile(maze, nextPos, chap.position());</b>
+&nbsp;
+&nbsp;    if (nextTile instanceof TeleportTile teleport) {
+&nbsp;      Point teleportTarget = findOtherTeleport(maze, teleport, nextPos);
+<b class="fc">&nbsp;      if (teleportTarget != null) {</b>
+<b class="fc">&nbsp;        // Move one tile in the same direction after teleport</b>
+&nbsp;        Point exitPos =
+<b class="pc">&nbsp;            new Point(teleportTarget.x + dir.getPos().x, teleportTarget.y + dir.getPos().y);</b>
+<b class="fc">&nbsp;</b>
+<b class="nc">&nbsp;        // Prevent out-of-bounds teleporting</b>
+&nbsp;        if (exitPos.y &gt;= 0
+<b class="fc">&nbsp;            &amp;&amp; exitPos.y &lt; maze.tiles().size()</b>
+&nbsp;            &amp;&amp; exitPos.x &gt;= 0
+&nbsp;            &amp;&amp; exitPos.x &lt; maze.tiles().get(exitPos.y).size()) {
+&nbsp;          Tile exitTile = maze.tile(exitPos);
+<b class="fc">&nbsp;          if (exitTile.isWalkable()) {</b>
+<b class="fc">&nbsp;            nextPos = exitPos;</b>
+<b class="fc">&nbsp;            nextTile = exitTile;</b>
+&nbsp;          } else {
+<b class="fc">&nbsp;            // If the exit tile is blocked, stay on the teleport destination</b>
+<b class="fc">&nbsp;            nextPos = teleportTarget;</b>
+<b class="fc">&nbsp;            nextTile = maze.tile(teleportTarget);</b>
+<b class="fc">&nbsp;          }</b>
+&nbsp;        } else {
+&nbsp;          // If exiting would go outside maze bounds, stay on the teleport destination
+&nbsp;          nextPos = teleportTarget;
+<b class="fc">&nbsp;          nextTile = maze.tile(teleportTarget);</b>
+<b class="fc">&nbsp;        }</b>
+<b class="fc">&nbsp;      }</b>
+<b class="fc">&nbsp;    }</b>
+<b class="fc">&nbsp;</b>
+<b class="fc">&nbsp;    TileEffect effect = nextTile.stepOn(keys, treasures);</b>
+&nbsp;    treasures += effect.treasuresIncrement();
+<b class="fc">&nbsp;    if (effect.keyCollected() != null) keys.add(effect.keyCollected());</b>
+<b class="fc">&nbsp;</b>
+&nbsp;    Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
+&nbsp;    Tile updatedTile = updatedMaze.tile(nextPos);
+&nbsp;    Point finalPos = step(chap, updatedTile, nextPos);
+&nbsp;
+&nbsp;    List&lt;Actor&gt; updatedActors =
+<b class="fc">&nbsp;        old.actors().stream().map(a -&gt; (a instanceof Chap) ? chap.move(finalPos) : a).toList();</b>
+<b class="nc">&nbsp;</b>
+<b class="nc">&nbsp;    // Spider collision check</b>
+<b class="nc">&nbsp;    boolean spiderCollision =</b>
+&nbsp;        updatedActors.stream()
+&nbsp;            .filter(a -&gt; a instanceof Spider)
+&nbsp;            .anyMatch(s -&gt; ((Spider) s).position().equals(finalPos));
+&nbsp;
+<b class="fc">&nbsp;    return new GameState(updatedMaze, updatedActors, keys, dir, validDir, treasures);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public List&lt;Actor&gt; moveActors(List&lt;Actor&gt; actors, Point chapPos, boolean moveActors) {
+&nbsp;    return actors.stream()
+&nbsp;        .map(
+&nbsp;            actor -&gt;
+&nbsp;                switch (actor) {
+&nbsp;                  case Chap c -&gt; c.move(chapPos);
+&nbsp;                  case Spider s -&gt; moveActors ? s.move() : s;
+&nbsp;                })
+&nbsp;        .toList();
+&nbsp;  }
+&nbsp;
+&nbsp;  public Maze changeMaze(Tile steppedTile, Maze maze, List&lt;Keys&gt; keys, int treasures) {
+&nbsp;    return new Maze(
+&nbsp;        maze.tiles().stream()
+&nbsp;            .map(
+&nbsp;                row -&gt;
+&nbsp;                    row.stream()
+&nbsp;                        .map(tile -&gt; changeTile(tile, steppedTile, keys, treasures))
+&nbsp;                        .toList())
+&nbsp;            .toList());
+&nbsp;  }
+&nbsp;
+&nbsp;  private Tile changeTile(Tile tile, Tile steppedTile, List&lt;Keys&gt; keys, int treasures) {
+&nbsp;    return switch (tile) {
+&nbsp;      case LockedDoorTile l -&gt; {
+&nbsp;        if (tile == steppedTile &amp;&amp; l.locked() &amp;&amp; keys.contains(l.key())) {
+&nbsp;          keys.remove(l.key());
+&nbsp;          yield l.switchState();
+&nbsp;        } else yield l;
+&nbsp;      }
+&nbsp;      case ExitLockTile e -&gt; (treasures &gt;= e.treasureAmount()) ? e.switchState() : e;
+&nbsp;      default -&gt; tile == steppedTile ? tile.switchState() : tile;
+&nbsp;    };
+&nbsp;  }
+&nbsp;
+&nbsp;  private Tile nextTile(Maze maze, Point pos, Point chapPos) {
+&nbsp;    try {
+&nbsp;      return maze.tile(pos);
+&nbsp;    } catch (IndexOutOfBoundsException e) {
+&nbsp;      System.out.println(&quot;Out of bounds: &quot; + e.getMessage());
+&nbsp;      return maze.tile(chapPos);
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  private Point step(Chap chap, Tile nextTile, Point nextPos) {
+&nbsp;    return nextTile.isWalkable() ? nextPos : chap.position();
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Checks if Chap has collided with a Spider or stepped on a LavaTile.
+&nbsp;   *
+&nbsp;   * @param state the current game state
+&nbsp;   * @return true if Chap is on a LavaTile or a Spider&#39;s position, false otherwise
+&nbsp;   */
+&nbsp;  public boolean chapCollided(GameState state) {
+&nbsp;    Chap chap = state.getChap();
+&nbsp;    Point chapPos = chap.position();
+&nbsp;
+&nbsp;    // Check Spider collision
+&nbsp;    boolean hitSpider =
+&nbsp;        state.actors().stream()
+&nbsp;            .filter(a -&gt; a instanceof Spider)
+&nbsp;            .anyMatch(s -&gt; ((Spider) s).position().equals(chapPos));
+&nbsp;
+&nbsp;    // Check LavaTile collision
+&nbsp;    Tile chapTile = state.maze().tile(chapPos);
+&nbsp;    boolean onLava = chapTile instanceof LavaTile;
+&nbsp;
+&nbsp;    return hitSpider || onLava;
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

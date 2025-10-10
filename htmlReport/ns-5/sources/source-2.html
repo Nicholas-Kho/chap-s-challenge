@@ -1,0 +1,185 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > FadeAnimation</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.renderer</a>
+</div>
+
+<h1>Coverage Summary for Class: FadeAnimation (nz.ac.wgtn.swen225.lc.renderer)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">FadeAnimation</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.renderer;
+&nbsp;
+&nbsp;import java.awt.*;
+&nbsp;import javax.swing.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Represents a fade animation between two {@link ImageIcon} objects.
+&nbsp; *
+&nbsp; * &lt;p&gt;This class progressively interpolates between two images over time by adjusting their
+&nbsp; * transparency (alpha) levels. The {@link #step(float)} method advances the animation, and {@link
+&nbsp; * #paint(Graphics2D, int, int, JComponent)} renders the intermediate blended result.
+&nbsp; *
+&nbsp; * @author Laurie Rolfe
+&nbsp; */
+&nbsp;public class FadeAnimation {
+&nbsp;
+&nbsp;  /** Current transparency factor (0.0 -&gt; start images, 2.0 -&gt; end image). */
+<b class="nc">&nbsp;  private float alpha = 0f;</b>
+&nbsp;
+&nbsp;  /** The image fading out. */
+&nbsp;  private final ImageIcon fromIcon;
+&nbsp;
+&nbsp;  /** The image fading in. */
+&nbsp;  private final ImageIcon toIcon;
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Creates a new {@code FadeAnimation} from one icon to another.
+&nbsp;   *
+&nbsp;   * @param fromIcon the starting icon
+&nbsp;   * @param toIcon the ending icon
+&nbsp;   */
+<b class="nc">&nbsp;  public FadeAnimation(ImageIcon fromIcon, ImageIcon toIcon) {</b>
+<b class="nc">&nbsp;    this.fromIcon = fromIcon;</b>
+<b class="nc">&nbsp;    this.toIcon = toIcon;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Advances the animation progress by a given amount.
+&nbsp;   *
+&nbsp;   * @param delta the amount to increase the fade (typically 0.0-1.0)
+&nbsp;   */
+&nbsp;  public void step(float delta) {
+<b class="nc">&nbsp;    alpha = Math.min(1f, alpha + delta);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Checks if the fade animation has completed.
+&nbsp;   *
+&nbsp;   * @return {@code true} if the animation is fully faded in
+&nbsp;   */
+&nbsp;  public boolean isFinished() {
+<b class="nc">&nbsp;    return alpha &gt;= 1f;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Renders the current blended state between the two icons.
+&nbsp;   *
+&nbsp;   * @param g2 the {@link Graphics2D} context
+&nbsp;   * @param width the width to draw the images
+&nbsp;   * @param height the height to draw the images
+&nbsp;   * @param comp the Swing component used for rendering
+&nbsp;   */
+&nbsp;  public void paint(Graphics2D g2, int width, int height, JComponent comp) {
+<b class="nc">&nbsp;    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f - alpha));</b>
+<b class="nc">&nbsp;    g2.drawImage(fromIcon.getImage(), 0, 0, width, height, comp);</b>
+<b class="nc">&nbsp;    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));</b>
+<b class="nc">&nbsp;    g2.drawImage(toIcon.getImage(), 0, 0, width, height, comp);</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>
