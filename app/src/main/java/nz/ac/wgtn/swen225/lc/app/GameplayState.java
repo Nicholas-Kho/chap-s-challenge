@@ -127,6 +127,10 @@ public class GameplayState {
     }
   }
 
+  public int timeRemaining() {
+    return timer.remaining();
+  }
+
   public AppController controller() {
     return controller;
   }

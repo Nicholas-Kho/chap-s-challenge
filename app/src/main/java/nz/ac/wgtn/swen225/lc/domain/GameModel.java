@@ -10,8 +10,6 @@ import java.util.List;
  * update the game state based on player actions.
  */
 public class GameModel {
-  // The initial state of the game, including the maze and actors.
-  private final GameState startState;
   private Direction dir = Direction.NONE;
 
   /** used for drawing only */
@@ -22,21 +20,6 @@ public class GameModel {
 
   /** Store the instant move across ticks */
   private Direction instantDir = Direction.NONE;
-
-  /**
-   * Constructs a GameModel with the specified maze and actors.
-   *
-   * @param maze The maze representing the game world.
-   * @param actors The list of actors in the game, including Chap and enemies.
-   */
-  public GameModel(Maze maze, List<Actor> actors) {
-    startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
-  }
-
-  /** Returns the initial state of the game. */
-  public GameState startState() {
-    return startState;
-  }
 
   /** Sets the direction of Chap's movement. */
   public void setDirection(Direction dir) {
