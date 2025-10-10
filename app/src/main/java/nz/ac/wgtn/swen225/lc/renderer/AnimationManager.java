@@ -14,6 +14,8 @@ import javax.swing.*;
  * <p>This class maintains a map of active animations and periodically updates their progress using
  * a {@link Timer}. It calls a repaint callback to refresh the rendering panel whenever an animation
  * step occurs.
+ *
+ * @author Laurie Rolfe
  */
 public class AnimationManager {
 
