@@ -185,6 +185,11 @@ public class GameplayState {
     Chap chap = state.getChap();
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
+    if (controller.model().chapCollided(state)) {
+      recorder.writeCurrentMoveHistory();
+      manager.toGameOver();
+    }
+
     if (chapTile instanceof ExitTile) {
       int treasuresAmount =
           grid.stream()
