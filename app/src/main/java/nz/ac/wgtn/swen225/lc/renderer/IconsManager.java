@@ -79,7 +79,8 @@ public class IconsManager {
       case InfoTile _ -> loadIcon("renderer/icons/info.png");
       case ExitLockTile _ -> loadIcon("renderer/icons/exit_lock.png");
       case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
-      case LavaTile l -> loadIcon("renderer/icons/exit_lock.png");
+      case TeleportTile _ -> loadIcon("renderer/icons/teleport.png");
+      case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case LockedDoorTile l ->
           loadIcon("renderer/icons/doorlock_" + l.key().name().toLowerCase() + ".png");
     };
