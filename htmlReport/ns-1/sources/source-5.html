@@ -1,0 +1,246 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > AppPanel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: AppPanel (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AppPanel</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/26)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AppPanel$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/28)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import java.awt.Dimension;
+&nbsp;import java.awt.Toolkit;
+&nbsp;import java.awt.event.ActionEvent;
+&nbsp;import java.awt.event.KeyEvent;
+&nbsp;import javax.swing.AbstractAction;
+&nbsp;import javax.swing.ActionMap;
+&nbsp;import javax.swing.InputMap;
+&nbsp;import javax.swing.JComponent;
+&nbsp;import javax.swing.JPanel;
+&nbsp;import javax.swing.KeyStroke;
+&nbsp;import javax.swing.SwingUtilities;
+&nbsp;
+&nbsp;/**
+&nbsp; * Manages the different states of the application, providing lambdas for the states, along with
+&nbsp; * setup and cleanup logic.
+&nbsp; *
+&nbsp; * @author Piper Inns Hall
+&nbsp; */
+<b class="nc">&nbsp;public class AppPanel extends JPanel {</b>
+&nbsp;
+&nbsp;  /** The screen size of the display. */
+<b class="nc">&nbsp;  public static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();</b>
+&nbsp;
+&nbsp;  /** The state manager for the app state. */
+&nbsp;  public AppStateManager stateManager;
+&nbsp;
+&nbsp;  /** Constructs the state manager for the given frame. */
+<b class="nc">&nbsp;  public AppPanel() {</b>
+<b class="nc">&nbsp;    assert SwingUtilities.isEventDispatchThread();</b>
+<b class="nc">&nbsp;    setPreferredSize(SIZE);</b>
+<b class="nc">&nbsp;    setFocusable(true);</b>
+<b class="nc">&nbsp;    setLayout(null);</b>
+&nbsp;
+<b class="nc">&nbsp;    stateManager = new AppStateManager(this);</b>
+<b class="nc">&nbsp;    stateManager.toMenu();</b>
+<b class="nc">&nbsp;    setBinds(stateManager);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Safely exits out of the application. */
+&nbsp;  public void dispose() {
+<b class="nc">&nbsp;    SwingUtilities.getWindowAncestor(this).dispose();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Binds a set of predefined key bindings to a component.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method maps a predefined set of key bindings that will stay in effect for the
+&nbsp;   * applications runtime duration.
+&nbsp;   *
+&nbsp;   * @param comp the component to attach the key bindings to
+&nbsp;   */
+&nbsp;  private void setBinds(AppStateManager stateManager) {
+<b class="nc">&nbsp;    int keyCtrl = KeyEvent.CTRL_DOWN_MASK;</b>
+<b class="nc">&nbsp;    int keyX = KeyEvent.VK_X;</b>
+<b class="nc">&nbsp;    int keyR = KeyEvent.VK_R;</b>
+<b class="nc">&nbsp;    int keyH = KeyEvent.VK_H;</b>
+<b class="nc">&nbsp;    int key1 = KeyEvent.VK_1;</b>
+<b class="nc">&nbsp;    int key2 = KeyEvent.VK_2;</b>
+<b class="nc">&nbsp;    bind(this, keyX, keyCtrl, &quot;Exit Game&quot;, this::dispose);</b>
+<b class="nc">&nbsp;    bind(this, keyR, keyCtrl, &quot;Resume Game&quot;, stateManager::toLoad);</b>
+<b class="nc">&nbsp;    bind(this, keyH, keyCtrl, &quot;Menu&quot;, stateManager::toMenu);</b>
+<b class="nc">&nbsp;    bind(this, key1, keyCtrl, &quot;L1&quot;, () -&gt; stateManager.toLevel(&quot;level1&quot;));</b>
+<b class="nc">&nbsp;    bind(this, key2, keyCtrl, &quot;L2&quot;, () -&gt; stateManager.toLevel(&quot;level2&quot;));</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Registers a keyboard shortcut for a component using Swing&#39;s key bindings, with optional
+&nbsp;   * modifier keys.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method maps a key press (with optional modifiers like Ctrl, Shift, Alt) to an action,
+&nbsp;   * avoiding the need to focus the window explicitly.
+&nbsp;   *
+&nbsp;   * @param comp the component to attach the key binding to
+&nbsp;   * @param keyCode the {@link KeyEvent} code of the key to bind (e.g., {@code KeyEvent.VK_W})
+&nbsp;   * @param modifiers modifier keys to require (e.g., {@code KeyEvent.CTRL_DOWN_MASK}, or 0 for
+&nbsp;   *     none)
+&nbsp;   * @param actionName a unique name for the action (used internally in the {@link ActionMap})
+&nbsp;   * @param action the code to run when the key combination is pressed
+&nbsp;   */
+&nbsp;  private static void bind(
+&nbsp;      JComponent comp, int keyCode, int modifiers, String actionName, Runnable action) {
+<b class="nc">&nbsp;    InputMap im = comp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);</b>
+<b class="nc">&nbsp;    ActionMap am = comp.getActionMap();</b>
+<b class="nc">&nbsp;    im.put(KeyStroke.getKeyStroke(keyCode, modifiers), actionName);</b>
+<b class="nc">&nbsp;    am.put(</b>
+&nbsp;        actionName,
+<b class="nc">&nbsp;        new AbstractAction() {</b>
+&nbsp;          @Override
+&nbsp;          public void actionPerformed(ActionEvent e) {
+<b class="nc">&nbsp;            action.run();</b>
+&nbsp;          }
+&nbsp;        });
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,421 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > RendererPanel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.renderer</a>
+</div>
+
+<h1>Coverage Summary for Class: RendererPanel (nz.ac.wgtn.swen225.lc.renderer)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RendererPanel</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/34)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/75)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RendererPanel$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/46)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/91)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.renderer;
+&nbsp;
+&nbsp;import java.awt.*;
+&nbsp;import java.util.List;
+&nbsp;import javax.swing.*;
+&nbsp;import nz.ac.wgtn.swen225.lc.domain.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * A Swing panel responsible for rendering the 2D view of the game&#39;s maze, centered on Chap.
+&nbsp; *
+&nbsp; * &lt;p&gt;This class handles the visual display of the current {@link GameState}, including the tiles,
+&nbsp; * Chap, and any actors such as spiders. It also manages sound detection for in-game events and
+&nbsp; * visual animations such as door unlocking
+&nbsp; *
+&nbsp; * &lt;p&gt;Rendering is done via a {@link GridLayout} of {@link JLabel}s, each display a scaled image of
+&nbsp; * a {@link Tile} and, if applicable, any entity (Chap or an actor) occupying that tile.
+&nbsp; *
+&nbsp; * &lt;p&gt;When the game updates (e.g., Chap moves, an item is collected, {@link #refresh(GameState)} is
+&nbsp; * called to re-render the viewport and update animations or sound effects accordingly.
+&nbsp; *
+&nbsp; * @author Laurie Rolfe
+&nbsp; */
+&nbsp;public class RendererPanel extends JPanel {
+&nbsp;
+&nbsp;  /** The current Game State */
+&nbsp;  private GameState state;
+&nbsp;
+&nbsp;  /** Handles detection and triggering of sound events between states. */
+&nbsp;  private final SoundEventDetector soundEventDetector;
+&nbsp;
+&nbsp;  /** Handles fade and visual transition animations for tiles and actors. */
+<b class="nc">&nbsp;  private final AnimationManager animationManager = new AnimationManager(this::repaint);</b>
+&nbsp;
+&nbsp;  /** Size of the viewport size, used for centering on Chap. */
+&nbsp;  private static final int VIEW_SIZE = 9;
+&nbsp;
+&nbsp;  /** Half the viewport size, used for centering on Chap. */
+&nbsp;  private static final int HALF_VIEW = VIEW_SIZE / 2;
+&nbsp;
+&nbsp;  /** The message currently displayed when Chap stands on an InfoTile, if any. */
+<b class="nc">&nbsp;  private String infoMessage = null;</b>
+&nbsp;
+&nbsp;  /** Whether Chap is currently standing on an info tile (prevents message flicker). */
+<b class="nc">&nbsp;  private boolean onInfoTile = false;</b>
+&nbsp;
+&nbsp;  /** Current animation frame index for Chap (used for walking animation). */
+<b class="nc">&nbsp;  private int chapFrame = 1;</b>
+&nbsp;
+&nbsp;  /** Current animation frame index for spiders (used for movement animation). */
+<b class="nc">&nbsp;  private int spiderFrame = 1;</b>
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Constructs a new {@code RendererPanel} for a given {@link GameState}
+&nbsp;   *
+&nbsp;   * &lt;p&gt;The panel is initially populated with the tile icons and a viewport centered on Chap&#39;s
+&nbsp;   * starting position. It also starts background music and prepares animation and sound handling
+&nbsp;   * utilities.
+&nbsp;   *
+&nbsp;   * @param state A record representing the current levels state.
+&nbsp;   */
+<b class="nc">&nbsp;  public RendererPanel(GameState state) {</b>
+<b class="nc">&nbsp;    this.state = state;</b>
+<b class="nc">&nbsp;    setLayout(new GridLayout(VIEW_SIZE, VIEW_SIZE, 0, 0));</b>
+<b class="nc">&nbsp;    setDoubleBuffered(true);</b>
+<b class="nc">&nbsp;    soundEventDetector = new SoundEventDetector(this::onDoorUnlocked);</b>
+<b class="nc">&nbsp;    renderTiles();</b>
+<b class="nc">&nbsp;    MusicManager.start(&quot;music.wav&quot;);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Called when the panel is added to the Swing component hierarchy.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;Resumes background music playback when the game window becomes active again.
+&nbsp;   */
+&nbsp;  @Override
+&nbsp;  public void addNotify() {
+<b class="nc">&nbsp;    super.addNotify();</b>
+<b class="nc">&nbsp;    MusicManager.resume();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Called when the panel is removed from the Swing hierarchy.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;Pauses background music to free audio resources.
+&nbsp;   */
+&nbsp;  @Override
+&nbsp;  public void removeNotify() {
+<b class="nc">&nbsp;    super.removeNotify();</b>
+<b class="nc">&nbsp;    MusicManager.pause();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Callback triggered when a locked door is unlocked. Starts a fade animation from the locked-door
+&nbsp;   * icon to the unlocked-door (empty) icon.
+&nbsp;   *
+&nbsp;   * @param row the row of the door tile
+&nbsp;   * @param col the column of the door tile
+&nbsp;   * @param fromIcon the locked door icon
+&nbsp;   * @param toIcon the unlocked door icon
+&nbsp;   */
+&nbsp;  private void onDoorUnlocked(int row, int col, ImageIcon fromIcon, ImageIcon toIcon) {
+<b class="nc">&nbsp;    animationManager.startFade(new Point(col, row), fromIcon, toIcon);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Renders all visible tiles and actors within the viewport centered on Chap.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method clears the panel and repopulates it with {@link JLabel}s representing each tile
+&nbsp;   * in the visible area. The icons for tiles, Chap, and other actors (e.g. spiders) are drawn in
+&nbsp;   * layers to ensure proper visual overlap,
+&nbsp;   */
+&nbsp;  private void renderTiles() {
+<b class="nc">&nbsp;    removeAll();</b>
+&nbsp;
+<b class="nc">&nbsp;    Chap chap = state.getChap();</b>
+<b class="nc">&nbsp;    List&lt;List&lt;Tile&gt;&gt; grid = state.maze().tiles();</b>
+&nbsp;
+<b class="nc">&nbsp;    int centerX = chap.position().x;</b>
+<b class="nc">&nbsp;    int centerY = chap.position().y;</b>
+&nbsp;
+<b class="nc">&nbsp;    int startRow = Math.max(0, Math.min(centerY - HALF_VIEW, grid.size() - VIEW_SIZE));</b>
+<b class="nc">&nbsp;    int startCol = Math.max(0, Math.min(centerX - HALF_VIEW, grid.get(0).size() - VIEW_SIZE));</b>
+<b class="nc">&nbsp;    int endRow = Math.min(grid.size(), startRow + VIEW_SIZE);</b>
+<b class="nc">&nbsp;    int endCol = Math.min(grid.get(0).size(), startCol + VIEW_SIZE);</b>
+&nbsp;
+<b class="nc">&nbsp;    for (int r = startRow; r &lt; endRow; r++) {</b>
+<b class="nc">&nbsp;      for (int c = startCol; c &lt; endCol; c++) {</b>
+<b class="nc">&nbsp;        Tile t = grid.get(r).get(c);</b>
+&nbsp;
+&nbsp;        // Replace collected/used tiles with EmptyTile
+<b class="nc">&nbsp;        Tile renderTile = t;</b>
+<b class="nc">&nbsp;        if ((t instanceof TreasureTile treasure &amp;&amp; treasure.collected())</b>
+<b class="nc">&nbsp;            || (t instanceof KeyTile keyTile &amp;&amp; keyTile.collected())</b>
+<b class="nc">&nbsp;            || (t instanceof LockedDoorTile door &amp;&amp; !door.locked())</b>
+<b class="nc">&nbsp;            || (t instanceof ExitLockTile exit &amp;&amp; exit.open())) {</b>
+<b class="nc">&nbsp;          renderTile = new EmptyTile();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        ImageIcon tileIcon = IconsManager.getIcon(renderTile);</b>
+<b class="nc">&nbsp;        final ImageIcon finalTileIcon = tileIcon;</b>
+<b class="nc">&nbsp;        final int row = r;</b>
+<b class="nc">&nbsp;        final int col = c;</b>
+&nbsp;
+<b class="nc">&nbsp;        JLabel label =</b>
+<b class="nc">&nbsp;            new JLabel() {</b>
+&nbsp;              @Override
+&nbsp;              protected void paintComponent(Graphics g) {
+<b class="nc">&nbsp;                super.paintComponent(g);</b>
+<b class="nc">&nbsp;                Graphics2D g2 = (Graphics2D) g.create();</b>
+&nbsp;
+&nbsp;                // Draw tile (with animation fade effects)
+<b class="nc">&nbsp;                animationManager.paintTile(</b>
+<b class="nc">&nbsp;                    g2, row, col, finalTileIcon, getWidth(), getHeight(), this);</b>
+&nbsp;
+&nbsp;                // Draw chap if he occupies this tile
+<b class="nc">&nbsp;                Chap currentChap = state.getChap();</b>
+<b class="nc">&nbsp;                if (currentChap.position().x == col &amp;&amp; currentChap.position().y == row) {</b>
+<b class="nc">&nbsp;                  ImageIcon chapIcon = IconsManager.getChapIcon(state.validDirection(), chapFrame);</b>
+<b class="nc">&nbsp;                  g.drawImage(chapIcon.getImage(), 0, 0, getWidth(), getHeight(), this);</b>
+&nbsp;                }
+&nbsp;
+&nbsp;                // Draw spiders (or other actors)
+<b class="nc">&nbsp;                for (Actor actor : state.actors()) {</b>
+<b class="nc">&nbsp;                  if (actor instanceof Spider spider) {</b>
+<b class="nc">&nbsp;                    if (spider.position().x == col &amp;&amp; spider.position().y == row) {</b>
+<b class="nc">&nbsp;                      ImageIcon spiderIcon =</b>
+<b class="nc">&nbsp;                          IconsManager.getSpiderIcon(state.validDirection(), spiderFrame);</b>
+<b class="nc">&nbsp;                      g.drawImage(spiderIcon.getImage(), 0, 0, getWidth(), getHeight(), this);</b>
+&nbsp;                    }
+&nbsp;                  }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                g2.dispose();</b>
+&nbsp;              }
+&nbsp;            };
+&nbsp;
+<b class="nc">&nbsp;        label.setBorder(null);</b>
+<b class="nc">&nbsp;        add(label);</b>
+&nbsp;      }
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    revalidate();</b>
+<b class="nc">&nbsp;    repaint();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Refreshed the viewport to reflect any changes in Chap&#39;s position or the tile grid.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;Triggers sound effects for relevant events, updates the internal state, and re-renders the
+&nbsp;   * visible grid and Chap&#39;s new position.
+&nbsp;   *
+&nbsp;   * @param newState Set the current state to render
+&nbsp;   */
+&nbsp;  public void refresh(GameState newState) {
+<b class="nc">&nbsp;    soundEventDetector.detect(this.state, newState);</b>
+&nbsp;
+<b class="nc">&nbsp;    Point oldPos = (state != null) ? state.getChap().position() : null;</b>
+<b class="nc">&nbsp;    Point newPos = newState.getChap().position();</b>
+&nbsp;
+<b class="nc">&nbsp;    if (oldPos != null &amp;&amp; !oldPos.equals(newPos)) {</b>
+<b class="nc">&nbsp;      chapFrame = (chapFrame == 1) ? 2 : 1;</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    this.state = newState;</b>
+<b class="nc">&nbsp;    renderTiles();</b>
+<b class="nc">&nbsp;    updateInfoMessage();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Updates the information message shown when Chap steps on an {@link InfoTile}
+&nbsp;   *
+&nbsp;   * &lt;p&gt;The message is displayed as a semi-transparent overlay at the bottom of the panel. If Chap
+&nbsp;   * leaves the InfoTile, the message disappears.
+&nbsp;   */
+&nbsp;  private void updateInfoMessage() {
+<b class="nc">&nbsp;    Chap chap = state.getChap();</b>
+<b class="nc">&nbsp;    List&lt;List&lt;Tile&gt;&gt; tiles = state.maze().tiles();</b>
+&nbsp;
+<b class="nc">&nbsp;    Tile currentTile = tiles.get(chap.position().y).get(chap.position().x);</b>
+&nbsp;
+<b class="nc">&nbsp;    if (currentTile instanceof InfoTile infoTile) {</b>
+<b class="nc">&nbsp;      if (!onInfoTile) {</b>
+<b class="nc">&nbsp;        onInfoTile = true;</b>
+<b class="nc">&nbsp;        infoMessage = infoTile.info();</b>
+&nbsp;      }
+&nbsp;    } else {
+<b class="nc">&nbsp;      onInfoTile = false;</b>
+<b class="nc">&nbsp;      infoMessage = null;</b>
+&nbsp;    }
+<b class="nc">&nbsp;    repaint();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Paints all children components and overlays the info message if applicable.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;The overlay is a translucent rectangle with centered red text displayed near the bottom of
+&nbsp;   * the panel.
+&nbsp;   *
+&nbsp;   * @param g the {@link Graphics} context used for rendering
+&nbsp;   */
+&nbsp;  @Override
+&nbsp;  protected void paintChildren(Graphics g) {
+<b class="nc">&nbsp;    super.paintChildren(g);</b>
+&nbsp;
+<b class="nc">&nbsp;    if (infoMessage != null) {</b>
+<b class="nc">&nbsp;      Graphics g2 = (Graphics2D) g.create();</b>
+&nbsp;
+<b class="nc">&nbsp;      int panelWidth = getWidth();</b>
+<b class="nc">&nbsp;      int panelHeight = getHeight();</b>
+&nbsp;
+<b class="nc">&nbsp;      g2.setColor(new Color(0, 0, 0, 150));</b>
+<b class="nc">&nbsp;      g2.fillRoundRect(20, panelHeight - 80, panelWidth - 40, 60, 20, 20);</b>
+&nbsp;
+<b class="nc">&nbsp;      g2.setColor(Color.RED);</b>
+<b class="nc">&nbsp;      g2.setFont(getFont().deriveFont(Font.BOLD, 20f));</b>
+<b class="nc">&nbsp;      FontMetrics fm = g2.getFontMetrics();</b>
+<b class="nc">&nbsp;      int textWidth = fm.stringWidth(infoMessage);</b>
+<b class="nc">&nbsp;      g2.drawString(infoMessage, (panelWidth - textWidth) / 2, panelHeight - 40);</b>
+&nbsp;
+<b class="nc">&nbsp;      g2.dispose();</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

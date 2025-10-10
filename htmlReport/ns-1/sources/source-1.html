@@ -1,0 +1,315 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > AppButton</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: AppButton (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AppButton</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/24)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AppButton$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">AppButton$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/34)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import java.awt.Color;
+&nbsp;import java.awt.Cursor;
+&nbsp;import java.awt.Font;
+&nbsp;import java.awt.event.MouseAdapter;
+&nbsp;import java.awt.event.MouseEvent;
+&nbsp;import java.awt.font.FontRenderContext;
+&nbsp;import javax.swing.ImageIcon;
+&nbsp;import javax.swing.JLabel;
+&nbsp;
+&nbsp;/**
+&nbsp; * An application button with hover effect and automatic scaling/positioning.
+&nbsp; *
+&nbsp; * @author Piper Inns Hall
+&nbsp; */
+<b class="nc">&nbsp;public class AppButton extends JLabel {</b>
+&nbsp;
+&nbsp;  /* Used to add slight right padding inside text boxes */
+&nbsp;  private static final int TEXT_PAD = 20;
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Creates an image based button scaled to a target width.
+&nbsp;   *
+&nbsp;   * @param normal Icons for normal state
+&nbsp;   * @param hover Icons for hover state (if null, normal is used)
+&nbsp;   * @param targetWidth Desired width of the button
+&nbsp;   * @param x X position
+&nbsp;   * @param y Y position
+&nbsp;   * @param onClick Runnable to run on click
+&nbsp;   */
+&nbsp;  public AppButton(
+&nbsp;      final Icons normal,
+&nbsp;      final Icons hover,
+&nbsp;      final int targetWidth,
+&nbsp;      final int x,
+&nbsp;      final int y,
+<b class="nc">&nbsp;      final Runnable onClick) {</b>
+&nbsp;
+<b class="nc">&nbsp;    assert normal != null : &quot;normal icon cannot be null&quot;;</b>
+<b class="nc">&nbsp;    assert targetWidth &gt; 0 : &quot;target width must be positive&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;    int w = targetWidth;</b>
+<b class="nc">&nbsp;    int h = targetWidth * normal.icon.getIconHeight() / normal.icon.getIconWidth();</b>
+&nbsp;
+<b class="nc">&nbsp;    ImageIcon normalIcon = normal.scaled(w, h);</b>
+<b class="nc">&nbsp;    ImageIcon hoverIcon = (hover != null ? hover : normal).scaled(w, h);</b>
+&nbsp;
+<b class="nc">&nbsp;    setIcon(normalIcon);</b>
+<b class="nc">&nbsp;    setBounds(x, y, w, h);</b>
+<b class="nc">&nbsp;    setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</b>
+&nbsp;
+<b class="nc">&nbsp;    addMouseListener(</b>
+<b class="nc">&nbsp;        new MouseAdapter() {</b>
+&nbsp;          @Override
+&nbsp;          public void mouseEntered(MouseEvent e) {
+<b class="nc">&nbsp;            setIcon(hoverIcon);</b>
+&nbsp;          }
+&nbsp;
+&nbsp;          @Override
+&nbsp;          public void mouseExited(MouseEvent e) {
+<b class="nc">&nbsp;            setIcon(normalIcon);</b>
+&nbsp;          }
+&nbsp;
+&nbsp;          @Override
+&nbsp;          public void mouseClicked(MouseEvent e) {
+<b class="nc">&nbsp;            if (onClick != null) {</b>
+<b class="nc">&nbsp;              onClick.run();</b>
+&nbsp;            }
+&nbsp;          }
+&nbsp;        });
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Creates a text based button scaled
+&nbsp;   *
+&nbsp;   * @param text Button text
+&nbsp;   * @param normal Text color for normal state
+&nbsp;   * @param hover Text color for hover state
+&nbsp;   * @param targetWidth Desired width of the button
+&nbsp;   * @param x X position
+&nbsp;   * @param y Y position
+&nbsp;   * @param onClick Runnable to run on click
+&nbsp;   */
+&nbsp;  public AppButton(
+&nbsp;      final String text,
+&nbsp;      final Font font,
+&nbsp;      final Color normal,
+&nbsp;      final Color hover,
+&nbsp;      final int x,
+&nbsp;      final int y,
+<b class="nc">&nbsp;      final Runnable onClick) {</b>
+&nbsp;
+<b class="nc">&nbsp;    assert text != null &amp;&amp; !text.isEmpty() : &quot;text cannot be null or empty&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;    setText(text);</b>
+<b class="nc">&nbsp;    setFont(font);</b>
+&nbsp;
+<b class="nc">&nbsp;    FontRenderContext frc = new FontRenderContext(null, true, true);</b>
+<b class="nc">&nbsp;    int w = (int) Math.ceil(font.getStringBounds(text, frc).getWidth());</b>
+<b class="nc">&nbsp;    int h = (int) Math.ceil(font.getStringBounds(text, frc).getHeight());</b>
+&nbsp;
+<b class="nc">&nbsp;    setPreferredSize(new java.awt.Dimension(w, h));</b>
+<b class="nc">&nbsp;    setBounds(x, y, w + TEXT_PAD, h);</b>
+&nbsp;
+<b class="nc">&nbsp;    setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</b>
+&nbsp;
+<b class="nc">&nbsp;    setForeground(normal);</b>
+&nbsp;
+<b class="nc">&nbsp;    addMouseListener(</b>
+<b class="nc">&nbsp;        new MouseAdapter() {</b>
+&nbsp;          @Override
+&nbsp;          public void mouseEntered(MouseEvent e) {
+<b class="nc">&nbsp;            setForeground(hover);</b>
+&nbsp;          }
+&nbsp;
+&nbsp;          @Override
+&nbsp;          public void mouseExited(MouseEvent e) {
+<b class="nc">&nbsp;            setForeground(normal);</b>
+&nbsp;          }
+&nbsp;
+&nbsp;          @Override
+&nbsp;          public void mouseClicked(MouseEvent e) {
+<b class="nc">&nbsp;            if (onClick != null) {</b>
+<b class="nc">&nbsp;              onClick.run();</b>
+&nbsp;            }
+&nbsp;          }
+&nbsp;        });
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

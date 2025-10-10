@@ -1,0 +1,401 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > GameplayState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.app</a>
+</div>
+
+<h1>Coverage Summary for Class: GameplayState (nz.ac.wgtn.swen225.lc.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameplayState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/119)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GameplayState$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">GameplayState$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/19)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/121)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.app;
+&nbsp;
+&nbsp;import java.awt.Color;
+&nbsp;import java.util.List;
+&nbsp;import javax.swing.JLabel;
+&nbsp;import nz.ac.wgtn.swen225.lc.domain.*;
+&nbsp;import nz.ac.wgtn.swen225.lc.recorder.*;
+&nbsp;import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
+&nbsp;
+&nbsp;public class GameplayState {
+&nbsp;
+&nbsp;  private final AppStateManager manager;
+&nbsp;  private final AppController controller;
+&nbsp;  private final Recorder&lt;Move&lt;ChapData&gt;&gt; recorder;
+&nbsp;  private final RendererPanel panel;
+&nbsp;  private final JLabel timerLabel;
+&nbsp;  private final AppTimer timer;
+&nbsp;
+&nbsp;  private final JLabel treasuresCollectedLabel;
+&nbsp;  private final JLabel treasuresLeftLabel;
+&nbsp;
+<b class="nc">&nbsp;  private int moveId = 0;</b>
+&nbsp;
+<b class="nc">&nbsp;  public GameplayState(final AppStateManager manager, final String level) {</b>
+<b class="nc">&nbsp;    this.manager = manager;</b>
+&nbsp;
+<b class="nc">&nbsp;    controller = new AppController(level);</b>
+&nbsp;
+&nbsp;    // Recorder setup
+<b class="nc">&nbsp;    RuntimeTypeAdapterFactory&lt;Tile&gt; tileAdapter =</b>
+<b class="nc">&nbsp;        RuntimeTypeAdapterFactory.of(Tile.class, &quot;type&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(TreasureTile.class, &quot;TreasureTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(WallTile.class, &quot;WallTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(EmptyTile.class, &quot;EmptyTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(ExitLockTile.class, &quot;ExitLockTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(InfoTile.class, &quot;InfoTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(KeyTile.class, &quot;KeyTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(LockedDoorTile.class, &quot;LockedDoorTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(ExitTile.class, &quot;ExitTile&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);</b>
+<b class="nc">&nbsp;    java.lang.reflect.Type moveListType =</b>
+<b class="nc">&nbsp;        new com.google.gson.reflect.TypeToken&lt;List&lt;Move&lt;ChapData&gt;&gt;&gt;() {}.getType();</b>
+&nbsp;
+<b class="nc">&nbsp;    recorder = new Recorder&lt;&gt;(serializer, moveListType, level);</b>
+&nbsp;
+&nbsp;    // Panel
+<b class="nc">&nbsp;    panel = new RendererPanel(controller.state());</b>
+&nbsp;
+&nbsp;    // Timer label
+<b class="nc">&nbsp;    timerLabel = new JLabel(&quot;120s&quot;);</b>
+<b class="nc">&nbsp;    timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));</b>
+<b class="nc">&nbsp;    timerLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    timerLabel.setBounds(20, 0, 200, 50);</b>
+&nbsp;
+&nbsp;    // Treasures labels
+<b class="nc">&nbsp;    treasuresCollectedLabel = new JLabel(&quot;Collected: 0&quot;);</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setBounds(20, 50, 200, 30);</b>
+&nbsp;
+<b class="nc">&nbsp;    ExitLockTile exitLock =</b>
+<b class="nc">&nbsp;        controller.state().maze().tiles().stream()</b>
+<b class="nc">&nbsp;            .flatMap(List::stream)</b>
+<b class="nc">&nbsp;            .filter(t -&gt; t instanceof ExitLockTile)</b>
+<b class="nc">&nbsp;            .map(t -&gt; (ExitLockTile) t)</b>
+<b class="nc">&nbsp;            .findFirst()</b>
+<b class="nc">&nbsp;            .orElseThrow(() -&gt; new IllegalStateException(&quot;No ExitLockTile found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;    treasuresLeftLabel = new JLabel(&quot;Left: &quot; + exitLock.treasureAmount());</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setBounds(20, 80, 200, 30);</b>
+&nbsp;
+&nbsp;    // Timer
+<b class="nc">&nbsp;    timer =</b>
+&nbsp;        new AppTimer(
+&nbsp;            120,
+<b class="nc">&nbsp;            e -&gt; timerLabel.setText(((AppTimer) e.getSource()).remaining() + &quot;s&quot;),</b>
+<b class="nc">&nbsp;            manager::toGameOver);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  /** Constructor for loading a saved game */
+&nbsp;  public GameplayState(
+<b class="nc">&nbsp;      final AppStateManager manager, GameState loadedState, int timeRemaining, String levelId) {</b>
+<b class="nc">&nbsp;    this.manager = manager;</b>
+&nbsp;
+&nbsp;    // Use the loaded state instead of creating a new one
+<b class="nc">&nbsp;    controller = new AppController(loadedState);</b>
+&nbsp;
+&nbsp;    // Recorder setup (same as before)
+<b class="nc">&nbsp;    RuntimeTypeAdapterFactory&lt;Tile&gt; tileAdapter =</b>
+<b class="nc">&nbsp;        RuntimeTypeAdapterFactory.of(Tile.class, &quot;type&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(TreasureTile.class, &quot;TreasureTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(WallTile.class, &quot;WallTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(EmptyTile.class, &quot;EmptyTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(ExitLockTile.class, &quot;ExitLockTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(InfoTile.class, &quot;InfoTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(KeyTile.class, &quot;KeyTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(LockedDoorTile.class, &quot;LockedDoorTile&quot;)</b>
+<b class="nc">&nbsp;            .registerSubtype(ExitTile.class, &quot;ExitTile&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;    SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);</b>
+<b class="nc">&nbsp;    java.lang.reflect.Type moveListType =</b>
+<b class="nc">&nbsp;        new com.google.gson.reflect.TypeToken&lt;List&lt;Move&lt;ChapData&gt;&gt;&gt;() {}.getType();</b>
+&nbsp;
+<b class="nc">&nbsp;    recorder = new Recorder&lt;&gt;(serializer, moveListType, manager.level());</b>
+&nbsp;
+&nbsp;    // Panel
+<b class="nc">&nbsp;    panel = new RendererPanel(controller.state());</b>
+&nbsp;
+&nbsp;    // Timer label
+<b class="nc">&nbsp;    timerLabel = new JLabel(timeRemaining + &quot;s&quot;);</b>
+<b class="nc">&nbsp;    timerLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(50));</b>
+<b class="nc">&nbsp;    timerLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    timerLabel.setBounds(20, 0, 200, 50);</b>
+&nbsp;
+&nbsp;    // Treasures labels
+<b class="nc">&nbsp;    treasuresCollectedLabel = new JLabel(&quot;Collected: &quot; + loadedState.treasures());</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    treasuresCollectedLabel.setBounds(20, 50, 200, 30);</b>
+&nbsp;
+<b class="nc">&nbsp;    ExitLockTile exitLock =</b>
+<b class="nc">&nbsp;        loadedState.maze().tiles().stream()</b>
+<b class="nc">&nbsp;            .flatMap(List::stream)</b>
+<b class="nc">&nbsp;            .filter(t -&gt; t instanceof ExitLockTile)</b>
+<b class="nc">&nbsp;            .map(t -&gt; (ExitLockTile) t)</b>
+<b class="nc">&nbsp;            .findFirst()</b>
+<b class="nc">&nbsp;            .orElseThrow(() -&gt; new IllegalStateException(&quot;No ExitLockTile found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;    treasuresLeftLabel =</b>
+<b class="nc">&nbsp;        new JLabel(&quot;Left: &quot; + (exitLock.treasureAmount() - loadedState.treasures()));</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(25));</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setForeground(Color.WHITE);</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setBounds(20, 80, 200, 30);</b>
+&nbsp;
+&nbsp;    // Timer with loaded time
+<b class="nc">&nbsp;    timer =</b>
+&nbsp;        new AppTimer(
+&nbsp;            timeRemaining,
+<b class="nc">&nbsp;            e -&gt; timerLabel.setText(((AppTimer) e.getSource()).remaining() + &quot;s&quot;),</b>
+<b class="nc">&nbsp;            manager::toGameOver);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void move(Direction dir) {
+<b class="nc">&nbsp;    controller.move(dir);</b>
+<b class="nc">&nbsp;    panel.refresh(controller.state());</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  private int nextId() {
+<b class="nc">&nbsp;    return ++moveId;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void tick() {
+<b class="nc">&nbsp;    controller.tick();</b>
+<b class="nc">&nbsp;    record(controller.state().direction());</b>
+<b class="nc">&nbsp;    panel.refresh(controller.state());</b>
+&nbsp;
+&nbsp;    // Update treasures collected
+<b class="nc">&nbsp;    treasuresCollectedLabel.setText(&quot;Collected: &quot; + controller.state().treasures());</b>
+&nbsp;
+&nbsp;    // Update treasures left
+<b class="nc">&nbsp;    int treasuresAmount =</b>
+<b class="nc">&nbsp;        controller.state().maze().tiles().stream()</b>
+<b class="nc">&nbsp;            .flatMap(List::stream)</b>
+<b class="nc">&nbsp;            .filter(t -&gt; t instanceof ExitLockTile)</b>
+<b class="nc">&nbsp;            .map(t -&gt; (ExitLockTile) t)</b>
+<b class="nc">&nbsp;            .findFirst()</b>
+<b class="nc">&nbsp;            .map(ExitLockTile::treasureAmount)</b>
+<b class="nc">&nbsp;            .orElse(0);</b>
+<b class="nc">&nbsp;    treasuresLeftLabel.setText(&quot;Left: &quot; + (treasuresAmount - controller.state().treasures()));</b>
+&nbsp;
+<b class="nc">&nbsp;    checkLevelState();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void record(Direction dir) {
+<b class="nc">&nbsp;    int id = nextId();</b>
+<b class="nc">&nbsp;    recorder.recordMove(id, new Move&lt;&gt;(id, new ChapData(controller.state().getChap(), id, dir)));</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  private void checkLevelState() {
+<b class="nc">&nbsp;    GameState state = controller.state();</b>
+<b class="nc">&nbsp;    List&lt;List&lt;Tile&gt;&gt; grid = state.maze().tiles();</b>
+<b class="nc">&nbsp;    Chap chap = state.getChap();</b>
+<b class="nc">&nbsp;    Tile chapTile = grid.get(chap.position().y).get(chap.position().x);</b>
+&nbsp;
+<b class="nc">&nbsp;    if (chapTile instanceof ExitTile) {</b>
+<b class="nc">&nbsp;      recorder.writeCurrentMoveHistory();</b>
+<b class="nc">&nbsp;      manager.toVictory();</b>
+&nbsp;      return;
+&nbsp;    }
+&nbsp;
+&nbsp;    // Check for spider or lava collision
+<b class="nc">&nbsp;    if (controller.model().chapCollided(state)) {</b>
+<b class="nc">&nbsp;      recorder.writeCurrentMoveHistory();</b>
+<b class="nc">&nbsp;      manager.toGameOver();</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  public int timeRemaining() {
+<b class="nc">&nbsp;    return timer.remaining();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AppController controller() {
+<b class="nc">&nbsp;    return controller;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Recorder recorder() {
+<b class="nc">&nbsp;    return recorder;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public RendererPanel panel() {
+<b class="nc">&nbsp;    return panel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public JLabel timerLabel() {
+<b class="nc">&nbsp;    return timerLabel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public JLabel treasuresCollectedLabel() {
+<b class="nc">&nbsp;    return treasuresCollectedLabel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public JLabel treasuresLeftLabel() {
+<b class="nc">&nbsp;    return treasuresLeftLabel;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AppTimer timer() {
+<b class="nc">&nbsp;    return timer;</b>
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>

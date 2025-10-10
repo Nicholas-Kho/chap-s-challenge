@@ -49,30 +49,30 @@ public class FuzzTest {
 
   @Test
   public void testLevel2() {
-    //    AppController controller = new AppController("level2");
-    //    GameModel model = controller.model();
-    //
-    //    long endTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(10);
-    //
-    //    while (System.currentTimeMillis() < endTime) {
-    //      Direction[] testDir = generator.generate();
-    //      try {
-    //        for (Direction d : testDir) {
-    //          model.setDirection(d);
-    //          controller.tick();
-    //        }
-    //      } catch (IllegalArgumentException | IllegalStateException e) {
-    //        // ignore expected invalid moves
-    //      } catch (NullPointerException | AssertionError e) {
-    //        // unexpected invariant violation -> fail the test
-    //        throw e;
-    //      }
-    //
-    //      try {
-    //        Thread.sleep(20);
-    //      } catch (InterruptedException e) {
-    //        Thread.currentThread().interrupt();
-    //      }
-    //    }
+    AppController controller = new AppController("level2");
+    GameModel model = controller.model();
+
+    long endTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(60);
+
+    while (System.currentTimeMillis() < endTime) {
+      Direction[] testDir = generator.generate();
+      try {
+        for (Direction d : testDir) {
+          model.setDirection(d);
+          controller.tick();
+        }
+      } catch (IllegalArgumentException | IllegalStateException e) {
+        // ignore expected invalid moves
+      } catch (NullPointerException | AssertionError e) {
+        // unexpected invariant violation -> fail the test
+        throw e;
+      }
+
+      try {
+        Thread.sleep(20);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    }
   }
 }

@@ -1,0 +1,237 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <title>Coverage Report > MusicManager</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">nz.ac.wgtn.swen225.lc.renderer</a>
+</div>
+
+<h1>Coverage Summary for Class: MusicManager (nz.ac.wgtn.swen225.lc.renderer)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MusicManager</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/33)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package nz.ac.wgtn.swen225.lc.renderer;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.net.URL;
+&nbsp;import javax.sound.sampled.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Utility class responsible for managing background music playback during gameplay.
+&nbsp; *
+&nbsp; * &lt;p&gt;The {@code MusicManager} supports starting, pausing, resuming, and stopping looping background
+&nbsp; * audio from predefined sound files located in the {@code renderer/sounds/} directory. Audio files
+&nbsp; * must be in a format compatible with {@link AudioSystem}, such as WAV.
+&nbsp; *
+&nbsp; * &lt;p&gt;Example usage:
+&nbsp; *
+&nbsp; * &lt;pre&gt;{@code
+&nbsp; * MusicManager.start(&quot;music.wav&quot;);
+&nbsp; * ...
+&nbsp; * MusicManager.stop();
+&nbsp; * }&lt;/pre&gt;
+&nbsp; *
+&nbsp; * &lt;p&gt;This class ensures that only one music clip plays at a time and handles pause/resume state
+&nbsp; * restoration across the panel lifecycle events.
+&nbsp; *
+&nbsp; * @author Laurie Rolfe
+&nbsp; */
+<b class="nc">&nbsp;public class MusicManager {</b>
+&nbsp;
+&nbsp;  /** The currently playing background music clip. */
+&nbsp;  private static Clip musicClip;
+&nbsp;
+&nbsp;  /** The last playback position (in microseconds) when music was paused. */
+<b class="nc">&nbsp;  private static long pausePosition = 0;</b>
+&nbsp;
+&nbsp;  /** The currently loaded music file name. */
+&nbsp;  private static String currentFile;
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Starts playing a background music track.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;If another track is currently playing, it will be stopped first. The track loops
+&nbsp;   * continuously until {@link #stop()} is called or the panel is disposed.
+&nbsp;   *
+&nbsp;   * @param fileName The name of the music file (e.g., {@code &quot;music.wav&quot;} located in {@code
+&nbsp;   *     renderer/sounds/}.
+&nbsp;   * @throws IllegalArgumentException If the specified file cannot be found in the resources.
+&nbsp;   */
+&nbsp;  public static void start(String fileName) {
+<b class="nc">&nbsp;    stop(); // Stop any existing music before starting a new track.</b>
+<b class="nc">&nbsp;    currentFile = fileName;</b>
+&nbsp;    try {
+<b class="nc">&nbsp;      String path = &quot;renderer/sounds/&quot; + fileName;</b>
+<b class="nc">&nbsp;      URL url = MusicManager.class.getClassLoader().getResource(path);</b>
+<b class="nc">&nbsp;      if (url == null) {</b>
+<b class="nc">&nbsp;        throw new IllegalArgumentException(&quot;Missing background music: &quot; + path);</b>
+&nbsp;      }
+&nbsp;
+<b class="nc">&nbsp;      try (AudioInputStream audioIn = AudioSystem.getAudioInputStream(url)) {</b>
+<b class="nc">&nbsp;        musicClip = AudioSystem.getClip();</b>
+<b class="nc">&nbsp;        musicClip.open(audioIn);</b>
+&nbsp;
+&nbsp;        // Adjust volume (if supported)
+<b class="nc">&nbsp;        if (musicClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {</b>
+<b class="nc">&nbsp;          FloatControl volume = (FloatControl) musicClip.getControl(FloatControl.Type.MASTER_GAIN);</b>
+<b class="nc">&nbsp;          volume.setValue(-12.0f);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        musicClip.loop(Clip.LOOP_CONTINUOUSLY);</b>
+<b class="nc">&nbsp;        musicClip.start();</b>
+<b class="nc">&nbsp;        pausePosition = 0;</b>
+&nbsp;      }
+&nbsp;    } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+<b class="nc">&nbsp;      System.err.println(&quot;[MusicManager] Failed to start music: &quot; + e.getMessage());</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Pauses playback of the current music clip.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;The playback position is remembered so that {@link #resume()} can continue from the same
+&nbsp;   * point later.
+&nbsp;   */
+&nbsp;  public static void pause() {
+<b class="nc">&nbsp;    if (musicClip != null &amp;&amp; musicClip.isRunning()) {</b>
+<b class="nc">&nbsp;      pausePosition = musicClip.getMicrosecondPosition();</b>
+<b class="nc">&nbsp;      musicClip.stop();</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Resumes playback from the last paused position.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;If the clip was closed or missing, it will reload the last played file.
+&nbsp;   */
+&nbsp;  public static void resume() {
+<b class="nc">&nbsp;    if (musicClip != null &amp;&amp; !musicClip.isRunning()) {</b>
+<b class="nc">&nbsp;      musicClip.setMicrosecondPosition(pausePosition);</b>
+<b class="nc">&nbsp;      musicClip.start();</b>
+<b class="nc">&nbsp;    } else if (musicClip == null &amp;&amp; currentFile != null) {</b>
+<b class="nc">&nbsp;      start(currentFile);</b>
+<b class="nc">&nbsp;      if (musicClip != null) {</b>
+<b class="nc">&nbsp;        musicClip.setMicrosecondPosition(pausePosition);</b>
+<b class="nc">&nbsp;        musicClip.start();</b>
+&nbsp;      }
+&nbsp;    }
+&nbsp;  }
+&nbsp;
+&nbsp;  /**
+&nbsp;   * Stops any currently playing background music.
+&nbsp;   *
+&nbsp;   * &lt;p&gt;This method closes and releases the audio clip to free system resources. It is safe to call
+&nbsp;   * this method even if no music is playing.
+&nbsp;   */
+&nbsp;  public static void stop() {
+<b class="nc">&nbsp;    if (musicClip != null) {</b>
+<b class="nc">&nbsp;      musicClip.stop();</b>
+<b class="nc">&nbsp;      musicClip.close();</b>
+<b class="nc">&nbsp;      musicClip = null;</b>
+&nbsp;    }
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2025-10-10 23:07</div>
+</div>
+</body>
+</html>
