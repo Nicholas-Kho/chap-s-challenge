@@ -56,20 +56,32 @@ public class Recorder<T extends Move> {
     this.timer = new Timer(tickDelay, a -> tick());
   }
 
+  /** Calls the observer when the timer has ticked. */
   public void tick() {
     currentTick++;
     onUpdate.update(currentTick);
   }
 
+  /**
+   * Start the timer. Takes in an observer that takes in an integer. The observer will be updated
+   * whenever the timer has ticked.
+   *
+   * @param onUpdate
+   */
   public void start(Observer<Integer> onUpdate) {
     this.onUpdate = onUpdate;
     timer.start();
   }
 
+  /** Stop the Swing Recorder timer. */
   public void stop() {
     timer.stop();
   }
 
+  /**
+   * Increment the recorder speed timer. Uses the speedValues list to pick a new speed. If the speed
+   * index exceeds the speedValues list, it will not change.
+   */
   public void updateTimerSpeed() {
     double multiplier = speedValues.get(speedValueIndex);
     int newDelay = (int) Math.max(1, tickDelay / multiplier);
@@ -77,6 +89,7 @@ public class Recorder<T extends Move> {
     timer.setInitialDelay(newDelay);
   }
 
+  /** Increase the speed of the recorder timer. */
   public void speedUp() {
     if (speedValueIndex < speedValues.size() - 1) {
       speedValueIndex++;
@@ -84,6 +97,7 @@ public class Recorder<T extends Move> {
     }
   }
 
+  /** Decrease the speed of the Recorder timer. */
   public void speedDown() {
     if (speedValueIndex > 0) {
       speedValueIndex--;
@@ -91,14 +105,29 @@ public class Recorder<T extends Move> {
     }
   }
 
+  /**
+   * Fetch the Swing Recorder timer.
+   *
+   * @return
+   */
   public Timer timer() {
     return timer;
   }
 
+  /**
+   * Retrieve the list of speed values.
+   *
+   * @return
+   */
   public List<Double> getSpeedValues() {
     return speedValues;
   }
 
+  /**
+   * Get the current speed index.
+   *
+   * @return
+   */
   public Integer getSpeedIndex() {
     return speedValueIndex;
   }
@@ -160,7 +189,7 @@ public class Recorder<T extends Move> {
   }
 
   /**
-   * Getter for the recorder's identifier
+   * Getter for the recorder's identifier.
    *
    * @return
    */
