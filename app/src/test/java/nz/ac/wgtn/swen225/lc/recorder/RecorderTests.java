@@ -23,7 +23,7 @@ public class RecorderTests {
   private Recorder<Move<TestMoveData>> createTestRecorder() {
     SerializationStrategy serializer = new GsonSerializationStrategy();
     Type listType = new TypeToken<List<Move<TestMoveData>>>() {}.getType();
-    return new Recorder<Move<TestMoveData>>(serializer, listType);
+    return new Recorder<Move<TestMoveData>>(serializer, listType, "test");
   }
 
   @Test
@@ -162,7 +162,7 @@ public class RecorderTests {
             .registerSubtype(ExitTile.class, "ExitTile");
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
-    Recorder<Move<ChapData>> recorder = new Recorder<>(serializer, moveListType);
+    Recorder<Move<ChapData>> recorder = new Recorder<>(serializer, moveListType, "test");
   }
 
   @Test

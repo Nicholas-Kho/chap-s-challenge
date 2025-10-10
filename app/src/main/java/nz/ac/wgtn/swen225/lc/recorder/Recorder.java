@@ -1,6 +1,8 @@
 package nz.ac.wgtn.swen225.lc.recorder;
 
+import com.google.gson.reflect.TypeToken;
 import java.io.*;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,6 +44,8 @@ public class Recorder<T extends Move> {
   private Observer<Integer> onUpdate;
   private final List<Double> speedValues = List.of(0.33, 0.66, 1.0, 1.33, 1.66, 2.0);
   private int speedValueIndex = 1;
+  private String level;
+  private final Type moveType;
 
   /**
    * Constructor for Recorder
@@ -52,12 +56,14 @@ public class Recorder<T extends Move> {
    * @param serializer the serializer
    * @param listType the list type
    */
-  public Recorder(SerializationStrategy serializer, Type listType) {
+  public Recorder(SerializationStrategy serializer, Type listType, String level) {
     this.identifier = generateIdentifier();
     this.serializer = serializer;
     this.listType = listType;
     this.currentTick = 0;
+    this.level = level;
     this.timer = new Timer(tickDelay, a -> tick());
+    this.moveType = ((ParameterizedType) listType).getActualTypeArguments()[0];
   }
 
   /**
@@ -68,13 +74,24 @@ public class Recorder<T extends Move> {
    * @param listType
    * @param identifier
    */
-  public Recorder(SerializationStrategy serializer, Type listType, int identifier) {
+  public Recorder(SerializationStrategy serializer, Type listType, int identifier, String level) {
     this.identifier = identifier;
     readJsonHistory(identifier + ".json");
     this.serializer = serializer;
     this.listType = listType;
     this.currentTick = 0;
+    this.level = level;
     this.timer = new Timer(tickDelay, a -> tick());
+    this.moveType = ((ParameterizedType) listType).getActualTypeArguments()[0];
+  }
+
+  /**
+   * Retrieve the Level of the recorder.
+   *
+   * @return
+   */
+  public String getLevel() {
+    return level;
   }
 
   /** Calls the observer when the timer has ticked. */
@@ -221,6 +238,24 @@ public class Recorder<T extends Move> {
     return identifier;
   }
 
+  private static class ReplayData<T> {
+    String level;
+    List<T> moves;
+
+    ReplayData(String level, List<T> moves) {
+      this.level = level;
+      this.moves = moves;
+    }
+
+    public String level() {
+      return level;
+    }
+
+    public List<T> moves() {
+      return moves;
+    }
+  }
+
   /**
    * Saves the current history of moves into a replay.
    *
@@ -228,23 +263,21 @@ public class Recorder<T extends Move> {
    * `replay` directory with the recorder's unique identifier.
    */
   public void writeCurrentMoveHistory() {
-
-    // Ensure the directory exists
     File dir = new File("replays");
-    if (!dir.exists()) {
-      boolean created = dir.mkdirs();
-      if (!created) {
-        throw new IllegalStateException("Failed to create directory: " + dir.getAbsolutePath());
-      }
+    if (!dir.exists() && !dir.mkdirs()) {
+      throw new IllegalStateException("Failed to create directory: " + dir.getAbsolutePath());
     }
 
-    try (Writer writer = new FileWriter("replays/" + String.valueOf(identifier) + ".json")) {
-      serializer.toJson(moveHistory, writer, listType);
+    try (Writer writer = new FileWriter("replays/" + identifier + ".json")) {
+      ReplayData<T> data = new ReplayData<>(level, moveHistory);
+      Type replayDataType = TypeToken.getParameterized(ReplayData.class, moveType).getType();
+      serializer.toJson(data, writer, replayDataType);
     } catch (IOException e) {
-      throw new IllegalArgumentException("writeCurrentMoveHistoryL Error whilst writing to file");
+      throw new IllegalArgumentException(
+          "writeCurrentMoveHistory: Error whilst writing to file", e);
     }
 
-    System.out.println("Successfully written to " + identifier);
+    System.out.println("Successfully written replay " + identifier + " for level " + level);
   }
 
   /**
@@ -255,22 +288,23 @@ public class Recorder<T extends Move> {
    *
    * @param path the path
    */
+  @SuppressWarnings("unchecked")
   public void readJsonHistory(String path) {
     moveHistory.clear();
-
     try (Reader reader = new FileReader("replays/" + path)) {
-      List<T> loaded = serializer.fromJson(reader, listType);
-      if (loaded != null) {
-        moveHistory.addAll(loaded);
-
-        for (T move : loaded) {
+      Type replayDataType = TypeToken.getParameterized(ReplayData.class, moveType).getType();
+      ReplayData<T> data = serializer.fromJson(reader, replayDataType);
+      if (data != null && data.moves != null) {
+        this.level = data.level;
+        moveHistory.addAll(data.moves);
+        for (T move : data.moves) {
           moveMap.put(move.tick(), move);
         }
       }
     } catch (IOException e) {
-      throw new IllegalArgumentException("readJsonHistory: error whilst reading from file");
+      throw new IllegalArgumentException("readJsonHistory: error whilst reading from file", e);
     }
 
-    System.out.println("Successfully read replay from " + path);
+    System.out.println("Successfully read replay " + path + " for level " + level);
   }
 }
