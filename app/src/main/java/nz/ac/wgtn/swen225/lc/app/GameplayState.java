@@ -104,7 +104,7 @@ public class GameplayState {
     java.lang.reflect.Type moveListType =
         new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
 
-    recorder = new Recorder<>(serializer, moveListType);
+    recorder = new Recorder<>(serializer, moveListType, manager.level());
 
     // Panel
     panel = new RendererPanel(controller.state());
