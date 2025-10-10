@@ -23,22 +23,20 @@ public class GameModel {
   /** Store the instant move across ticks */
   private Direction instantDir = Direction.NONE;
 
-  /**
-   * Finds the other teleport tile with the same id as the one Chap stepped on.
-   */
+  /** Finds the other teleport tile with the same id as the one Chap stepped on. */
   private Point findOtherTeleport(Maze maze, TeleportTile current, Point currentPos) {
     for (int y = 0; y < maze.tiles().size(); y++) {
       for (int x = 0; x < maze.tiles().get(y).size(); x++) {
         Tile t = maze.tiles().get(y).get(x);
-        if (t instanceof TeleportTile other && other.id() == current.id()
-          && !(x == currentPos.x && y == currentPos.y)) {
+        if (t instanceof TeleportTile other
+            && other.id() == current.id()
+            && !(x == currentPos.x && y == currentPos.y)) {
           return new Point(x, y);
         }
       }
     }
     return null; // No pair found
   }
-
 
   /**
    * Constructs a GameModel with the specified maze and actors.

@@ -16,7 +16,7 @@ public sealed interface Tile
         TreasureTile,
         WallTile,
         LavaTile,
-        TeleportTile{
+        TeleportTile {
 
   /**
    * Returns the character representation of the tile.
