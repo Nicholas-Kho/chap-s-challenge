@@ -90,7 +90,6 @@ public class IconsManager {
       case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case KeyTile k -> loadIcon("renderer/icons/key_" + k.key().name().toLowerCase() + ".png");
       case TeleportTile _ -> loadIcon("renderer/icons/teleport.png");
-      case LavaTile _ -> loadIcon("renderer/icons/lava.png");
       case LockedDoorTile l ->
           loadIcon("renderer/icons/doorlock_" + l.key().name().toLowerCase() + ".png");
     };

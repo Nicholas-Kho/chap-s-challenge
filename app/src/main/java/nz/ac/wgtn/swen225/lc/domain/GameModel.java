@@ -21,6 +21,17 @@ public class GameModel {
   /** Store the instant move across ticks */
   private Direction instantDir = Direction.NONE;
 
+  /** Sets the direction of Chap's movement. */
+  public void setDirection(Direction dir) {
+    this.dir = dir;
+    if (dir != Direction.NONE) validDir = dir;
+  }
+
+  /** Sets whether Chap's movement is instant. */
+  public void instant(boolean instant) {
+    this.instant = instant;
+  }
+
   /** Finds the other teleport tile with the same id as the one Chap stepped on. */
   private Point findOtherTeleport(Maze maze, TeleportTile current, Point currentPos) {
     for (int y = 0; y < maze.tiles().size(); y++) {
@@ -34,32 +45,6 @@ public class GameModel {
       }
     }
     return null; // No pair found
-  }
-
-  /**
-   * Constructs a GameModel with the specified maze and actors.
-   *
-   * @param maze The maze representing the game world.
-   * @param actors The list of actors in the game, including Chap and enemies.
-   */
-  public GameModel(Maze maze, List<Actor> actors) {
-    startState = new GameState(maze, actors, new ArrayList<>(), dir, validDir, 0);
-  }
-
-  /** Returns the initial state of the game. */
-  public GameState startState() {
-    return startState;
-  }
-
-  /** Sets the direction of Chap's movement. */
-  public void setDirection(Direction dir) {
-    this.dir = dir;
-    if (dir != Direction.NONE) validDir = dir;
-  }
-
-  /** Sets whether Chap's movement is instant. */
-  public void instant(boolean instant) {
-    this.instant = instant;
   }
 
   /**
@@ -113,17 +98,38 @@ public class GameModel {
         new Point(chap.position().x + dir.getPos().x, chap.position().y + dir.getPos().y);
     Tile nextTile = nextTile(maze, nextPos, chap.position());
 
-    TileEffect effect = nextTile.stepOn(keys, treasures);
-    treasures += effect.treasuresIncrement();
-    if (effect.keyCollected() != null) keys.add(effect.keyCollected());
-
     if (nextTile instanceof TeleportTile teleport) {
       Point teleportTarget = findOtherTeleport(maze, teleport, nextPos);
       if (teleportTarget != null) {
-        nextPos = teleportTarget;
-        nextTile = maze.tile(teleportTarget);
+        // Move one tile in the same direction after teleport
+        Point exitPos =
+            new Point(teleportTarget.x + dir.getPos().x, teleportTarget.y + dir.getPos().y);
+
+        // Prevent out-of-bounds teleporting
+        if (exitPos.y >= 0
+            && exitPos.y < maze.tiles().size()
+            && exitPos.x >= 0
+            && exitPos.x < maze.tiles().get(exitPos.y).size()) {
+          Tile exitTile = maze.tile(exitPos);
+          if (exitTile.isWalkable()) {
+            nextPos = exitPos;
+            nextTile = exitTile;
+          } else {
+            // If the exit tile is blocked, stay on the teleport destination
+            nextPos = teleportTarget;
+            nextTile = maze.tile(teleportTarget);
+          }
+        } else {
+          // If exiting would go outside maze bounds, stay on the teleport destination
+          nextPos = teleportTarget;
+          nextTile = maze.tile(teleportTarget);
+        }
       }
     }
+
+    TileEffect effect = nextTile.stepOn(keys, treasures);
+    treasures += effect.treasuresIncrement();
+    if (effect.keyCollected() != null) keys.add(effect.keyCollected());
 
     Maze updatedMaze = changeMaze(nextTile, maze, keys, treasures);
     Tile updatedTile = updatedMaze.tile(nextPos);
