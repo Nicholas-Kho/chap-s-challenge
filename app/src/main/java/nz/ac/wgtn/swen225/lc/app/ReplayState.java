@@ -38,14 +38,13 @@ public class ReplayState {
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     Type moveListType = new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
     recorder = new Recorder<>(serializer, moveListType, manager.level());
+    controller = new AppController(recorder.getLevel());
 
     // Load replay data
     File replayFile = new File(replayFilePath);
     recorder.readJsonHistory(replayFile.getName());
 
     panel = new RendererPanel(controller.state());
-
-    controller = new AppController(recorder.getLevel());
 
     tickLabel = new JLabel("Tick: 0");
     tickLabel.setFont(Fonts.FONDAMENTO_REGULAR.sized(40));
