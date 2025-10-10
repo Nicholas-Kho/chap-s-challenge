@@ -43,7 +43,11 @@ public class RendererPanel extends JPanel {
   /** Whether Chap is currently standing on an info tile (prevents message flicker). */
   private boolean onInfoTile = false;
 
+  /** Current animation frame index for Chap (used for walking animation). */
   private int chapFrame = 1;
+
+  /** Current animation frame index for spiders (used for movement animation). */
+  private int spiderFrame = 1;
 
   /**
    * Constructs a new {@code RendererPanel} for a given {@link GameState}
@@ -159,7 +163,8 @@ public class RendererPanel extends JPanel {
                 for (Actor actor : state.actors()) {
                   if (actor instanceof Spider spider) {
                     if (spider.position().x == col && spider.position().y == row) {
-                      ImageIcon spiderIcon = IconsManager.getSpiderIcon();
+                      ImageIcon spiderIcon =
+                          IconsManager.getSpiderIcon(state.validDirection(), spiderFrame);
                       g.drawImage(spiderIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
                     }
                   }
@@ -184,7 +189,7 @@ public class RendererPanel extends JPanel {
    * <p>Triggers sound effects for relevant events, updates the internal state, and re-renders the
    * visible grid and Chap's new position.
    *
-   * @param state Set the current state to render
+   * @param newState Set the current state to render
    */
   public void refresh(GameState newState) {
     soundEventDetector.detect(this.state, newState);
