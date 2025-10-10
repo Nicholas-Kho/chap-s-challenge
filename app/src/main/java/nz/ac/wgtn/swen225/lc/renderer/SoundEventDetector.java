@@ -26,6 +26,12 @@ public class SoundEventDetector {
   /** Tracks whether the exit sound has already been played to avoid repeats. */
   private boolean exitSoundPlayed = false;
 
+  private boolean spiderSoundPlayed = false;
+
+  private boolean lavaSoundPlayed = false;
+
+  private boolean teleportSoundPlayed = false;
+
   public SoundEventDetector() {
     this(null);
   }
@@ -102,11 +108,36 @@ public class SoundEventDetector {
       }
     }
 
+    boolean onSpider =
+        newState.actors().stream()
+            .anyMatch(
+                a -> a instanceof Spider && ((Spider) a).position().equals(newChap.position()));
+    if (onSpider && !spiderSoundPlayed) {
+      SoundManager.play("spider.wav");
+      spiderSoundPlayed = true;
+    } else if (!onSpider) {
+      spiderSoundPlayed = false;
+    }
+
     // Play exit sound when Chap reaches an exit tile (once)
     Tile chapTile = newGrid.get(newChap.position().y).get(newChap.position().x);
     if (chapTile instanceof ExitTile && !exitSoundPlayed) {
       SoundManager.play("exit_reached.wav");
       exitSoundPlayed = true;
+    }
+
+    if (chapTile instanceof LavaTile && !lavaSoundPlayed) {
+      SoundManager.play("lava.wav");
+      lavaSoundPlayed = true;
+    } else if (!(chapTile instanceof LavaTile)) {
+      lavaSoundPlayed = false;
+    }
+
+    if (chapTile instanceof TeleportTile && !teleportSoundPlayed) {
+      SoundManager.play("teleport.wav");
+      teleportSoundPlayed = true;
+    } else if (!(chapTile instanceof TeleportTile)) {
+      teleportSoundPlayed = false;
     }
   }
 }
