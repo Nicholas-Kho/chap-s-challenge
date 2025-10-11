@@ -89,6 +89,8 @@ To unlock **Level 2**, first complete **Level 1**.
 
 ![Dependency Graph](./Dependencies.png)
 
+See the dependencies live on [gitlab pages](https://swen225-project-1272da.glp.ecs.vuw.ac.nz/) - Courtesy of Piper Inns Hall's home server lab
+
 ---
 
 ## Contributing

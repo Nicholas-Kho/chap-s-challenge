@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
-import re, subprocess, json, os
+import re
+import subprocess
+import json
+import os
 
 # Ensure output directory exists
 os.makedirs("public", exist_ok=True)
@@ -53,7 +56,12 @@ pkg_ids = {p: i for i, p in enumerate(TOP_PACKAGES)}
 
 # Build nodes with labels and colors
 nodes = [
-    {"id": pkg_ids[p], "label": p, "color": PACKAGE_COLORS.get(p, "#cccccc"),"font": {"color": "white"}}
+    {
+        "id": pkg_ids[p],
+        "label": p,
+        "color": PACKAGE_COLORS.get(p, "#cccccc"),
+        "font": {"color": "white"}
+    }
     for p in TOP_PACKAGES
 ]
 
@@ -67,8 +75,13 @@ html = f"""<!doctype html>
     <meta charset="utf-8">
     <title>Package Dependency Graph</title>
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link
+      href="https://unpkg.com/vis-network/styles/vis-network.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
     <style>
-      html, body {{ height: 100%; margin: 0; }}
+      html, body {{ height: 100%; margin: 0; background: #111; }}
       #mynetwork {{ width: 100%; height: 100vh; }}
     </style>
   </head>
@@ -77,17 +90,30 @@ html = f"""<!doctype html>
     <script>
       const nodes = new vis.DataSet({json.dumps(nodes, indent=2)});
       const edges = new vis.DataSet({json.dumps(edges, indent=2)});
-      new vis.Network(
-        document.getElementById("mynetwork"),
-        {{ nodes, edges }},
-        {{
-          edges: {{ arrows: "to" }},
-          physics: {{
-            barnesHut: {{ springLength: 250 }}
+
+      const container = document.getElementById("mynetwork");
+      const data = {{ nodes, edges }};
+      const options = {{
+        edges: {{
+          arrows: {{
+            to: {{ enabled: true, scaleFactor: 1.2 }},
           }},
-          layout: {{ improvedLayout: true }}
-        }}
-      );
+          color: {{ color: "#999", highlight: "#fff" }},
+          smooth: false,
+        }},
+        nodes: {{
+          shape: "box",
+          borderWidth: 2,
+          shadow: true,
+        }},
+        physics: {{
+          enabled: true,
+          barnesHut: {{ springLength: 250 }},
+        }},
+        layout: {{ improvedLayout: true }},
+      }};
+
+      new vis.Network(container, data, options);
     </script>
   </body>
 </html>

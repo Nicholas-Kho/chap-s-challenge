@@ -4,8 +4,13 @@
     <meta charset="utf-8">
     <title>Package Dependency Graph</title>
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link
+      href="https://unpkg.com/vis-network/styles/vis-network.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
     <style>
-      html, body { height: 100%; margin: 0; }
+      html, body { height: 100%; margin: 0; background: #111; }
       #mynetwork { width: 100%; height: 100vh; }
     </style>
   </head>
@@ -57,11 +62,11 @@
       const edges = new vis.DataSet([
   {
     "from": 0,
-    "to": 2
+    "to": 1
   },
   {
     "from": 0,
-    "to": 4
+    "to": 2
   },
   {
     "from": 3,
@@ -69,28 +74,41 @@
   },
   {
     "from": 0,
-    "to": 1
+    "to": 3
   },
   {
     "from": 0,
-    "to": 3
+    "to": 4
   },
   {
     "from": 2,
     "to": 1
   }
 ]);
-      new vis.Network(
-        document.getElementById("mynetwork"),
-        { nodes, edges },
-        {
-          edges: { arrows: "to" },
-          physics: {
-            barnesHut: { springLength: 250 }
+
+      const container = document.getElementById("mynetwork");
+      const data = { nodes, edges };
+      const options = {
+        edges: {
+          arrows: {
+            to: { enabled: true, scaleFactor: 1.2 },
           },
-          layout: { improvedLayout: true }
-        }
-      );
+          color: { color: "#999", highlight: "#fff" },
+          smooth: false,
+        },
+        nodes: {
+          shape: "box",
+          borderWidth: 2,
+          shadow: true,
+        },
+        physics: {
+          enabled: true,
+          barnesHut: { springLength: 250 },
+        },
+        layout: { improvedLayout: true },
+      };
+
+      new vis.Network(container, data, options);
     </script>
   </body>
 </html>
