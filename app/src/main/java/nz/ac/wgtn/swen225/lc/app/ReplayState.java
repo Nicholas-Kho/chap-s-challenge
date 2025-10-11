@@ -165,6 +165,7 @@ public class ReplayState {
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
     if (chapTile instanceof ExitTile) {
+      recorder.stop();
       manager.toMenu();
     }
   }
