@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Scanner;
 import javax.swing.*;
-import nz.ac.wgtn.swen225.lc.renderer.Observer;
 
 /**
  * Recorder class that allows for storing and loading gameStates.
