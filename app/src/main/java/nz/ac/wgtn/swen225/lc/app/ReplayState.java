@@ -130,7 +130,7 @@ public class ReplayState {
     currentTick--;
 
     // Reset the controller to the initial state
-    controller = new AppController("level1");
+    controller = new AppController(recorder.getLevel());
 
     // Replay all moves up to the current tick
     for (int tick = 1; tick <= currentTick; tick++) {
@@ -165,6 +165,12 @@ public class ReplayState {
     Tile chapTile = grid.get(chap.position().y).get(chap.position().x);
 
     if (chapTile instanceof ExitTile) {
+      recorder.stop();
+      manager.toMenu();
+    }
+    if (recorder.lastMoveMade()) {
+      System.out.println("Last move made");
+      recorder.stop();
       manager.toMenu();
     }
   }

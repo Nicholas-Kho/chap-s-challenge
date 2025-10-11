@@ -20,7 +20,8 @@ Avoid lava and spiders,they’ll send you straight back to the main menu!
 ## Documentation
 
 - **UML Diagrams:** [`/docs/UML Diagrams`](./docs/UML%20Diagrams)
-- **JavaDoc:** [`/docs/All Module JavaDoc/index.html`](./docs/All%20Module%20JavaDoc/index.html)
+- **JavaDoc:** [`/docs/All Module JavaDoc/index.html`](./docs/All%20Module%20JavaDoc/index.html) (must be run)
+- **Meeting notes:** `meetingnotes.md`
 
 ---
 
@@ -46,7 +47,7 @@ To unlock **Level 2**, first complete **Level 1**.
   - Found under the **Extras** button.
   - Saved using a unique incrementing identifier.
 
-> [!important] *Only successful runs are saved!*
+> [!important] *Successful runs are automatically saved!*
 
 - **Saves:**
   - Found under the **Load** button.
