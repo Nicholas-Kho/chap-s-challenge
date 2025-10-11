@@ -168,6 +168,11 @@ public class ReplayState {
       recorder.stop();
       manager.toMenu();
     }
+    if (recorder.lastMoveMade()) {
+      System.out.println("Last move made");
+      recorder.stop();
+      manager.toMenu();
+    }
   }
 
   /**

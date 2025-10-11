@@ -46,6 +46,7 @@ public class Recorder<T extends Move> {
   private int speedValueIndex = 1;
   private String level;
   private final Type moveType;
+  private int maxTick = Integer.MIN_VALUE;
 
   /**
    * Constructor for Recorder
@@ -98,6 +99,16 @@ public class Recorder<T extends Move> {
   public void tick() {
     currentTick++;
     onUpdate.update(currentTick);
+  }
+
+  /**
+   * Check if the current tick is equal or greater than the highest tick move made during the
+   * replay.
+   *
+   * @return
+   */
+  public boolean lastMoveMade() {
+    return currentTick >= maxTick;
   }
 
   /**
@@ -291,6 +302,7 @@ public class Recorder<T extends Move> {
   @SuppressWarnings("unchecked")
   public void readJsonHistory(String path) {
     moveHistory.clear();
+    int maxTick = 0;
     try (Reader reader = new FileReader("replays/" + path)) {
       Type replayDataType = TypeToken.getParameterized(ReplayData.class, moveType).getType();
       ReplayData<T> data = serializer.fromJson(reader, replayDataType);
@@ -299,6 +311,9 @@ public class Recorder<T extends Move> {
         moveHistory.addAll(data.moves);
         for (T move : data.moves) {
           moveMap.put(move.tick(), move);
+          if (move.tick() > maxTick) {
+            maxTick = move.tick(); // keep track of the largest tick
+          }
         }
       }
     } catch (IOException e) {
@@ -306,5 +321,6 @@ public class Recorder<T extends Move> {
     }
 
     System.out.println("Successfully read replay " + path + " for level " + level);
+    this.maxTick = maxTick;
   }
 }
