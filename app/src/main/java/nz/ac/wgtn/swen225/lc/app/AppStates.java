@@ -20,7 +20,25 @@ import javax.swing.Timer;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
 import nz.ac.wgtn.swen225.lc.persistency.GsonMazeLoader;
 
+/**
+ * Enumeration representing the different states/screens of the application.
+ *
+ * <p>Each enum constant provides an {@link AppState} instance defining the behavior, layout, and UI
+ * components for that state. States handle setup, cleanup, and transitions between different
+ * screens such as gameplay, pause, menu, victory, game over, options, loading, extras, replay,
+ * help, and about.
+ *
+ * <p>This enum includes utility methods for scaling dimensions, measuring text, and creating UI
+ * panels such as key assignment or pause key display.
+ *
+ * @author Piper Inns Hall
+ */
 public enum AppStates {
+
+  /**
+   * Gameplay state: main game screen where the player controls Chap and interacts with the maze,
+   * timer, and treasures.
+   */
   GAME(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -89,6 +107,7 @@ public enum AppStates {
             });
       }),
 
+  /** Pause state: overlays pause menu, displays title, buttons, and key mapping for the player. */
   PAUSE(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -190,6 +209,9 @@ public enum AppStates {
             });
       }),
 
+  /**
+   * Victory state: displays a "YOU WIN!" message and a button to continue or return to the menu.
+   */
   VICTORY(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -236,6 +258,7 @@ public enum AppStates {
             });
       }),
 
+  /** Game Over state: displays a "YOU FAILED" message and a button to return to the menu. */
   GAME_OVER(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -284,6 +307,7 @@ public enum AppStates {
             });
       }),
 
+  /** Load state: allows the player to select a saved game file and load it. */
   LOAD(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -340,6 +364,7 @@ public enum AppStates {
             });
       }),
 
+  /** Options state: allows the player to view and modify movement key assignments. */
   OPTIONS(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -384,6 +409,7 @@ public enum AppStates {
             });
       }),
 
+  /** Extras state: allows the player to select replay files to view. */
   EXTRAS(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -416,6 +442,9 @@ public enum AppStates {
             });
       }),
 
+  /**
+   * Replay state: replays a saved game, with controls to step through, start/stop, or adjust speed.
+   */
   REPLAY(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -515,6 +544,7 @@ public enum AppStates {
             });
       }),
 
+  /** About state: displays information about the game, team, and credits. */
   ABOUT(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -606,6 +636,7 @@ public enum AppStates {
             });
       }),
 
+  /** Help state: displays a list of game controls and shortcuts. */
   HELP(
       m -> {
         final int w = AppPanel.SIZE.width;
@@ -688,6 +719,10 @@ public enum AppStates {
             });
       }),
 
+  /**
+   * Menu state: main menu displaying game title, buttons for starting, loading, options, extras,
+   * about, help, and quitting.
+   */
   MENU(
       m -> {
         final int w = AppPanel.SIZE.width;

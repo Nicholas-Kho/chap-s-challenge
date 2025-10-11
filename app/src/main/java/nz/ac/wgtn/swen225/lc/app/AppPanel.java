@@ -13,9 +13,16 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 /**
- * Manages the different states of the application, providing lambdas for the states, along with
- * setup and cleanup logic.
+ * The main panel of the application that manages different application states and provides key
+ * bindings for user interaction.
  *
+ * <p>This panel acts as the container for all content displayed in the application, delegates state
+ * management to {@link AppStateManager}, and sets up reusable key bindings for controlling the
+ * application (e.g., menu navigation, level selection, and exiting the game).
+ *
+ * @see JPanel
+ * @see AppStateManager
+ * @see KeyEvent
  * @author Piper Inns Hall
  */
 public class AppPanel extends JPanel {
@@ -23,10 +30,22 @@ public class AppPanel extends JPanel {
   /** The screen size of the display. */
   public static final Dimension SIZE = Toolkit.getDefaultToolkit().getScreenSize();
 
-  /** The state manager for the app state. */
+  /** The manager responsible for controlling the current application state. */
   public AppStateManager stateManager;
 
-  /** Constructs the state manager for the given frame. */
+  /**
+   * Constructs the main application panel.
+   *
+   * <p>Initializes window properties, sets the panel as focusable, applies a null layout, creates
+   * the {@link AppStateManager}, transitions to the menu state, and registers default key bindings.
+   *
+   * <p><b>Note:</b> This constructor must be called on the Swing Event Dispatch Thread.
+   *
+   * @see AppStateManager
+   * @see #setBinds(AppStateManager)
+   * @see SwingUtilities#isEventDispatchThread()
+   * @author Piper Inns Hall
+   */
   public AppPanel() {
     assert SwingUtilities.isEventDispatchThread();
     setPreferredSize(SIZE);
@@ -38,18 +57,27 @@ public class AppPanel extends JPanel {
     setBinds(stateManager);
   }
 
-  /** Safely exits out of the application. */
+  /**
+   * Safely exits the application by disposing the top-level window containing this panel.
+   *
+   * @see SwingUtilities#getWindowAncestor(java.awt.Component)
+   * @author Piper Inns Hall
+   */
   public void dispose() {
     SwingUtilities.getWindowAncestor(this).dispose();
   }
 
   /**
-   * Binds a set of predefined key bindings to a component.
+   * Registers a predefined set of key bindings for application control.
    *
-   * <p>This method maps a predefined set of key bindings that will stay in effect for the
-   * applications runtime duration.
+   * <p>Key bindings include shortcuts for exiting, resuming, opening the menu, and selecting
+   * levels. All bindings are applied to this panel and remain active for the duration of the
+   * application.
    *
-   * @param comp the component to attach the key bindings to
+   * @param stateManager the {@link AppStateManager} instance used to handle state transitions
+   * @see #bind(JComponent, int, int, String, Runnable)
+   * @see KeyEvent
+   * @author Piper Inns Hall
    */
   private void setBinds(AppStateManager stateManager) {
     int keyCtrl = KeyEvent.CTRL_DOWN_MASK;
@@ -82,18 +110,22 @@ public class AppPanel extends JPanel {
   }
 
   /**
-   * Registers a keyboard shortcut for a component using Swing's key bindings, with optional
-   * modifier keys.
+   * Registers a single key binding for a component using Swing's input and action maps.
    *
-   * <p>This method maps a key press (with optional modifiers like Ctrl, Shift, Alt) to an action,
-   * avoiding the need to focus the window explicitly.
+   * <p>Supports optional modifier keys (Ctrl, Shift, Alt) and allows mapping a key combination to a
+   * {@link Runnable} action.
    *
-   * @param comp the component to attach the key binding to
+   * @param comp the {@link JComponent} to attach the key binding to
    * @param keyCode the {@link KeyEvent} code of the key to bind (e.g., {@code KeyEvent.VK_W})
    * @param modifiers modifier keys to require (e.g., {@code KeyEvent.CTRL_DOWN_MASK}, or 0 for
    *     none)
    * @param actionName a unique name for the action (used internally in the {@link ActionMap})
-   * @param action the code to run when the key combination is pressed
+   * @param action the {@link Runnable} to execute when the key combination is pressed
+   * @see InputMap
+   * @see ActionMap
+   * @see KeyStroke
+   * @see AbstractAction
+   * @author Piper Inns Hall
    */
   private static void bind(
       JComponent comp, int keyCode, int modifiers, String actionName, Runnable action) {

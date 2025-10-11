@@ -7,9 +7,19 @@ import javax.swing.JComponent;
 /**
  * A functional interface representing a drawable component.
  *
- * <p>This interface allows any lambda or class implementing it to define custom painting logic for
- * a component, and then wrap itself as a {@link JComponent} with size and optional location
- * applied.
+ * <p>Implementations of this interface define custom painting logic via the {@link
+ * #paint(Graphics)} method. An {@code AppComponent} can also be wrapped as a {@link JComponent} for
+ * integration into Swing GUI layouts.
+ *
+ * <p>Typical usage:
+ *
+ * <pre>{@code
+ * AppComponent comp = g -> {
+ *     g.setColor(Color.RED);
+ *     g.fillRect(0, 0, 100, 100);
+ * };
+ * JComponent swingComp = comp.get(new Dimension(100, 100), 10, 10);
+ * }</pre>
  *
  * @author Piper Inns Hall
  */
@@ -19,20 +29,25 @@ public interface AppComponent {
   /**
    * Paints this component using the given graphics context.
    *
-   * @param g the graphics context
+   * @param g the {@link Graphics} context used for drawing
+   * @see Graphics
+   * @author Piper Inns Hall
    */
   void paint(Graphics g);
 
   /**
-   * Wraps this AppComponent as a {@link JComponent} with the given size and location.
+   * Wraps this {@code AppComponent} as a {@link JComponent} with the specified size and location.
    *
-   * <p>The returned component delegates painting to this AppComponent and immediately applies the
-   * specified {@code size} and {@code x}/{@code y} location.
+   * <p>The returned component delegates all painting to this {@code AppComponent} and immediately
+   * applies the provided width, height, and location coordinates.
    *
-   * @param size the width and height of the component
-   * @param x the x-coordinate of the component
-   * @param y the y-coordinate of the component
-   * @return a {@code JComponent} that delegates painting to this AppComponent
+   * @param size the {@link Dimension} specifying width and height
+   * @param x the x-coordinate of the component within its container
+   * @param y the y-coordinate of the component within its container
+   * @return a {@link JComponent} that delegates painting to this {@code AppComponent}
+   * @see JComponent
+   * @see #paint(Graphics)
+   * @author Piper Inns Hall
    */
   default JComponent get(Dimension size, int x, int y) {
     JComponent comp =
