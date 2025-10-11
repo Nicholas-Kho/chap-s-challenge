@@ -130,7 +130,7 @@ public class ReplayState {
     currentTick--;
 
     // Reset the controller to the initial state
-    controller = new AppController("level1");
+    controller = new AppController(recorder.getLevel());
 
     // Replay all moves up to the current tick
     for (int tick = 1; tick <= currentTick; tick++) {
