@@ -7,8 +7,18 @@ import java.util.Map;
 import javax.swing.SwingUtilities;
 
 /**
- * Handles key events with optional modifier support. Executes Runnables assigned via {@link
- * #setAction(int, Runnable, Runnable)} when keys are pressed or released.
+ * Handles key events and allows assigning {@link Runnable} actions to key presses and releases,
+ * optionally requiring specific modifier keys (e.g., CTRL, SHIFT).
+ *
+ * <p>This class implements {@link KeyListener} and executes the assigned actions on the Swing Event
+ * Dispatch Thread (EDT), ensuring thread-safe interaction with Swing components.
+ *
+ * <p>Key actions can be assigned via {@link #setAction(int, Runnable, Runnable)} for simple key
+ * bindings, or {@link #setAction(int, int, Runnable, Runnable)} when a modifier is required.
+ *
+ * @see KeyListener
+ * @see SwingUtilities
+ * @author Piper Inns Hall
  */
 public class KeyStrokes implements KeyListener {
 
@@ -22,11 +32,13 @@ public class KeyStrokes implements KeyListener {
   private final Map<Integer, Integer> modifiers = new HashMap<>();
 
   /**
-   * Sets a key action without a modifier.
+   * Assigns a key action without requiring any modifiers.
    *
-   * @param keyCode the key code (e.g., KeyEvent.VK_UP)
-   * @param onPressed Runnable to execute when the key is pressed
-   * @param onReleased Runnable to execute when the key is released
+   * @param keyCode the key code (e.g., {@link KeyEvent#VK_UP})
+   * @param onPressed the {@link Runnable} to execute when the key is pressed
+   * @param onReleased the {@link Runnable} to execute when the key is released
+   * @see #setAction(int, int, Runnable, Runnable)
+   * @author Piper Inns Hall
    */
   public void setAction(int keyCode, Runnable onPressed, Runnable onReleased) {
     actionsPressed.put(keyCode, onPressed);
@@ -34,12 +46,17 @@ public class KeyStrokes implements KeyListener {
   }
 
   /**
-   * Sets a key action with a required modifier (e.g., CTRL_DOWN_MASK).
+   * Assigns a key action that requires a specific modifier key.
+   *
+   * <p>The action is executed only if the specified modifier (e.g., {@link
+   * KeyEvent#CTRL_DOWN_MASK}) is held down while pressing the key.
    *
    * @param keyCode the key code
    * @param modifierCode the modifier mask required for the action
-   * @param onPressed Runnable to execute when the key is pressed
-   * @param onReleased Runnable to execute when the key is released
+   * @param onPressed the {@link Runnable} to execute when the key is pressed
+   * @param onReleased the {@link Runnable} to execute when the key is released
+   * @see #setAction(int, Runnable, Runnable)
+   * @author Piper Inns Hall
    */
   public void setAction(int keyCode, int modifierCode, Runnable onPressed, Runnable onReleased) {
     actionsPressed.put(keyCode, onPressed);
@@ -47,15 +64,29 @@ public class KeyStrokes implements KeyListener {
     modifiers.put(keyCode, modifierCode);
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>This implementation does nothing, as typed events are not used by this class.
+   *
+   * @param e the KeyEvent
+   * @author Piper Inns Hall
+   */
   @Override
   public void keyTyped(KeyEvent e) {
     // Not used
   }
 
   /**
-   * Executes the "onPressed" Runnable for the pressed key, if any, and if required modifiers match.
+   * Handles key press events.
    *
-   * @param e the KeyEvent
+   * <p>Executes the "onPressed" action assigned to the key, if any, provided that the required
+   * modifier (if specified) is also pressed. Actions are executed on the EDT.
+   *
+   * @param e the KeyEvent representing the key press
+   * @see #setAction(int, Runnable, Runnable)
+   * @see #setAction(int, int, Runnable, Runnable)
+   * @author Piper Inns Hall
    */
   @Override
   public void keyPressed(KeyEvent e) {
@@ -69,9 +100,15 @@ public class KeyStrokes implements KeyListener {
   }
 
   /**
-   * Executes the "onReleased" Runnable for the released key, if any.
+   * Handles key release events.
    *
-   * @param e the KeyEvent
+   * <p>Executes the "onReleased" action assigned to the key, if any. Actions are executed on the
+   * EDT.
+   *
+   * @param e the KeyEvent representing the key release
+   * @see #setAction(int, Runnable, Runnable)
+   * @see #setAction(int, int, Runnable, Runnable)
+   * @author Piper Inns Hall
    */
   @Override
   public void keyReleased(KeyEvent e) {

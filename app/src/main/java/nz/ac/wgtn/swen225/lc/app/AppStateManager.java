@@ -7,27 +7,35 @@ import javax.swing.SwingUtilities;
 import nz.ac.wgtn.swen225.lc.domain.Direction;
 
 /**
- * Manages the current state of the application, providing methods to transition between states and
- * handling setup and cleanup logic for each state.
+ * Manages the current state of the application and handles transitions between different
+ * application screens (menu, game, pause, etc.).
+ *
+ * <p>Responsibilities include running setup and cleanup logic for states, storing current game data
+ * (level, game state, replay file), and providing key bindings for movement.
+ *
+ * @see AppPanel
+ * @see AppStates
+ * @see Direction
+ * @author Piper Inns Hall
  */
 public class AppStateManager {
 
   /** Runnable used to clean up the previous state when switching states. */
   private Runnable cleanup = () -> {};
 
-  /** The panel that owns the state instance. */
+  /** The panel that owns this state manager. */
   private final AppPanel panel;
 
-  /** The current level */
+  /** The current level being played. */
   private String level;
 
-  /** The game state */
+  /** The current gameplay state. */
   private GameplayState state;
 
-  /** The file to replay in the recorder */
+  /** The file path for replaying a recorded game. */
   private String replayFilePath;
 
-  /** Map of custom key bindings for movement */
+  /** Map of movement keys corresponding to directions. */
   private final Map<Direction, Integer> movementKeys =
       new HashMap<>() {
         {
@@ -39,22 +47,25 @@ public class AppStateManager {
       };
 
   /**
-   * Constructs an AppStateManager for the given panel.
+   * Constructs an {@code AppStateManager} for the given panel.
    *
    * @param panel the {@link AppPanel} that owns this state manager
+   * @see AppPanel
+   * @author Piper Inns Hall
    */
   public AppStateManager(AppPanel panel) {
     this.panel = panel;
   }
 
   /**
-   * Cleans up the previous state and changes to a new state.
+   * Cleans up the current state and transitions to a new state.
    *
-   * <p>This method runs the {@code cleanup} Runnable to clean up the current active {@link
-   * AppState}, then calls the {@code enter} method of the {@link AppState} interface to set up the
-   * new state, and sets the {@code cleanup} Runnable to the cleanup of the new {@link AppState}.
+   * <p>Executes the {@code cleanup} logic of the current state, then calls the {@code enter} method
+   * of the new {@link AppStates} to set it up, and stores the new state's cleanup logic for later.
    *
    * @param s the {@link AppStates} to change to
+   * @see AppStates
+   * @author Piper Inns Hall
    */
   private void changeState(final AppStates s) {
     assert SwingUtilities.isEventDispatchThread();
@@ -64,14 +75,16 @@ public class AppStateManager {
   }
 
   /**
-   * Runs arbitrary setup code and returns a cleanup {@link Runnable}.
+   * Executes arbitrary setup code and returns a cleanup {@link Runnable}.
    *
-   * <p>This method executes the {@code start} Runnable immediately to set up the state, then stores
-   * {@code stop} as the cleanup logic for later.
+   * <p>The {@code start} Runnable is executed immediately to initialize the state, and {@code stop}
+   * is returned to be called later when cleaning up.
    *
    * @param start code to run immediately when entering the state
    * @param stop code to run when cleaning up the state
    * @return a {@link Runnable} representing the cleanup logic for this state
+   * @see Runnable
+   * @author Piper Inns Hall
    */
   public Runnable enter(final Runnable start, final Runnable stop) {
     assert start != null : "Start Runnable cannot be null";
@@ -82,143 +95,99 @@ public class AppStateManager {
     return stop; // Store cleanup logic
   }
 
-  /** Return the panel that owns the state instance */
+  /** Returns the {@link AppPanel} that owns this state manager. */
   public AppPanel panel() {
     return panel;
   }
 
-  /** Return the current level */
+  /** Returns the current level. */
   public String level() {
     return level;
   }
 
-  /** Set the current level */
+  /** Sets the current level. */
   public void level(String level) {
     this.level = level;
   }
 
-  /** Return the game model */
+  /** Returns the current gameplay state. */
   public GameplayState state() {
     return state;
   }
 
-  /** Set the game state */
+  /** Sets the current gameplay state. */
   public void state(GameplayState state) {
     this.state = state;
   }
 
-  /** Return the file to replay */
+  /** Returns the file path for replaying a recorded game. */
   public String replayFilePath() {
     return replayFilePath;
   }
 
-  /** Set the file to replay */
+  /** Sets the file path for replaying a recorded game. */
   public void replayFilePath(String path) {
     this.replayFilePath = path;
   }
 
-  /** Return the movement key map */
+  /** Returns the movement key mapping. */
   public Map<Direction, Integer> movementKeys() {
     return movementKeys;
   }
 
-  /**
-   * Switches the app state to the main menu.
-   *
-   * @see AppStates#MENU
-   */
+  /** Switches to the main menu state. */
   public void toMenu() {
     changeState(AppStates.MENU);
   }
 
-  /**
-   * Switches the app state to the game.
-   *
-   * @see AppStates#GAME
-   */
+  /** Switches to the gameplay state for the specified level. */
   public void toLevel(String level) {
     cleanup.run();
     this.level = level;
     changeState(AppStates.GAME);
   }
 
-  /**
-   * Switches the app state to the pause menu.
-   *
-   * @see AppStates#PAUSE
-   */
+  /** Switches to the pause menu state. */
   public void toPause() {
     changeState(AppStates.PAUSE);
   }
 
-  /**
-   * Switches the app state to the options menu.
-   *
-   * @see AppStates#OPTIONS
-   */
+  /** Switches to the options menu state. */
   public void toOptions() {
     changeState(AppStates.OPTIONS);
   }
 
-  /**
-   * Switches the app state to the load screen.
-   *
-   * @see AppStates#LOAD
-   */
+  /** Switches to the load screen state. */
   public void toLoad() {
     changeState(AppStates.LOAD);
   }
 
-  /**
-   * Switches the app state to the extras screen.
-   *
-   * @see AppStates#EXTRAS
-   */
+  /** Switches to the extras screen state. */
   public void toExtras() {
     changeState(AppStates.EXTRAS);
   }
 
-  /**
-   * Switches the app state to the replay screen.
-   *
-   * @see AppStates#REPLAY
-   */
+  /** Switches to the replay screen state. */
   public void toReplay() {
     changeState(AppStates.REPLAY);
   }
 
-  /**
-   * Switches the app state to the about screen.
-   *
-   * @see AppStates#ABOUT
-   */
+  /** Switches to the about screen state. */
   public void toAbout() {
     changeState(AppStates.ABOUT);
   }
 
-  /**
-   * Switches the app state to the help screen.
-   *
-   * @see AppStates#HELP
-   */
+  /** Switches to the help screen state. */
   public void toHelp() {
     changeState(AppStates.HELP);
   }
 
-  /**
-   * Switches the app state to the victory screen.
-   *
-   * @see AppStates#VICTORY
-   */
+  /** Switches to the victory screen state. */
   public void toVictory() {
     changeState(AppStates.VICTORY);
   }
 
-  /**
-   * Switches the app state to the game over screen.
-   *
-   * @see AppStates#GAME_OVER
-   */
+  /** Switches to the game over screen state. */
   public void toGameOver() {
     changeState(AppStates.GAME_OVER);
   }

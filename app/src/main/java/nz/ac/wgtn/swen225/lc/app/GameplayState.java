@@ -7,6 +7,20 @@ import nz.ac.wgtn.swen225.lc.domain.*;
 import nz.ac.wgtn.swen225.lc.recorder.*;
 import nz.ac.wgtn.swen225.lc.renderer.RendererPanel;
 
+/**
+ * Represents the gameplay state of the application for a specific level.
+ *
+ * <p>This class manages the game loop, user input, timers, treasures, and the recording of moves
+ * for replay. It also handles transitions to game over, level completion, and victory states.
+ *
+ * @see AppStateManager
+ * @see AppController
+ * @see RendererPanel
+ * @see AppTimer
+ * @see Recorder
+ * @see ChapData
+ * @author Piper Inns Hall
+ */
 public class GameplayState {
 
   private final AppStateManager manager;
@@ -15,15 +29,19 @@ public class GameplayState {
   private final RendererPanel panel;
   private final JLabel timerLabel;
   private final AppTimer timer;
-
   private final JLabel treasuresCollectedLabel;
   private final JLabel treasuresLeftLabel;
 
   private int moveId = 0;
 
+  /**
+   * Constructs a new gameplay state for the given level.
+   *
+   * @param manager the {@link AppStateManager} managing the game
+   * @param level the ID of the level to play
+   */
   public GameplayState(final AppStateManager manager, final String level) {
     this.manager = manager;
-
     controller = new AppController(level);
 
     // Recorder setup
@@ -41,7 +59,6 @@ public class GameplayState {
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     java.lang.reflect.Type moveListType =
         new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
-
     recorder = new Recorder<>(serializer, moveListType, level);
 
     // Panel
@@ -80,15 +97,20 @@ public class GameplayState {
             manager::toGameOver);
   }
 
-  /** Constructor for loading a saved game */
+  /**
+   * Constructs a gameplay state from a previously saved game.
+   *
+   * @param manager the {@link AppStateManager} managing the game
+   * @param loadedState the saved {@link GameState} to load
+   * @param timeRemaining the remaining time in seconds
+   * @param levelId the ID of the level being loaded
+   */
   public GameplayState(
       final AppStateManager manager, GameState loadedState, int timeRemaining, String levelId) {
     this.manager = manager;
-
-    // Use the loaded state instead of creating a new one
     controller = new AppController(loadedState);
 
-    // Recorder setup (same as before)
+    // Recorder setup
     RuntimeTypeAdapterFactory<Tile> tileAdapter =
         RuntimeTypeAdapterFactory.of(Tile.class, "type")
             .registerSubtype(TreasureTile.class, "TreasureTile")
@@ -103,7 +125,6 @@ public class GameplayState {
     SerializationStrategy serializer = new GsonSerializationStrategy(tileAdapter);
     java.lang.reflect.Type moveListType =
         new com.google.gson.reflect.TypeToken<List<Move<ChapData>>>() {}.getType();
-
     recorder = new Recorder<>(serializer, moveListType, manager.level());
 
     // Panel
@@ -143,15 +164,18 @@ public class GameplayState {
             manager::toGameOver);
   }
 
+  /** Moves Chap in the specified direction and refreshes the renderer panel. */
   public void move(Direction dir) {
     controller.move(dir);
     panel.refresh(controller.state());
   }
 
+  /** Returns the next unique move ID. */
   private int nextId() {
     return ++moveId;
   }
 
+  /** Advances the game state by one tick, updates labels, and checks level progress. */
   public void tick() {
     controller.tick();
     record(controller.state().direction());
@@ -174,11 +198,13 @@ public class GameplayState {
     checkLevelState();
   }
 
+  /** Records a move in the {@link Recorder} with the given direction. */
   public void record(Direction dir) {
     int id = nextId();
     recorder.recordMove(id, new Move<>(id, new ChapData(controller.state().getChap(), id, dir)));
   }
 
+  /** Checks the level state for collisions, exit conditions, and transitions. */
   private void checkLevelState() {
     GameState state = controller.state();
     List<List<Tile>> grid = state.maze().tiles();
@@ -222,6 +248,7 @@ public class GameplayState {
     }
   }
 
+  /** Returns the remaining time in seconds on the game timer. */
   public int timeRemaining() {
     return timer.remaining();
   }

@@ -10,24 +10,42 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 
 /**
- * An application button with hover effect and automatic scaling/positioning.
+ * A custom application button that supports hover effects and automatic scaling for both
+ * image-based and text-based buttons.
  *
+ * <p>This class extends {@link JLabel} and provides convenience constructors for:
+ *
+ * <ul>
+ *   <li>Image-based buttons with separate normal and hover icons
+ *   <li>Text-based buttons with configurable font, text color, and hover color
+ * </ul>
+ *
+ * <p>Buttons automatically handle mouse hover events and execute an assigned {@link Runnable} when
+ * clicked.
+ *
+ * @see JLabel
  * @author Piper Inns Hall
  */
 public class AppButton extends JLabel {
 
-  /* Used to add slight right padding inside text boxes */
+  /** Used to add slight right padding for text-based buttons. */
   private static final int TEXT_PAD = 20;
 
   /**
-   * Creates an image based button scaled to a target width.
+   * Creates an image-based button scaled to the specified target width.
    *
-   * @param normal Icons for normal state
-   * @param hover Icons for hover state (if null, normal is used)
-   * @param targetWidth Desired width of the button
-   * @param x X position
-   * @param y Y position
-   * @param onClick Runnable to run on click
+   * <p>The button automatically scales the icon to maintain aspect ratio, and swaps between the
+   * normal and hover icons when the mouse enters or exits the button.
+   *
+   * @param normal the {@link Icons} to use for the normal button state (cannot be null)
+   * @param hover the {@link Icons} to use for the hover state (if null, {@code normal} is used)
+   * @param targetWidth the desired width of the button (height is scaled proportionally)
+   * @param x the X position of the button
+   * @param y the Y position of the button
+   * @param onClick the {@link Runnable} to execute when the button is clicked (can be null)
+   * @throws AssertionError if {@code normal} is null or {@code targetWidth} is non-positive
+   * @see Icons
+   * @author Piper Inns Hall
    */
   public AppButton(
       final Icons normal,
@@ -72,15 +90,22 @@ public class AppButton extends JLabel {
   }
 
   /**
-   * Creates a text based button scaled
+   * Creates a text-based button with automatic sizing and hover color effect.
    *
-   * @param text Button text
-   * @param normal Text color for normal state
-   * @param hover Text color for hover state
-   * @param targetWidth Desired width of the button
-   * @param x X position
-   * @param y Y position
-   * @param onClick Runnable to run on click
+   * <p>The width of the button is calculated from the text bounds and font, with a small padding
+   * added. Hovering changes the text color, and clicking executes the provided {@link Runnable}.
+   *
+   * @param text the text displayed on the button (cannot be null or empty)
+   * @param font the {@link Font} to render the text
+   * @param normal the text color in the normal state
+   * @param hover the text color when hovered
+   * @param x the X position of the button
+   * @param y the Y position of the button
+   * @param onClick the {@link Runnable} to execute when the button is clicked (can be null)
+   * @throws AssertionError if {@code text} is null or empty
+   * @see Font
+   * @see Color
+   * @author Piper Inns Hall
    */
   public AppButton(
       final String text,
