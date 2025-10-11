@@ -71,10 +71,9 @@ public class SoundEventDetector {
     List<List<Tile>> oldGrid = oldState.maze().tiles();
     List<List<Tile>> newGrid = newState.maze().tiles();
 
-    int rows = newGrid.size();
-    int cols = newGrid.get(0).size();
-
+    int rows = Math.min(oldGrid.size(), newGrid.size());
     for (int r = 0; r < rows; r++) {
+      int cols = Math.min(oldGrid.get(r).size(), newGrid.get(r).size());
       for (int c = 0; c < cols; c++) {
         Tile oldTile = oldGrid.get(r).get(c);
         Tile newTile = newGrid.get(r).get(c);
