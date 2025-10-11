@@ -1,6 +1,6 @@
 package nz.ac.wgtn.swen225.lc.recorder;
 
-/** The type Recorder timer. */
+/** Recorder timer for counting ticks. * @author Nick Kho 300664178 */
 public class RecorderTimer {
   /** The Tick. */
   public int tick;
