@@ -70,6 +70,12 @@ public enum AppStates {
                 setAction(
                     m.movementKeys().get(Direction.RIGHT), () -> state.move(Direction.RIGHT), none);
                 setAction(KeyEvent.VK_SPACE, m::toPause, () -> {});
+              }
+            };
+
+        KeyStrokes ctrlKeys =
+            new KeyStrokes() {
+              {
                 setAction(
                     KeyEvent.VK_S,
                     KeyEvent.CTRL_DOWN_MASK,
@@ -92,6 +98,7 @@ public enum AppStates {
               state.timer().start();
               tickTimer.start();
               m.panel().addKeyListener(keys);
+              m.panel().addKeyListener(ctrlKeys);
               m.panel().setFocusable(true);
               m.panel().requestFocusInWindow();
             },
@@ -104,6 +111,7 @@ public enum AppStates {
               state.timer().stop();
               tickTimer.stop();
               m.panel().removeKeyListener(keys);
+              m.panel().removeKeyListener(ctrlKeys);
             });
       }),
 
