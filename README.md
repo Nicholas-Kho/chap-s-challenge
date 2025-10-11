@@ -1,57 +1,117 @@
-# SWEN225 Project Team 16 Chip's Challenge
+# 🎃 Chip or Treat! - SWEN225 Project Team 16
+
+> *A creative reimagining of Chip’s Challenge.*
+> Explore mazes, collect pumpkins, solve puzzles, and reach the exit before time runs out!
+
+---
 
 ## Description
 
-Chap's challenge TEAM16.
+**SWEN225 Challenge - Team 16**
 
-The red tile is the tile for completing the level. It will be blocked by a face door, which requires all pumpkins to be collected before unlocking. You must explore different rooms and obtain different keys to unlock more areas to collect all pumpkins.
+In *Chip or Treat!*, your goal is to collect all the pumpkins scattered throughout each level.
+The **red tile** marks the exit, but beware! It’s locked behind a **Spooky Face Door** that only opens once every pumpkin has been collected.
 
-Lava tiles and spiders will kill the player, resetting them back to the menu. This will not generate a replay, only successful level completions will be recorded.
+Find keys to unlock new rooms.
+Avoid lava and spiders,they’ll send you straight back to the main menu!
 
-To play level 2, complete level 1. Replays are automatically saved once you complete a level, and they can be accessed through the EXTRAs menu.
+---
 
-Dev Controls:
-To directly play level 2, press `CTRL+H` + `CTRL+2`.
+## Documentation
 
-`CTRL+H` forces to the home menu.
+- **UML Diagrams:** [`/docs/UML Diagrams`](./docs/UML%20Diagrams)
+- **JavaDoc:** [`/docs/All Module JavaDoc/index.html`](./docs/All%20Module%20JavaDoc/index.html)
 
-UML Diagrams are located in `/docs/UML Diagrams`.
-
-Java doc is located in `/docs/All Module JavaDoc/index.html`.
+---
 
 ## Usage
 
-To play, run `./gradlew run` in the main directory.
+Run the game from the main directory:
+```bash
+./gradlew run
+```
 
-Replays are located in the Extras button. They are saved under a unique identifier that increments each time.
+Run tests:
+```bash
+./gradlew test
+```
 
-<!-- TODO -->
+To unlock **Level 2**, first complete **Level 1**.
+
+---
+
+## Saves & Replays
+
+- **Replays:**
+  - Found under the **Extras** button.
+  - Saved using a unique incrementing identifier.
+
+> [!important] *Only successful runs are saved!*
+
+- **Saves:**
+  - Found under the **Load** button.
+  - Automatically named with the current date and time.
+  - `CTRL+S` saves only while playing.
+
+---
+
+## Controls
+
+| Action | Keybind |
+|:-------|:--------|
+| Pause game | `SPACE` |
+| Resume game | `ESC` |
+| Save game | `CTRL + S` |
+| Resume saved game | `CTRL + R` |
+| Start Level 1 | `CTRL + 1` |
+| Start Level 2 | `CTRL + 2` |
+| Exit game without saving | `CTRL + X` |
+| Return to main menu | `CTRL + H` |
+
+
+> [!note] Save file can only be created while playing a level
+
+---
 
 ## Tests
 
-Tests are located in `app/src/test`.
+- Located in: `app/src/test`
+- Generate coverage report:
+  ```bash
+  ./gradlew test
+  ```
+- View results: [`app/build/jacocoHtml/index.html`](app/build/jacocoHtml/index.html)
 
-Coverage results can be seen in [index.html](app/build/jacocoHtml/index.html) after running
-`./gradlew test`
-
-Recorder coverage is at `87%` and domain coverage is at `97%`.
+---
 
 ## Dependencies
 
-![Dependency graph](./Dependencies.png)
-![img.png](img.png))
+![Dependency Graph](./Dependencies.png)
 
+---
 
-1. **Clone the repository:** [swen225-project](https://gitlab.ecs.vuw.ac.nz/course-work/swen225/2025/project1/team16/swen225-project)
+## Contributing
 
-2. **Open the project in an editor of your choice**
+Please see our [**CONTRIBUTING.md**](CONTRIBUTING.md) for contribution guidelines.
 
-### Contributing
+1. **Clone the repository:**
+   [swen225-project (Team16)](https://gitlab.ecs.vuw.ac.nz/course-work/swen225/2025/project1/team16/swen225-project)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md)
+2. **Open** the project in your preferred IDE or text editor.
 
-## Authors and acknowledgment
+---
 
-See [team](team.md)
+## Authors & Acknowledgments
 
-Team contract is located in: [team_contract](Team_Contract.md)
+See [**team.md**](team.md) for full team details.
+Team contract: [**Team_Contract.md**](Team_Contract.md)
+
+**Developed by Team 16:**
+- **Domain:** Daniel
+- **App:** Piper
+- **Renderer:** Laurie
+- **Persistency:** Dave
+- **Recorder:** Nick
+- **Fuzz:** Anjola
+
+> *Victoria University of Wellington - SWEN225, 2025*
