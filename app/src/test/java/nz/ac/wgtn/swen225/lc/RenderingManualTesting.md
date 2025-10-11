@@ -1,75 +1,115 @@
-# Rendering Module - Manual Testing Record
+# App Module - Manual Testing Record
 
-This document records the manual testing performed for the Renderer module.
+This document records the manual testing performed for the **App** module.
 Each tested commit includes: commit ID, functionality tested, testing method, outcome, and related issue(s).
 
 ---
 
-## Rendering and Display Layer
+## UI: Main Menu, Buttons & Visuals
 
-| Commit ID | Functionality                                          | Testing Method                                  | Outcome                                            | Issues(s)   |
-|-----------|--------------------------------------------------------|-------------------------------------------------|----------------------------------------------------|-------------|
-| ae54dffb  | Added tile frame panel                                 | Opened JFrame and verified tiles render in grid | Tiles displayed; base rendering works              | Opened #24  |
-| f9c823d5  | Added tile demo frame for tile panel                   | Ran frame and checked layout consistency        | Grid layout consistent                             | Updated #24 |
-| b4c7a281  | Implemented tiles to dummy frame and panel             | Visual inspection                               | Tiles render correctly and align in grid           | None        |
-| ec18d75c  | Implement dummy maze onto panel                        | Launched window; verified all tiles visible     | Maze loads and displays correctly                  | Closed #24  |
-| 7e990130  | Added dummy maze test frame                            | Viewed test maze                                | Maze appears correctly                             | None        |
-| 7cb11088  | Added custom tile image icons                          | Visual inspection of walls, keys, doors         | Correct icons shown                                | Opened #29  |
-| 3dfe79ea  | Implement custom tile icons to renderer panel          | Checked icon scaling                            | Icons visible; minor scaling issue                 | Updated #29 |
-| 287d11d2  | Fixed icon spacing/resizing issue                      | Resized window                                  | Tiles align and scale correctly                    | Closed #29  |
-| af51cb4f  | Refactored tile icons into separate class              | Visual verification                             | Rendering unaffected                               | None        |
-| cf5978bc  | Implemented Chap into renderer                         | Observed player rendering                       | Chap visible and positioned correctly              | Updated #29 |
-| e8edf459  | Chap now moves on maze board                           | Keyboard input test                             | Chap moves smoothly; maze refreshes                | Updated #29 |
-| 80efc1c7  | Implemented focus area for Chap                        | Moved Chap across maze                          | Viewport tracks Chap correctly                     | Updated #29 |
-| 78120acf  | Adjusted focus area and Chap position                  | Observed alignment                              | Alignment fixed                                    | Closed #29  |
-| 1194be66  | Fixed Chap direction bug                               | Movement test                                   | Facing direction updates correctly                 | None        |
-| f4514262  | Implemented small display for info message             | Triggered info messages                         | Info messages display correctly at near bottom     | Opened #27  |
-| f18473ea  | Implemented spider actor to renderer panel             | Observed spider movement in game                | Spider renders and animates correctly              | Updated #27 |
-| 398e1a20  | Implemented 2-frame spider animation in renderer panel | Observed spider movement in-game                | Spider animation cycles smoothly between frames    | Opened #37  |
-| ff980389  | Added 2-frame animation to Chap                        | Moved Chap across maze                          | Chap animation smooth and consistent with movement | Opened #26  |
-| 4b3b4929  | Added lava and teleport icons                          | Visual inspection of tiles in maze              | Icons display correctly with proper scaling        | Closed #26  |
-
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| 77571d8a  | Create App JPanel to host menu                   | Launched app; inspected main panel layout       | Main menu panel renders and occupies window correctly  | Opened #49  |
+| 3df7db79  | Create DRY button class                          | Clicked each menu button                        | Buttons respond; code reduced duplication              | None        |
+| 6399242a  | Add menu buttons (Start, Help, Exit)             | Clicked Start/Help/Exit                         | Buttons trigger expected state transitions             | None        |
+| cc344cbd  | Refactor menu button class                       | Visual / interaction test                       | Callbacks intact; shorter button code                  | None        |
+| d0deb461  | Finalize main menu appearance                    | Launched main menu and compared to spec         | Appearance matches spec; assets load                   | Closed #19  |
+| de1ee3dc  | Add backgrounds for menus                        | Resize window across resolutions                | Backgrounds scale; no distortion                       | None        |
+| a1a2c762  | Update AppComponent to simplify components       | Full app run-through                            | No rendering regressions after refactor                | None        |
+| 526ca065  | Paint title with custom JComponent               | Opened menu and inspected title rendering       | Title draws correctly on various resolutions           | None        |
+| e74f3a53  | Implement FontLoader                             | Load custom font in menus and dialogs           | Fonts applied; UI text readable and consistent         | None        |
+| d70e419d  | Add Image Icon loader                             | Opened help/about and menus with icons          | Icons loaded correctly; no resource leak               | None        |
 
 ---
 
-## Sound System Integration
+## State Management & Navigation
 
-| Commit ID | Functionality                                                    | Testing Method                  | Outcome                                                   | Issues(s)   |
-|-----------|------------------------------------------------------------------|---------------------------------|-----------------------------------------------------------|-------------|
-| 17984e83  | Added sound effects class                                        | Played test sound               | WAV playback works                                        | Opened #30  |
-| e6ecd488  | Added sound files for actions                                    | Loaded sound assets             | Sound files recognized                                    | None        |
-| e64ad22f  | Integrated sound effects into renderer panel                     | Triggered move/pickup sounds    | Sounds play correctly                                     | Updated #30 |
-| 4622477b  | Implemented all sounds to renderer panel                         | Verified all event-based sounds | All sounds functional                                     | Closed #30  |
-| 90bf2f90  | Moved sound detector to separate class                           | Regression test                 | Functionality intact                                      | None        |
-| 332759ac  | Added sound effects for lava and teleport tiles and spider actor | Triggered each sound in-game    | Sounds play once per interaction; volume and time correct | Updated #37 |
-| cdce53bd  | Implemented sounds for lava and teleport tiles and spider actor  | Verified in-game behaviour      | Sounds integrated correctly; no repeated playback         | Closed #37  |
-
----
-
-## Music and Ambient Sound
-
-| Commit ID | Functionality                               | Testing Method                    | Outcome                                                | Issues(s)   |
-|-----------|---------------------------------------------|-----------------------------------|--------------------------------------------------------|-------------|
-| 06c26ee7  | Created Music Manager                       | Tested play/stop methods          | Music starts and stops correctly                       | Opened #36  |
-| f6ce6970  | Added start/stop methods                    | In-game test                      | Start/stop works in-game                               | Updated #36 |
-| eda0ef89  | Integrated MusicManager into renderer panel | Ran game                          | Music starts at level load and stops on exit           | Updated #36 |
-| 35928be8  | Replaced test music with in-game track      | In-game observation               | Correct track plays                                    | None        |
-| 3642d748  | Unified music playback                      | Checked loop stability            | Music loop stable; no overlap                          | Closed #36  |
-| 6cbace9d  | Fixed bug where music stops when unpaused   | Paused and unpaused game repeatly | Music resumes correctly after unpause; no interruption | Closed #27  |
-
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| 534d3faa  | Create `State` interface                         | Compile & mock state implementations            | Interface compiles and integrates cleanly              | None        |
+| afe5b5c5  | Add simple app state manager (lambda-based)      | Switch between dummy states                     | State transitions functional; no UI flicker            | None        |
+| 6d93a083  | Overhaul App State manager                       | Launch app and navigate menus/levels            | Transitions smooth; lifecycle handling improved        | Closed #49  |
+| af281ef2  | Create `AppState` enum                            | Iterate through states                          | Enum-based state management works as intended          | None        |
+| 67f4e8ed  | Integrate AppStateManager with AppPanel          | Enter/exit states repeatedly                    | Proper disposal and recreation of state panels         | Closed #14  |
+| d7daffde  | Add GameState object for fuzz-testing            | Run random state sequences                      | GameState holds consistent values for fuzzing tests    | None        |
 
 ---
 
-## Animation Layer
+## Input, Key Bindings & Controls
 
-| Commit ID | Functionality | Testing Method | Outcome | Issues(s) |
-|------------|---------------|----------------|----------|------------|
-| 19947506 | Created Fade Animation class | Triggered fade manually | Fade works correctly | Opened #31 |
-| d269ef83 | Added fade animation methods | Adjusted timing | Methods functional | None |
-| 86589ce8 | Created Animation Manager class | Tested fade update via manager | Manager updates animation correctly | None |
-| 526e5d0d | Implemented methods for Animation Manager | Observed manager behavior | Management stable | None |
-| b37b6aeb | Integrated Animation Manager into renderer panel | Triggered fade in-game | Animation integrated successfully | None |
-| 62410c54 | Fixed fade transparency issue | Observed fade visual | Transparency fixed | Updated #31 |
-| 76cf649e | Smoothed fade animation | Final visual check | Fade animation smooth | Closed #31 |
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| 5c2d6081  | Create KeyStrokes class                          | Press arrow keys, space, esc, ctrl shortcuts    | Mappings register and dispatch correctly               | None        |
+| 1f7df3f5  | Implement MVC-style controller (key handling)    | Play a level and use arrow keys                 | Controller forwards key events correctly               | None        |
+| 6b41a8da  | Add all keymaps (defaults & remaps)              | Verify default and remapped keys                | Key remaps persist and function                        | None        |
+| e932d4ae  | Add keybind method; ensure single key handling   | Rapid multiple key presses                      | Only one movement processed at a time; no double moves | None        |
+| 793daee7  | Implement working pause state                    | Press SPACE to pause mid-level                  | Game pauses; timers stop; overlay displayed            | Closed #9   |
+| 528a2b15  | Implement ESC to resume                          | Press ESC after pausing                         | Game resumes; timers resume correctly                  | Closed #10  |
+| 1c9696fa  | Finish key remaps UI                              | Open key remap dialog and assign keys           | Remaps save and active immediately                     | None        |
+| 50090077  | Vertically center key viewer                     | Open key viewer; inspect layout                 | Key viewer centered; shows current mappings            | None        |
+
+---
+
+## Timer, Level Controls & Gameplay
+
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| c68c5428  | Create countdown timer (AppTimer)                 | Start a level and observe timer                 | Timer decrements each second accurately                | Closed #14  |
+| d2446e04  | Integrate timer into AppState                     | Let timer reach 0 during gameplay               | Level times out and triggers fail screen               | Closed #14  |
+| 7f704582  | Implement level switching (Ctrl+1 / Ctrl+2)      | Press Ctrl+1 and Ctrl+2                         | Levels load correctly and reset gameplay variables     | Closed #11, #12 |
+| 9c073a72  | Finish game screen triggered by exit tile        | Move actor to exit tile                         | Finish screen displays and returns to main menu        | None        |
+| 1b6e783b  | Add fail screen on timeout                       | Wait for timer to expire                        | Fail screen shows and offers replay options            | None        |
+| 93fb695a  | Begin Level 2                                    | Start level 2 and verify tiles/actors           | Level 2 assets load and actor behaviors present        | Closed #12  |
+
+---
+
+## Save / Load / Persistence
+
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| 17456e02  | Implement save/load from App (Ctrl+S / Ctrl+R)   | Save mid-level and reload                        | Game state restored correctly on load                  | Closed #2, #3 |
+| 30cfc73a  | Refactor: Save games from app                     | Run save-load cycle across sessions              | Persistency stable after refactor                      | None        |
+| 326303f6  | Modify persistency for domain refactor           | Save / load tests after domain changes           | Persistency works with updated domain structures       | None        |
+| 9cec90a9  | Delete obsolete save files                        | Attempt to load removed/old saves                | App ignores old formats gracefully                     | None        |
+| 0fcd6006  | Fix file-write human error                        | Simulate bad disk write                          | App reports error and recovers without crash           | None        |
+
+---
+
+## Recorder, Replay & Playback
+
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| 2014d1f4  | Implement game recorder                          | Record a short gameplay session                 | Replay contains player inputs & events                 | None        |
+| c8c8b66f  | Recorder runs                                    | Record + play back                              | Recorder persists and plays back correctly             | None        |
+| 305a273f  | Fix recorder UI and label placement              | Start recording and inspect UI label            | Recording label shown and positioned correctly         | None        |
+| 560c4908  | Move replay tick label in-bounds                 | Open replay UI and inspect tick label position  | Tick label positioned within bounds                    | None        |
+| 71080a7b  | Prev/Next frame working on replay                | Step through replay via prev/next               | Frame stepping works reliably                          | None        |
+| 40d5017d  | Fix: Record games successfully                   | Full record/replay roundtrip                    | Replay matches original session                        | None        |
+| 906dbcde  | Fix: Recording (movement fixes)                  | Record movement-heavy session                   | Movements recorded without dropped frames              | None        |
+| 1d021c09  | Fix: Record games successfully (stable)          | Stress test long replay                          | No desync or crashes after long sessions               | None        |
+
+---
+
+## Gameplay, Collisions & Actor Behavior
+
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| e574a7e0  | Fix movement bug                                 | Move Chap around obstacles                      | Movement corrected; no ghosting through walls          | None        |
+| f5053229  | Re-enable collisions                             | Attempt actor-walls and actor-actor collisions  | Collisions handled correctly                           | None        |
+| 62d7d969  | Fix double moving on instant tick move           | Rapid tick and keypress simulation              | Double movement bug resolved                           | None        |
+| 7038661c  | Refactor: Fix logical bugs when refactoring      | Run unit scenarios for collisions               | Logic stable after refactor                            | None        |
+| e85cf554  | Merge key press bug fix                          | Play long input sequences                       | No input loss; Chap responds consistently              | None        |
+
+---
+
+## UI Features & Inventory
+
+| Commit ID | Functionality                                    | Testing Method                                  | Outcome                                                | Issues(s)   |
+|-----------|--------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|-------------|
+| a7ae31bd  | Add treasures inventory                          | Pick up treasures and inspect inventory UI     | Inventory increments and persists                      | None        |
+| 3c4ca36b  | Fix: Treasures update correctly                  | Collect multiple treasures                      | Treasure counters update immediately                   | None        |
+| 6d64a0a6  | Read only key show-er                             | Acquire keys and inspect key viewer             | Key viewer displays collected keys                     | None        |
+| 0ccb82f8  | Add key remaps                                    | Remap keys and try gameplay                     | Remapped keys acted upon correctly                     | None        |
+| 50090077  | Vertically center key viewer                      | Open key viewer and check position              | Viewer centered; UI aesthetics improved                | None        |
 
 ---
