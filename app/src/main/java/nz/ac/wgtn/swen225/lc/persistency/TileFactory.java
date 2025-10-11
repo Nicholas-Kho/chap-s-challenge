@@ -15,7 +15,8 @@ public class TileFactory {
     tileMap.put("T", TreasureTile::new);
     tileMap.put("X", ExitTile::new);
     tileMap.put("L", ExitLockTile::new);
-    tileMap.put("I", () -> new InfoTile("Info"));
+    tileMap.put(
+        "I", () -> new InfoTile("To complete the level, collect all the pumpkins. Good luck!"));
     tileMap.put("~", LavaTile::new);
 
     tileMap.put("A", () -> new TeleportTile(1));
